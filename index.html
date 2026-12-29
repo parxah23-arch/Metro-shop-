@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Metro Royale Shop</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg-dark: #191208;
+      --bg-warm: #2d1c08;
+      --card: rgba(45, 29, 10, 0.88);
+      --border: rgba(255, 196, 46, 0.35);
+      --orange: #ff7a00;
+      --yellow: #ffd000;
+      --text: #fff7e6;
+      --muted: #e6c98e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 85% 10%, rgba(255, 196, 0, 0.32), transparent 45%),
+        radial-gradient(circle at 15% 40%, rgba(255, 115, 0, 0.30), transparent 50%),
+        linear-gradient(180deg, #3a2306 0%, var(--bg-warm) 45%, var(--bg-dark) 100%);
+      padding: 16px 14px 32px;
+    }
+
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 28px 20px;
+      background:
+        linear-gradient(180deg, rgba(255, 145, 0, 0.25) 0%, rgba(25, 16, 4, 0.92) 78%),
+        url("splash.jpg") center / cover no-repeat,
+        linear-gradient(135deg, #ff7a00, #ffd000 50%, #3b2205);
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .splash-badge {
+      display: inline-block;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--orange), var(--yellow));
+      color: #1c1204;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .splash-title { font-size: 28px; font-weight: 900; line-height: 1.05; color: #fff; text-shadow: 0 3px 14px rgba(0,0,0,0.65); }
+    .loader { height: 5px; width: 100%; border-radius: 99px; background: rgba(255,255,255,0.2); margin-top: 14px; overflow: hidden; }
+    .loader > span { display: block; height: 100%; width: 45%; border-radius: 99px; background: linear-gradient(90deg, var(--orange), var(--yellow)); animation: bar 1.4s ease forwards; }
+    @keyframes bar { from { width: 10%; } to { width: 100%; } }
+
+    .header {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(255, 136, 0, 0.34), rgba(255, 213, 0, 0.14));
+      box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+    }
+
+    .header h1 { font-size: 21px; font-weight: 900; color: var(--yellow); }
+    .header p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tile {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .tile.wide { grid-column: span 2; }
+    .tile:active { transform: scale(0.98); border-color: var(--yellow); }
+    .tile-title { font-size: 15px; font-weight: 800; color: var(--yellow); margin-bottom: 4px; }
+    .tile-sub { font-size: 12px; color: var(--muted); line-height: 1.3; }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .back {
+      border: 1px solid var(--border);
+      background: rgba(255, 174, 0, 0.16);
+      color: var(--yellow);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; }
+    .tab {
+      border: 1px solid var(--border);
+      background: rgba(25, 16, 4, 0.7);
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .tab.active { background: linear-gradient(90deg, var(--orange), var(--yellow)); color: #1b1103; border-color: transparent; }
+
+    .item {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .item-name { font-weight: 800; font-size: 14px; }
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #1b1103;
+      background: linear-gradient(90deg, var(--orange), var(--yellow));
+      cursor: pointer;
+    }
+
+    .form-box { border: 1px solid var(--border); background: var(--card); border-radius: 16px; padding: 14px; }
+    .form-box input, .form-box textarea {
+      width: 100%;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(18, 11, 3, 0.85);
+      color: var(--text);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <span class="splash-badge">PUBG Mobile • Metro Royale</span>
+    <div class="splash-title">METRO LOOT<br/>MARKET</div>
+    <div class="loader"><span></span></div>
+  </div>
+
+  <div id="home" class="screen active">
+    <div class="header">
+      <h1>METRO LOOT MARKET</h1>
+      <p>Броня, оружие, редкие вещи и сопровождение в рейд</p>
+    </div>
+
+    <div class="grid">
+      <button class="tile" onclick="openCatalog('armor')">
+        <div class="tile-title">Броня и шлемы</div>
+        <div class="tile-sub">Fabled (золото), улучшенная и обычная (1–6 lvl)</div>
+      </button>
+      <button class="tile" onclick="openCatalog('gear')">
+        <div class="tile-title">Оружие и вещи</div>
+        <div class="tile-sub">Золотые (Fabled) и обычные стволы, лут</div>
+      </button>
+      <button class="tile" onclick="openForm('partner', 'Стать партнёром', 'Укажи ссылку на канал/профиль и условия')">
+        <div class="tile-title">Стать партнёром</div>
+        <div class="tile-sub">Поставки лута и сотрудничество</div>
+      </button>
+      <button class="tile" onclick="openForm('escort', 'Устроиться сопроводом', 'Укажи опыт, КД, карты и прайм-тайм')">
+        <div class="tile-title">Стать сопроводом</div>
+        <div class="tile-sub">Набор игроков в команду рейдов</div>
+      </button>
+      <button class="tile wide" onclick="openForm('support', 'Поддержка', 'Опиши вопрос или номер заказа')">
+        <div class="tile-title">Поддержка</div>
+        <div class="tile-sub">Помощь с заказом, выдачей в рейде и оплатой</div>
+      </button>
+    </div>
+  </div>
+
+  <div id="catalog" class="screen">
+    <button class="back" onclick="goHome()">← В главное меню</button>
+    <div class="tabs">
+      <button class="tab active" data-rarity="fabled" onclick="setRarity('fabled')">Золотая / Fabled</button>
+      <button class="tab" data-rarity="refined" onclick="setRarity('refined')">Улучшенная</button>
+      <button class="tab" data-rarity="standard" onclick="setRarity('standard')">Обычная</button>
+    </div>
+    <div id="items"></div>
+  </div>
+
+  <div id="form" class="screen">
+    <button class="back" onclick="goHome()">← В главное меню</button>
+    <div class="form-box">
+      <h2 id="form-title" style="color:#ffd000;font-size:18px;"></h2>
+      <p id="form-desc" style="color:#e6c98e;font-size:12px;margin-top:4px;"></p>
+      <input id="contact" type="text" placeholder="Твой @username или игровой UID" />
+      <textarea id="details" rows="4" placeholder="Напиши подробности..."></textarea>
+      <button class="btn" style="width:100%;" onclick="sendForm()">Отправить в бота</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    setTimeout(() => document.getElementById("splash").classList.add("hide"), 1600);
+
+    const PRODUCTS = {
+      armor: {
+        fabled: [
+          { name: "Жилет 6 lvl • Fabled (золото)", meta: "Особые свойства Fabled", price: "250 ₽" },
+          { name: "Шлем 6 lvl • Fabled (золото)", meta: "Особые свойства Fabled", price: "190 ₽" }
+        ],
+        refined: [
+          { name: "Жилет 6 lvl • Стальной фронт", meta: "+25% к сопротивлению пробитию", price: "140 ₽" },
+          { name: "Жилет 6 lvl • Кобра", meta: "Вес снижен на 20%", price: "130 ₽" }
+        ],
+        standard: [
+          { name: "Жилет 6 lvl • Обычный", meta: "Защита 85%, сопротивление 220", price: "90 ₽" },
+          { name: "Жилет 4 lvl • Обычный", meta: "Защита 62%, сопротивление 80", price: "45 ₽" }
+        ]
+      },
+      gear: {
+        fabled: [
+          { name: "MK-14 • Fabled (золото)", meta: "Золотой ствол со спецсвойствами", price: "220 ₽" },
+          { name: "Золотой кейс / редкий лут", meta: "Уточнить наличие в заказе", price: "180 ₽" }
+        ],
+        refined: [
+          { name: "MK-14 • Улучшенная", meta: "Готовая сборка под рейд", price: "110 ₽" },
+          { name: "P90 / MG3 • Улучшенная", meta: "Под плотный бой", price: "100 ₽" }
+        ],
+        standard: [
+          { name: "MK-14 • Обычная", meta: "Базовая версия", price: "60 ₽" },
+          { name: "Рюкзак 6 lvl • Обычный", meta: "Вместимость +500", price: "50 ₽" }
+        ]
+      }
+    };
+
+    let currentCategory = "armor";
+    let currentRarity = "fabled";
+    let currentFormType = "support";
+
+    function show(id) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function goHome() { show("home"); }
+
+    function openCatalog(cat) {
+      currentCategory = cat;
+      show("catalog");
+      renderItems();
+    }
+
+    function setRarity(rarity) {
+      currentRarity = rarity;
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.rarity === rarity));
+      renderItems();
+    }
+
+    function renderItems() {
+      const box = document.getElementById("items");
+      const list = PRODUCTS[currentCategory][currentRarity] || [];
+      box.innerHTML = list.map((p, idx) => `
+        <div class="item">
+          <div>
+            <div class="item-name">${p.name}</div>
+            <div class="item-meta">${p.meta} • ${p.price}</div>
+          </div>
+          <button class="btn" onclick="orderItem(${idx})">Взять</button>
+        </div>
+      `).join("");
+    }
+
+    function sendPayload(payload) {
+      const raw = JSON.stringify(payload);
+      if (tg) tg.sendData(raw);
+      else alert("Данные для бота: " + raw);
+    }
+
+    function orderItem(idx) {
+      const item = PRODUCTS[currentCategory][currentRarity][idx];
+      sendPayload({ type: "order", category: currentCategory, rarity: currentRarity, item: item.name, price: item.price });
+    }
+
+    function openForm(type, title, desc) {
+      currentFormType = type;
+      document.getElementById("form-title").textContent = title;
+      document.getElementById("form-desc").textContent = desc;
+      show("form");
+    }
+
+    function sendForm() {
+      sendPayload({
+        type: currentFormType,
+        contact: document.getElementById("contact").value.trim(),
+        details: document.getElementById("details").value.trim()
+      });
+    }
+  </script>
+</body>
+</html>
