@@ -7,30 +7,36 @@
   <script src="https://telegram.org"></script>
   <style>
     :root {
-      --bg-dark: #160f05;
-      --bg-warm: #2c1b06;
-      --card: rgba(42, 26, 8, 0.9);
-      --card-soft: rgba(58, 36, 10, 0.72);
-      --border: rgba(255, 198, 52, 0.32);
-      --orange: #ff7a00;
-      --yellow: #ffd000;
-      --green: #22c55e;
-      --blue: #38bdf8;
-      --red: #f97316;
-      --text: #fff8e8;
-      --muted: #e6ca90;
+      --canvas: #0d1117;
+      --canvas-inset: #010409;
+      --surface: #161b22;
+      --surface-hover: #1c2128;
+      --border: #30363d;
+      --border-muted: #21262d;
+      --fg: #e6edf3;
+      --fg-muted: #8b949e;
+      --orange: #f0883e;
+      --yellow: #d29922;
+      --gold-bright: #f2cc60;
+      --green: #3fb950;
+      --blue: #58a6ff;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
       min-height: 100vh;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 88% 8%, rgba(255, 200, 0, 0.34), transparent 44%),
-        radial-gradient(circle at 12% 38%, rgba(255, 118, 0, 0.32), transparent 48%),
-        linear-gradient(180deg, #3b2406 0%, var(--bg-warm) 45%, var(--bg-dark) 100%);
-      padding: 14px 12px 92px;
+      background-color: var(--canvas);
+      color: var(--fg);
+      font-size: 14px;
+      line-height: 1.45;
+      padding: 12px 12px 84px;
     }
 
     #splash {
@@ -42,215 +48,307 @@
       justify-content: flex-end;
       padding: 28px 20px;
       background:
-        linear-gradient(180deg, rgba(255, 145, 0, 0.22) 0%, rgba(22, 14, 4, 0.94) 78%),
+        linear-gradient(180deg, rgba(240, 136, 62, 0.22) 0%, rgba(13, 17, 23, 0.96) 76%),
         url("splash.jpg") center / cover no-repeat,
-        linear-gradient(135deg, #ff7a00, #ffd000 50%, #3b2205);
-      transition: opacity 0.35s ease, visibility 0.35s ease;
+        linear-gradient(135deg, #2b1a09 0%, #f0883e 45%, #d29922 72%, #0d1117 100%);
+      transition: opacity 0.3s ease, visibility 0.3s ease;
     }
     #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    .splash-badge {
+    .splash-tag {
       width: fit-content;
-      padding: 4px 10px;
+      padding: 2px 10px;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--orange), var(--yellow));
-      color: #1b1103;
-      font-weight: 900;
+      border: 1px solid rgba(242, 204, 96, 0.55);
+      background: rgba(13, 17, 23, 0.72);
+      color: var(--gold-bright);
       font-size: 11px;
-      text-transform: uppercase;
+      font-weight: 600;
       margin-bottom: 8px;
     }
-    .splash-title { font-size: 28px; font-weight: 900; line-height: 1.05; color: #fff; text-shadow: 0 3px 14px rgba(0,0,0,0.65); }
-    .loader { height: 5px; width: 100%; border-radius: 99px; background: rgba(255,255,255,0.2); margin-top: 14px; overflow: hidden; }
-    .loader > span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--orange), var(--yellow)); animation: bar 1.1s ease forwards; }
-    @keyframes bar { from { width: 12%; } to { width: 100%; } }
+    .splash-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+    .loader {
+      height: 3px;
+      width: 100%;
+      border-radius: 99px;
+      background: var(--border);
+      margin-top: 14px;
+      overflow: hidden;
+    }
+    .loader > span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--orange), var(--gold-bright));
+      animation: bar 1.05s ease forwards;
+    }
+    @keyframes bar { from { width: 10%; } to { width: 100%; } }
 
     .screen { display: none; }
     .screen.active { display: block; }
 
-    .hero {
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 15px;
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
       margin-bottom: 12px;
-      background: linear-gradient(135deg, rgba(255, 138, 0, 0.36), rgba(255, 210, 0, 0.14));
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+      border-bottom: 1px solid var(--border-muted);
     }
-    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .hero h1 { font-size: 20px; font-weight: 900; color: var(--yellow); letter-spacing: 0.02em; }
-    .status-pill {
+    .repo-path {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--fg-muted);
+      font-weight: 500;
+    }
+    .repo-path strong { color: var(--fg); font-weight: 600; }
+    .label-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
       font-size: 11px;
-      font-weight: 800;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.2);
-      border: 1px solid rgba(34, 197, 94, 0.55);
-      color: #86efac;
+      font-weight: 600;
+      border: 1px solid rgba(63, 185, 80, 0.45);
+      background: rgba(63, 185, 80, 0.12);
+      color: var(--green);
       white-space: nowrap;
     }
-    .hero-list { display: grid; gap: 5px; font-size: 12.5px; color: var(--text); }
-    .hero-list div span { color: var(--yellow); font-weight: 700; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
 
-    .section-label {
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin: 12px 2px 8px;
-    }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    .tile {
+    .box {
+      background: var(--surface);
       border: 1px solid var(--border);
-      background: var(--card);
-      border-radius: 15px;
-      padding: 13px 12px;
-      text-align: left;
-      color: var(--text);
-      cursor: pointer;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 12px;
     }
-    .tile:active { transform: scale(0.98); border-color: var(--yellow); }
-    .tile.accent-blue { background: linear-gradient(135deg, rgba(14, 165, 233, 0.36), rgba(42, 26, 8, 0.92)); border-color: rgba(56, 189, 248, 0.5); }
-    .tile.accent-orange { background: linear-gradient(135deg, rgba(255, 122, 0, 0.42), rgba(42, 26, 8, 0.92)); border-color: rgba(255, 166, 43, 0.6); }
-    .tile.accent-gold { background: linear-gradient(135deg, rgba(255, 208, 0, 0.34), rgba(42, 26, 8, 0.92)); border-color: rgba(255, 208, 0, 0.55); }
-    .tile.accent-green { background: linear-gradient(135deg, rgba(34, 197, 94, 0.34), rgba(42, 26, 8, 0.92)); border-color: rgba(74, 222, 128, 0.5); }
-    .tile-title { font-size: 14.5px; font-weight: 900; color: #fff; margin-bottom: 3px; }
-    .tile-sub { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
-
-    .menu-stack { display: grid; gap: 8px; }
-    .row-btn {
-      width: 100%;
-      border: 1px solid var(--border);
-      background: var(--card-soft);
-      border-radius: 13px;
-      padding: 12px 13px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: var(--text);
-      text-align: left;
-      cursor: pointer;
-    }
-    .row-btn:active { border-color: var(--yellow); }
-    .row-main { font-size: 13.5px; font-weight: 800; color: var(--text); }
-    .row-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .row-arrow { font-size: 16px; color: var(--yellow); font-weight: 900; margin-left: 8px; }
-
-    .tabs { display: flex; gap: 7px; margin-bottom: 11px; overflow-x: auto; padding-bottom: 2px; }
-    .tab {
-      border: 1px solid var(--border);
-      background: rgba(24, 15, 4, 0.78);
-      color: var(--muted);
-      padding: 8px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .tab.active { background: linear-gradient(90deg, var(--orange), var(--yellow)); color: #1b1103; border-color: transparent; }
-
-    .item {
-      border: 1px solid var(--border);
-      background: var(--card);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 9px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .item-name { font-weight: 800; font-size: 13.5px; color: #fff; }
-    .item-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .item-price { font-size: 13px; font-weight: 900; color: var(--yellow); margin-top: 4px; }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
+    .box-header {
       padding: 9px 12px;
-      font-weight: 900;
-      font-size: 12.5px;
-      color: #1b1103;
-      background: linear-gradient(90deg, var(--orange), var(--yellow));
-      cursor: pointer;
-      white-space: nowrap;
+      background: #161b22;
+      border-bottom: 1px solid var(--border-muted);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
-    .btn.ghost {
-      background: rgba(255, 208, 0, 0.14);
-      color: var(--yellow);
-      border: 1px solid var(--border);
-    }
+    .box-body { padding: 12px; }
 
-    .card-box {
+    .readme-list { display: grid; gap: 6px; font-size: 13px; color: var(--fg); }
+    .readme-item { display: flex; align-items: baseline; gap: 8px; }
+    .readme-item .mark { color: var(--orange); font-weight: 700; }
+    .readme-item strong { color: var(--gold-bright); font-weight: 600; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .repo-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      background: var(--card);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 6px;
+      padding: 11px 12px;
+      text-align: left;
+      color: var(--fg);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .repo-card:active { background: var(--surface-hover); border-color: var(--orange); }
+    .repo-card-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    .repo-card-sub {
+      font-size: 11.5px;
+      color: var(--fg-muted);
+      line-height: 1.35;
+    }
+    .lang-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--fg-muted);
+    }
+    .lang-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .list-row {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-muted);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--fg);
+      text-align: left;
+      cursor: pointer;
+    }
+    .list-row:last-child { border-bottom: none; }
+    .list-row:active { background: var(--surface-hover); }
+    .list-title { font-size: 13px; font-weight: 600; color: var(--fg); }
+    .list-sub { font-size: 11.5px; color: var(--fg-muted); margin-top: 1px; }
+    .chev { color: var(--fg-muted); font-size: 15px; flex-shrink: 0; }
+
+    .underline-tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
       margin-bottom: 10px;
     }
-    .card-box h2 { font-size: 17px; color: var(--yellow); margin-bottom: 6px; }
-    .card-box p { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
-    .card-box input, .card-box textarea {
+    .utab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 8px 10px;
+      color: var(--fg-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .utab.active {
+      color: var(--fg);
+      font-weight: 600;
+      border-bottom-color: var(--orange);
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-bottom: 10px;
+    }
+    .fpill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg-muted);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .fpill.active {
+      border-color: var(--yellow);
+      background: rgba(210, 153, 34, 0.16);
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    .item-row {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-name { font-size: 13px; font-weight: 600; color: var(--fg); }
+    .item-meta { font-size: 11.5px; color: var(--fg-muted); margin-top: 2px; }
+    .item-price { font-size: 12.5px; font-weight: 600; color: var(--gold-bright); margin-top: 3px; }
+
+    .btn {
+      border: 1px solid rgba(240, 136, 62, 0.5);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(240, 136, 62, 0.16);
+      color: var(--gold-bright);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn.primary {
+      background: #d27323;
+      border-color: rgba(242, 204, 96, 0.35);
+      color: #fff;
+    }
+    .btn.secondary {
+      background: #21262d;
+      border-color: var(--border);
+      color: var(--fg);
+    }
+
+    input, textarea {
       width: 100%;
       margin-top: 8px;
-      margin-bottom: 9px;
-      padding: 10px 12px;
-      border-radius: 10px;
+      margin-bottom: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
       border: 1px solid var(--border);
-      background: rgba(16, 10, 3, 0.88);
-      color: var(--text);
-      font-size: 13.5px;
+      background: var(--canvas-inset);
+      color: var(--fg);
+      font-size: 13px;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--orange);
     }
 
     .bottom-nav {
       position: fixed;
-      left: 10px;
-      right: 10px;
-      bottom: 10px;
+      left: 0;
+      right: 0;
+      bottom: 0;
       z-index: 90;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-      padding: 6px;
-      border-radius: 18px;
-      border: 1px solid rgba(255, 208, 0, 0.38);
-      background: rgba(24, 15, 4, 0.94);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px 10px;
     }
     .nav-btn {
       position: relative;
-      border: none;
-      border-radius: 12px;
       background: transparent;
-      color: var(--muted);
-      padding: 7px 2px;
+      border: none;
+      color: var(--fg-muted);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 3px;
+      padding: 4px 2px;
       font-size: 10.5px;
-      font-weight: 800;
+      font-weight: 500;
       cursor: pointer;
     }
-    .nav-btn .ico { font-size: 16px; line-height: 1; }
-    .nav-btn.active {
-      background: linear-gradient(135deg, rgba(255, 122, 0, 0.35), rgba(255, 208, 0, 0.25));
-      color: var(--yellow);
-    }
+    .nav-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.75; }
+    .nav-btn.active { color: var(--orange); font-weight: 600; }
+
     .badge {
       position: absolute;
-      top: 2px;
-      right: 10px;
+      top: 0;
+      right: 16px;
       min-width: 16px;
       height: 16px;
       padding: 0 4px;
       border-radius: 999px;
       background: var(--orange);
-      color: #160f05;
+      color: #0d1117;
       font-size: 10px;
-      font-weight: 900;
+      font-weight: 700;
       display: none;
       align-items: center;
       justify-content: center;
@@ -259,26 +357,26 @@
 
     .toast {
       position: fixed;
-      top: 14px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 120;
-      background: linear-gradient(90deg, var(--orange), var(--yellow));
-      color: #1b1103;
-      padding: 8px 14px;
-      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--orange);
+      color: var(--fg);
+      padding: 6px 12px;
+      border-radius: 6px;
       font-size: 12px;
-      font-weight: 900;
+      font-weight: 600;
       display: none;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
     }
     .toast.show { display: block; }
   </style>
 </head>
 <body>
   <div id="splash">
-    <span class="splash-badge">PUBG Mobile • Metro Royale</span>
-    <div class="splash-title">DEFOLT<br/>OFFICIAL STORE</div>
+    <span class="splash-tag">PUBG Mobile • Metro Royale</span>
+    <div class="splash-title">DEFOLT STORE</div>
     <div class="loader"><span></span></div>
   </div>
 
@@ -286,208 +384,232 @@
 
   <!-- ГЛАВНАЯ -->
   <section id="tab-home" class="screen active">
-    <div class="hero">
-      <div class="hero-top">
-        <h1>DEFOLT STORE</h1>
-        <span class="status-pill">До 22:00 МСК</span>
+    <div class="topbar">
+      <div class="repo-path">defolt-store / <strong>metro-royale</strong></div>
+      <span class="label-pill"><span class="dot"></span>до 22:00 МСК</span>
+    </div>
+
+    <div class="box">
+      <div class="box-header">
+        <span>README.md</span>
+        <span style="color:var(--gold-bright);">СБП • Быстрая выдача</span>
       </div>
-      <div class="hero-list">
-        <div>• Сопроводы на <span>3 / 5 / 7 / 8 карты</span> с гарантией выноса</div>
-        <div>• Бусты <span>метровалюты</span> и быстрый фарм под ключ</div>
-        <div>• Все виды <span>ножей</span>, Ф6, сеты и золотые вещи <span>Fabled</span></div>
-        <div>• Удобная оплата по <span>СБП</span> и быстрая выдача в рейде</div>
+      <div class="box-body readme-list">
+        <div class="readme-item"><span class="mark">—</span><div>Сопроводы на <strong>3 / 5 / 7 / 8 карты</strong> с выносом лута</div></div>
+        <div class="readme-item"><span class="mark">—</span><div>Бусты <strong>метровалюты</strong> и фарм под ключ</div></div>
+        <div class="readme-item"><span class="mark">—</span><div>Все виды <strong>ножей</strong>, сеты Ф6 и золотые вещи <strong>Fabled</strong></div></div>
+        <div class="readme-item"><span class="mark">—</span><div>Оплата по <strong>СБП</strong> после подтверждения заявки в боте</div></div>
       </div>
     </div>
 
-    <div class="section-label">Основные направления</div>
     <div class="grid-2">
-      <button class="tile accent-blue" onclick="openShop('escort')">
-        <div class="tile-title">СОПРОВОДЫ</div>
-        <div class="tile-sub">Карты 3 / 5 / 7 / 8, вынос лута и сейф</div>
+      <button class="repo-card" onclick="openShop('escort')">
+        <div class="repo-card-head">Сопроводы</div>
+        <div class="repo-card-sub">Карты 3 / 5 / 7 / 8 и безопасный вынос</div>
+        <div class="lang-row"><span class="lang-dot" style="background:#58a6ff;"></span>Рейды</div>
       </button>
-      <button class="tile accent-orange" onclick="openShop('items')">
-        <div class="tile-title">ВЕЩИ И Ф6</div>
-        <div class="tile-sub">Золотые (Fabled), улучшенные и обычные</div>
+      <button class="repo-card" onclick="openShop('items')">
+        <div class="repo-card-head">Вещи и Ф6</div>
+        <div class="repo-card-sub">Fabled (золото), улучшенные и обычные</div>
+        <div class="lang-row"><span class="lang-dot" style="background:#f0883e;"></span>Снаряжение</div>
       </button>
-      <button class="tile accent-gold" onclick="openShop('knives')">
-        <div class="tile-title">НОЖИ</div>
-        <div class="tile-sub">Все виды ножей и редкие модели</div>
+      <button class="repo-card" onclick="openShop('knives')">
+        <div class="repo-card-head">Ножи</div>
+        <div class="repo-card-sub">Базовые и редкие коллекции</div>
+        <div class="lang-row"><span class="lang-dot" style="background:#f2cc60;"></span>Оружие</div>
       </button>
-      <button class="tile accent-green" onclick="openShop('boosts')">
-        <div class="tile-title">БУСТЫ</div>
-        <div class="tile-sub">Фарм метровалюты на выбор</div>
-      </button>
-    </div>
-
-    <div class="section-label">Сервис и информация</div>
-    <div class="menu-stack">
-      <button class="row-btn" onclick="switchTab('profile')">
-        <div>
-          <div class="row-main">Мои заказы и история</div>
-          <div class="row-desc">Статусы заявок, UID и быстрый повтор заказа</div>
-        </div>
-        <div class="row-arrow">›</div>
-      </button>
-      <button class="row-btn" onclick="openInfo('tariffs')">
-        <div>
-          <div class="row-main">Цены и тарифы</div>
-          <div class="row-desc">Сводка по картам 3/5/7/8, сетам Ф6 и бустам</div>
-        </div>
-        <div class="row-arrow">›</div>
-      </button>
-      <button class="row-btn" onclick="openInfo('reviews')">
-        <div>
-          <div class="row-main">Отзывы покупателей</div>
-          <div class="row-desc">Подтверждённые сделки и скриншоты выносов</div>
-        </div>
-        <div class="row-arrow">›</div>
-      </button>
-      <button class="row-btn" onclick="openForm('sell_gold', 'Продать золотые вещи', 'Напиши список вещей Fabled/золота, уровень и желаемую цену')">
-        <div>
-          <div class="row-main">Продать золотые вещи</div>
-          <div class="row-desc">Скупка редкого лута, брони Ф6 и оружия</div>
-        </div>
-        <div class="row-arrow">›</div>
-      </button>
-      <button class="row-btn" onclick="openForm('support', 'Техподдержка', 'Опиши вопрос, номер заказа или время удобного рейда')">
-        <div>
-          <div class="row-main">Техподдержка</div>
-          <div class="row-desc">Помощь с оплатой по СБП и передачей вещей</div>
-        </div>
-        <div class="row-arrow">›</div>
+      <button class="repo-card" onclick="openShop('boosts')">
+        <div class="repo-card-head">Бусты</div>
+        <div class="repo-card-sub">Фарм метровалюты пакетами</div>
+        <div class="lang-row"><span class="lang-dot" style="background:#3fb950;"></span>Валюта</div>
       </button>
     </div>
 
-    <div class="section-label">Команда и правила</div>
-    <div class="menu-stack">
-      <button class="row-btn" onclick="openForm('partner', 'Стать партнёром (блогером)', 'Укажи ссылку на TikTok / YouTube / Telegram и охваты')">
+    <div class="box">
+      <div class="box-header"><span>Сервис и информация</span></div>
+      <button class="list-row" onclick="switchTab('profile')">
         <div>
-          <div class="row-main">Стать партнёром (блогером)</div>
-          <div class="row-desc">Реклама, бартер лутом и процент с продаж</div>
+          <div class="list-title">Мои заказы и история</div>
+          <div class="list-sub">Отправленные заявки и сохранённый UID</div>
         </div>
-        <div class="row-arrow">›</div>
+        <span class="chev">›</span>
       </button>
-      <button class="row-btn" onclick="openForm('escort_job', 'Стать сопровождающим', 'Укажи опыт в Metro Royale, КД, карты и график')">
+      <button class="list-row" onclick="openInfo('tariffs')">
         <div>
-          <div class="row-main">Стать сопровождающим</div>
-          <div class="row-desc">Набор сильных игроков в состав рейдов</div>
+          <div class="list-title">Цены и тарифы</div>
+          <div class="list-sub">Сводка по картам 3/5/7/8, сетам Ф6 и бустам</div>
         </div>
-        <div class="row-arrow">›</div>
+        <span class="chev">›</span>
       </button>
-      <button class="row-btn" onclick="openInfo('terms')">
+      <button class="list-row" onclick="openInfo('reviews')">
         <div>
-          <div class="row-main">Пользовательское соглашение</div>
-          <div class="row-desc">Условия выдачи в рейде, замены и возвраты</div>
+          <div class="list-title">Отзывы покупателей</div>
+          <div class="list-sub">Подтверждённые сделки и скриншоты выносов</div>
         </div>
-        <div class="row-arrow">›</div>
+        <span class="chev">›</span>
       </button>
-      <button class="row-btn" onclick="openInfo('privacy')">
+      <button class="list-row" onclick="openForm('sell_gold', 'Продать золотые вещи', 'Укажи список вещей Fabled/золота, уровень и желаемую цену')">
         <div>
-          <div class="row-main">Политика конфиденциальности</div>
-          <div class="row-desc">Какие данные нужны для выполнения заказа</div>
+          <div class="list-title">Продать золотые вещи</div>
+          <div class="list-sub">Скупка редкого лута, брони Ф6 и стволов</div>
         </div>
-        <div class="row-arrow">›</div>
+        <span class="chev">›</span>
+      </button>
+      <button class="list-row" onclick="openForm('support', 'Техподдержка', 'Опиши вопрос, номер заказа или удобное время рейда')">
+        <div>
+          <div class="list-title">Техподдержка</div>
+          <div class="list-sub">Оплата по СБП и передача вещей в рейде</div>
+        </div>
+        <span class="chev">›</span>
+      </button>
+    </div>
+
+    <div class="box">
+      <div class="box-header"><span>Команда и документы</span></div>
+      <button class="list-row" onclick="openForm('partner', 'Стать партнёром (блогером)', 'Укажи ссылку на TikTok / YouTube / Telegram и охваты')">
+        <div>
+          <div class="list-title">Стать партнёром (блогером)</div>
+          <div class="list-sub">Реклама, бартер лутом и процент с продаж</div>
+        </div>
+        <span class="chev">›</span>
+      </button>
+      <button class="list-row" onclick="openForm('escort_job', 'Стать сопровождающим', 'Укажи опыт в Metro Royale, КД, карты и график')">
+        <div>
+          <div class="list-title">Стать сопровождающим</div>
+          <div class="list-sub">Набор игроков в команду рейдов</div>
+        </div>
+        <span class="chev">›</span>
+      </button>
+      <button class="list-row" onclick="openInfo('terms')">
+        <div>
+          <div class="list-title">Пользовательское соглашение</div>
+          <div class="list-sub">Правила выдачи, замены и возвраты</div>
+        </div>
+        <span class="chev">›</span>
+      </button>
+      <button class="list-row" onclick="openInfo('privacy')">
+        <div>
+          <div class="list-title">Политика конфиденциальности</div>
+          <div class="list-sub">Какие данные используются для заказа</div>
+        </div>
+        <span class="chev">›</span>
       </button>
     </div>
   </section>
 
   <!-- МАГАЗИН -->
   <section id="tab-shop" class="screen">
-    <div class="hero">
-      <h1>МАГАЗИН</h1>
-      <p style="font-size:12.5px;color:#e6ca90;margin-top:3px;">Выбери раздел и добавляй позиции в корзину</p>
+    <div class="topbar">
+      <div class="repo-path">defolt-store / <strong>catalog</strong></div>
     </div>
-    <div class="tabs" id="cat-tabs">
-      <button class="tab active" data-cat="items" onclick="setShopCat('items')">Вещи и Ф6</button>
-      <button class="tab" data-cat="escort" onclick="setShopCat('escort')">Сопроводы</button>
-      <button class="tab" data-cat="knives" onclick="setShopCat('knives')">Ножи</button>
-      <button class="tab" data-cat="boosts" onclick="setShopCat('boosts')">Бусты</button>
+    <div class="underline-tabs" id="cat-tabs">
+      <button class="utab active" data-cat="items" onclick="setShopCat('items')">Вещи и Ф6</button>
+      <button class="utab" data-cat="escort" onclick="setShopCat('escort')">Сопроводы</button>
+      <button class="utab" data-cat="knives" onclick="setShopCat('knives')">Ножи</button>
+      <button class="utab" data-cat="boosts" onclick="setShopCat('boosts')">Бусты</button>
     </div>
-    <div class="tabs" id="rarity-tabs">
-      <button class="tab active" data-rar="fabled" onclick="setRarity('fabled')">Золотая / Fabled</button>
-      <button class="tab" data-rar="refined" onclick="setRarity('refined')">Улучшенная</button>
-      <button class="tab" data-rar="standard" onclick="setRarity('standard')">Обычная</button>
+    <div class="filter-pills" id="rarity-tabs">
+      <button class="fpill active" data-rar="fabled" onclick="setRarity('fabled')">Золотая / Fabled</button>
+      <button class="fpill" data-rar="refined" onclick="setRarity('refined')">Улучшенная</button>
+      <button class="fpill" data-rar="standard" onclick="setRarity('standard')">Обычная</button>
     </div>
-    <div id="shop-list"></div>
+    <div class="box" id="shop-list"></div>
   </section>
 
   <!-- РУЛЕТКА -->
   <section id="tab-roulette" class="screen">
-    <div class="card-box" style="text-align:center;padding:24px 16px;">
-      <div style="font-size:44px;margin-bottom:8px;">🎡</div>
-      <h2>Рулетка скоро откроется</h2>
-      <p>Раздел уже встроен в нижнее меню. Позже подключим сюда серверные прокруты и бонусные спины за покупки (скидки на сопровод, обвесы и сеты).</p>
-      <button class="btn" style="margin-top:14px;" onclick="switchTab('shop')">Перейти в магазин</button>
+    <div class="topbar">
+      <div class="repo-path">defolt-store / <strong>roulette</strong></div>
+    </div>
+    <div class="box">
+      <div class="box-header"><span>В разработке</span></div>
+      <div class="box-body">
+        <div style="font-size:15px;font-weight:600;margin-bottom:6px;">Раздел рулетки скоро откроется</div>
+        <p style="font-size:12.5px;color:var(--fg-muted);margin-bottom:12px;">Вкладка уже закреплена в нижней панели. Позже подключим сюда серверные прокруты и бонусные спины за подтверждённые заказы.</p>
+        <button class="btn primary" onclick="switchTab('shop')">Открыть каталог</button>
+      </div>
     </div>
   </section>
 
   <!-- КОРЗИНА -->
   <section id="tab-cart" class="screen">
-    <div class="hero">
-      <h1>КОРЗИНА</h1>
-      <p style="font-size:12.5px;color:#e6ca90;margin-top:3px;">Оплата по СБП после подтверждения заявки в боте</p>
+    <div class="topbar">
+      <div class="repo-path">defolt-store / <strong>cart</strong></div>
     </div>
-    <div id="cart-items"></div>
-    <div id="cart-checkout" class="card-box" style="display:none;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-size:13.5px;color:#e6ca90;font-weight:700;">Итого:</span>
-        <span id="cart-total" style="font-size:18px;color:#ffd000;font-weight:900;">0 ₽</span>
+    <div class="box" id="cart-items"></div>
+    <div class="box" id="cart-checkout" style="display:none;">
+      <div class="box-header">
+        <span>Оформление заказа</span>
+        <span id="cart-total" style="color:var(--gold-bright);">0 ₽</span>
       </div>
-      <input id="order-uid" type="text" placeholder="Твой игровой UID в PUBG Mobile" />
-      <input id="order-time" type="text" placeholder="Удобное время рейда (магазин до 22:00 МСК)" />
-      <button class="btn" style="width:100%;" onclick="submitCart()">Оформить заказ в боте</button>
+      <div class="box-body">
+        <input id="order-uid" type="text" placeholder="Игровой UID в PUBG Mobile" />
+        <input id="order-time" type="text" placeholder="Удобное время рейда (до 22:00 МСК)" />
+        <button class="btn primary" style="width:100%;" onclick="submitCart()">Отправить заказ в бота</button>
+      </div>
     </div>
   </section>
 
   <!-- ПРОФИЛЬ -->
   <section id="tab-profile" class="screen">
-    <div class="card-box">
-      <h2 id="prof-name">Игрок Metro Royale</h2>
-      <p id="prof-meta">Профиль Telegram загружен</p>
-      <input id="prof-uid" type="text" placeholder="Сохранённый игровой UID" />
-      <button class="btn" style="width:100%;" onclick="saveProfileUid()">Сохранить UID</button>
+    <div class="topbar">
+      <div class="repo-path">defolt-store / <strong>profile</strong></div>
     </div>
-    <div class="section-label">Мои заказы и заявки</div>
-    <div id="orders-history"></div>
+    <div class="box">
+      <div class="box-body">
+        <div id="prof-name" style="font-size:15px;font-weight:600;">Игрок Metro Royale</div>
+        <div id="prof-meta" style="font-size:12px;color:var(--fg-muted);margin-top:2px;">Профиль Telegram</div>
+        <input id="prof-uid" type="text" placeholder="Сохранённый игровой UID" />
+        <button class="btn primary" style="width:100%;" onclick="saveProfileUid()">Сохранить UID</button>
+      </div>
+    </div>
+    <div class="box">
+      <div class="box-header"><span>История заявок</span></div>
+      <div id="orders-history"></div>
+    </div>
   </section>
 
-  <!-- ФОРМА / ИНФО -->
+  <!-- ДОП. ЭКРАН -->
   <section id="tab-extra" class="screen">
-    <button class="btn ghost" style="margin-bottom:10px;" onclick="switchTab('home')">← На главную</button>
-    <div id="extra-info" class="card-box" style="display:none;">
-      <h2 id="info-title"></h2>
-      <p id="info-body"></p>
+    <div style="margin-bottom:10px;">
+      <button class="btn secondary" onclick="switchTab('home')">← На главную</button>
     </div>
-    <div id="extra-form" class="card-box" style="display:none;">
-      <h2 id="form-title"></h2>
-      <p id="form-desc"></p>
-      <input id="form-contact" type="text" placeholder="Твой @username или игровой UID" />
-      <textarea id="form-text" rows="4" placeholder="Подробности заявки..."></textarea>
-      <button class="btn" style="width:100%;" onclick="sendExtraForm()">Отправить в бота</button>
+    <div class="box" id="extra-info" style="display:none;">
+      <div class="box-header"><span id="info-title"></span></div>
+      <div class="box-body"><p id="info-body" style="font-size:13px;color:var(--fg-muted);"></p></div>
+    </div>
+    <div class="box" id="extra-form" style="display:none;">
+      <div class="box-header"><span id="form-title"></span></div>
+      <div class="box-body">
+        <p id="form-desc" style="font-size:12px;color:var(--fg-muted);margin-bottom:4px;"></p>
+        <input id="form-contact" type="text" placeholder="Твой @username или игровой UID" />
+        <textarea id="form-text" rows="4" placeholder="Подробности заявки..."></textarea>
+        <button class="btn primary" style="width:100%;" onclick="sendExtraForm()">Отправить в бота</button>
+      </div>
     </div>
   </section>
 
   <!-- НИЖНЯЯ ПАНЕЛЬ -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
-      <span class="ico">🏠</span>
+      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
       <span>Главная</span>
     </button>
     <button class="nav-btn" data-tab="shop" onclick="switchTab('shop')">
-      <span class="ico">🛍</span>
+      <svg viewBox="0 0 24 24"><path d="M4 7h16l-1 13H5L4 7zm4 0V5a4 4 0 0 1 8 0v2"/></svg>
       <span>Магазин</span>
     </button>
     <button class="nav-btn" data-tab="roulette" onclick="switchTab('roulette')">
-      <span class="ico">🎡</span>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
       <span>Рулетка</span>
     </button>
     <button class="nav-btn" data-tab="cart" onclick="switchTab('cart')">
-      <span class="ico">🛒</span>
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.5h10.8L20 7H6.2"/></svg>
       <span>Корзина</span>
       <span id="cart-badge" class="badge">0</span>
     </button>
     <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
-      <span class="ico">👤</span>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
       <span>Профиль</span>
     </button>
   </nav>
@@ -496,7 +618,7 @@
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    setTimeout(() => document.getElementById("splash").classList.add("hide"), 1200);
+    setTimeout(() => document.getElementById("splash").classList.add("hide"), 1100);
 
     const CATALOG = {
       items: {
@@ -533,11 +655,11 @@
     const INFO_PAGES = {
       tariffs: {
         title: "Цены и тарифы",
-        body: "Актуальные ориентиры: сопроводы на 3/5/7/8 карты — от 150 до 420 ₽; сеты Ф6 (обычный, улучшенный, Fabled) — от 120 до 250 ₽; ножи и бусты метровалюты — по выбранному пакету в разделе «Магазин». Оплата по СБП после подтверждения заявки."
+        body: "Сопроводы на 3/5/7/8 карты — от 150 до 420 ₽; сеты Ф6 (обычный, улучшенный, Fabled) — от 120 до 250 ₽; ножи и бусты метровалюты — по выбранному пакету в разделе «Магазин». Оплата по СБП после подтверждения заявки."
       },
       reviews: {
         title: "Отзывы покупателей",
-        body: "Сюда можно вставить прямую ссылку на ваш Telegram-канал с отзывами и скриншотами успешных выносов на 3/5/7/8 картах."
+        body: "Сюда можно добавить прямую ссылку на ваш Telegram-канал с отзывами и скриншотами успешных выносов на 3/5/7/8 картах."
       },
       terms: {
         title: "Пользовательское соглашение",
@@ -568,7 +690,7 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 1600);
+      setTimeout(() => el.classList.remove("show"), 1500);
     }
 
     function switchTab(tab) {
@@ -597,14 +719,14 @@
     }
 
     function renderShop() {
-      document.querySelectorAll("#cat-tabs .tab").forEach(t => t.classList.toggle("active", t.dataset.cat === shopCat));
+      document.querySelectorAll("#cat-tabs .utab").forEach(t => t.classList.toggle("active", t.dataset.cat === shopCat));
       const rarWrap = document.getElementById("rarity-tabs");
       rarWrap.style.display = shopCat === "items" ? "flex" : "none";
-      document.querySelectorAll("#rarity-tabs .tab").forEach(t => t.classList.toggle("active", t.dataset.rar === rarity));
+      document.querySelectorAll("#rarity-tabs .fpill").forEach(t => t.classList.toggle("active", t.dataset.rar === rarity));
 
       const list = shopCat === "items" ? CATALOG.items[rarity] : CATALOG[shopCat];
       document.getElementById("shop-list").innerHTML = list.map(p => `
-        <div class="item">
+        <div class="item-row">
           <div>
             <div class="item-name">${p.name}</div>
             <div class="item-meta">${p.meta}</div>
@@ -642,19 +764,19 @@
       const box = document.getElementById("cart-items");
       const checkout = document.getElementById("cart-checkout");
       if (!cart.length) {
-        box.innerHTML = `<div class="card-box"><p>Корзина пока пустая. Загляни в раздел «Магазин», чтобы добавить сопровождение, сет Ф6, нож или буст.</p></div>`;
+        box.innerHTML = `<div class="box-body"><p style="font-size:13px;color:var(--fg-muted);">Корзина пуста. Выбери позиции в разделе «Магазин».</p></div>`;
         checkout.style.display = "none";
         return;
       }
       const total = cart.reduce((sum, x) => sum + x.price * x.qty, 0);
       box.innerHTML = cart.map(x => `
-        <div class="item">
+        <div class="item-row">
           <div>
             <div class="item-name">${x.name}</div>
             <div class="item-meta">${x.qty} шт. × ${x.price} ₽</div>
             <div class="item-price">${x.qty * x.price} ₽</div>
           </div>
-          <button class="btn ghost" onclick="removeFromCart('${x.id}')">Убрать</button>
+          <button class="btn secondary" onclick="removeFromCart('${x.id}')">Убрать</button>
         </div>
       `).join("");
       document.getElementById("cart-total").textContent = `${total} ₽`;
@@ -703,11 +825,11 @@
     function renderHistory() {
       const box = document.getElementById("orders-history");
       if (!history.length) {
-        box.innerHTML = `<div class="card-box"><p>Заказов и заявок пока нет.</p></div>`;
+        box.innerHTML = `<div class="box-body"><p style="font-size:13px;color:var(--fg-muted);">Заказов и заявок пока нет.</p></div>`;
         return;
       }
       box.innerHTML = history.map(h => `
-        <div class="item">
+        <div class="item-row">
           <div>
             <div class="item-name">${h.label}</div>
             <div class="item-meta">${h.date}</div>
