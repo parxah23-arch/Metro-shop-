@@ -570,5 +570,130 @@ setTimeout(function(){ $('splash').style.opacity=0; setTimeout(function(){ $('sp
  basket(true);
 })();
 </script>
+   ...конец старого кода
+</script>
+
+<style>
+   ...новый блок
+</style>
+<script>
+   ...новый блок
+</script>
+<style>
+.old{text-decoration:line-through;color:#8d96ad;font-size:.75em;margin-right:6px}
+.prev{position:relative;overflow:hidden;height:140px;margin-bottom:12px;border-radius:20px;background:#101626}
+.prev img{width:100%;height:100%;object-fit:cover;animation:zoom .5s ease}
+@keyframes zoom{from{opacity:0;transform:scale(1.12)}}
+.prev.gold{background:linear-gradient(135deg,#6b4309,#161522 75%)}
+.prev em{position:absolute;right:12px;top:12px;font-style:normal;font-weight:800;font-size:11px;padding:4px 9px;border-radius:999px;background:#fbbf24;color:#1c1403}
+#sheet ul{padding-left:18px;margin:8px 0}
+</style>
+<script>
+var MAP_DETAILS = {
+ 3:{id:5,price:150,perks:['Радик + типы + письмо','Гарант от 2кк','От 3 вещей']},
+ 5:{id:6,price:250,perks:['В начале игры выдаём сет Ф6 + оружие + пропуск','Радик + типы + письмо','Гарант от 4.5кк','От 5 вещей']},
+ 7:{id:7,price:350,perks:['В начале игры выдаём сет Ф6 + оружие + пропуск','Радик + типы + письмо','Гарант от 7кк','От 7 вещей']},
+ 8:{id:8,price:500,perks:['В начале игры выдаём сет Ф6 + оружие + пропуск','Радик + типы + письмо','Гарант от 9кк','От 9 вещей','Билетики (от 3 шт)']},
+ 10:{id:13,price:400,perks:['Играем 10 игр на 10 карте','Выдаём: шлем, броню, рюкзак Ф6 и оружие','Гаранты: 20–25кк','От 3 вещей']}
+};
+var PROMO_CODES = {DEFOLT10:{percent:10}, METRO50:{minus:50}};
+
+(function(){
+ var maps = Object.keys(MAP_DETAILS), promo = load('promo','');
+ if (!PROMO_CODES.hasOwnProperty(promo)) promo = '';
+
+ function disc(sum){
+  var c = PROMO_CODES[promo];
+  if (!c) return sum;
+  return c.percent ? Math.round(sum*(100-c.percent)/100) : Math.max(0,sum-c.minus);
+ }
+ function priceHtml(p){ return (disc(p)<p ? '<span class="old">'+p+' ₽</span>' : '')+disc(p)+' ₽'; }
+ function showBalance(){
+  $('sum').textContent = rub();
+  if ($('profile').classList.contains('on')) { profile(); watch(); }
+ }
+ function refresh(){
+  basket(true);
+  if (cat===0) { shop(); watch(); }
+  if ($('profile').classList.contains('on')) { profile(); watch(); }
+ }
+ window.applyPromo = function(inputId){
+  var code = $(inputId).value.trim().toUpperCase();
+  if (!PROMO_CODES.hasOwnProperty(code)) { toast('Промокод не найден или истёк'); return false; }
+  promo = code; save('promo',code); refresh(); toast('Купон '+code+' активирован'); return true;
+ };
+ window.resetPromo = function(){ promo=''; save('promo',''); refresh(); toast('Купон сброшен'); };
+ window.sheetPromo = function(n){ if (applyPromo('sCode')) openMap(n); };
+
+ window.openMap = function(n){
+  var d = MAP_DETAILS[n];
+  var picture = +n===10 ? '<div class="prev gold"><em>ХИТ</em></div>'
+   : '<div class="prev"><img src="map-'+n+'.jpg" alt="" data-name="map-'+n+'" onerror="escImg(this)"></div>';
+  haptic();
+  show(picture+'<h3>Сопровод на '+n+' карту</h3><ul>'+d.perks.map(function(p){ return '<li>'+p+'</li>'; }).join('')+'</ul>'
+   +'<h3 class="price">'+priceHtml(d.price)+'</h3>'
+   +'<input id="bUid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'">'
+   +'<div id="sMsg"></div>'
+   +'<button class="main" onclick="buyNow('+n+')">Купить сейчас</button>'
+   +'<button class="ghost wide" onclick="add('+d.id+',1);toast(\'Добавлено в корзину\')">Добавить в корзину</button>'
+   +'<button class="ghost wide" onclick="$(\'sPromo\').style.display=\'block\'">У меня есть купон</button>'
+   +'<div id="sPromo" style="display:none"><input id="sCode" maxlength="20" placeholder="Промокод" value="'+promo+'"><button class="main" onclick="sheetPromo('+n+')">Применить</button></div>');
+ };
+
+ window.buyNow = function(n){
+  var total = disc(MAP_DETAILS[n].price), u = $('bUid').value.trim();
+  if (balance<total) {
+   $('sMsg').innerHTML = '<p class="price">Недостаточно средств на балансе</p><p class="muted">Не хватает '+(total-balance)+' ₽</p><button class="main" onclick="money(\'topup\')">Пополнить баланс</button>';
+   haptic(); return;
+  }
+  if (!validUid(u)) return toast('Введите UID: только цифры');
+  uid = u; save('uid',u);
+  send({type:'instant_buy',map:+n,price:total,coupon:promo||null,uid:u},'Сопровод на '+n+' карту, '+total+' ₽',function(){
+   balance -= total; save('balance',balance); showBalance(); shut();
+  });
+ };
+
+ var baseSend = send;
+ send = function(data,title,done){
+  if (data.type==='order') {
+   data.total = disc(data.total); data.coupon = promo||null;
+   title = 'Заказ на '+data.total+' ₽';
+  }
+  baseSend(data,title,done);
+ };
+
+ var baseShop = shop;
+ shop = function(){
+  baseShop();
+  if (cat!==0) return;
+  [].forEach.call(document.querySelectorAll('#list .esc'),function(card,i){
+   card.querySelector('.price').innerHTML = priceHtml(MAP_DETAILS[maps[i]].price);
+  });
+ };
+ $('list').addEventListener('click',function(e){
+  var card = e.target.closest('.esc');
+  if (!card || e.target.closest('button')) return;
+  openMap(maps[[].indexOf.call(document.querySelectorAll('#list .esc'),card)]);
+ });
+
+ var baseBasket = basket;
+ basket = function(still){
+  baseBasket(still);
+  var el = document.querySelector('#basket h3 .price'), sum = 0;
+  ITEMS.forEach(function(x){ if (cart[x.id]) sum += x.p*cart[x.id]; });
+  if (el) el.innerHTML = priceHtml(sum);
+ };
+
+ var baseProfile = profile;
+ profile = function(){
+  baseProfile();
+  $('me').firstChild.insertAdjacentHTML('afterend','<div class="box glass rv"><b>Промокод / купон</b><div class="muted">'+(promo?'Активен: '+promo:'Нет активного купона')+'</div><input id="pCode" maxlength="20" placeholder="Введите код"><button class="main" onclick="applyPromo(\'pCode\')">Активировать</button>'+(promo?'<button class="ghost wide" onclick="resetPromo()">Сбросить</button>':'')+'</div>');
+ };
+
+ var fromBot = q.get('balance');
+ if (/^\d+$/.test(fromBot||'')) { balance = +fromBot; save('balance',balance); $('sum').textContent = rub(); }
+ basket(true);
+})();
+</script>
 </body>
 </html>
