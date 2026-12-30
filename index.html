@@ -628,5 +628,56 @@ TG_URL = 'https://' + 't.me/+0qHRJlNPGOwwYmQy';
  document.querySelector('.logos').onclick=function(){openLink(TG_URL,true);};
 })();
 </script>
+ <script>
+(function(){
+ var ITEM={w:MODELS.w,c:MODELS.c};
+ var GRADE=[['gold','Золото'],['common','Обычный']],TYPE=[['w','Оружие'],['c','Одежда и вещи']];
+ var BUFFS=['Без бафов','1 баф','2 бафа','3 бафа','4 бафа'],QUAL=['Кобра','Высшего качества','Стальной фронт'];
+ var st={g:0,t:0,i:0,b:0,q:0};
+
+ $('sell').innerHTML='<div class="banner">Выстави свои вещи на продажу</div><div id="pOpts"></div><div class="box"><span class="muted">Название лота</span><br><b id="pName"></b></div><input id="pPrice" inputmode="numeric" maxlength="7" placeholder="Желаемая цена, ₽"><p class="muted" id="pCalc"></p><textarea id="pNote" rows="3" maxlength="300" placeholder="Комментарий (необязательно)"></textarea><input id="sUid" type="hidden"><button class="main" id="pSend">Выложить</button>';
+
+ function mod(){return st.g===0?BUFFS[st.b]:QUAL[st.q];}
+ function autoName(){return ITEM[TYPE[st.t][0]][st.i]+' • '+GRADE[st.g][1]+' • '+mod();}
+ function calc(){
+  var p=+$('pPrice').value||0,pay=Math.round(p*0.85);
+  $('pCalc').textContent='Комиссия площадки 15%: '+(p-pay)+' ₽ • К зачислению на баланс: '+pay+' ₽';
+ }
+ function row(key,labels){
+  var d=document.createElement('div');d.className='chips';
+  labels.forEach(function(label,j){
+   var b=document.createElement('button');
+   b.className='chip'+(st[key]===j?' on':'');b.textContent=label;
+   b.onclick=function(){st[key]=j;if(key==='t')st.i=0;draw();haptic();};
+   d.appendChild(b);
+  });
+  $('pOpts').appendChild(d);
+ }
+ function draw(){
+  $('pOpts').innerHTML='';
+  row('g',GRADE.map(function(x){return x[1];}));
+  row('t',TYPE.map(function(x){return x[1];}));
+  row('i',ITEM[TYPE[st.t][0]]);
+  if(st.g===0)row('b',BUFFS);else row('q',QUAL);
+  $('pName').textContent=autoName();
+ }
+
+ $('pPrice').oninput=calc;
+ $('pSend').onclick=function(){
+  var p=+$('pPrice').value;
+  if(!(p>0)||p!==Math.floor(p))return toast('Укажите цену целым числом');
+  var pay=Math.round(p*0.85),g=GRADE[st.g][0],t=TYPE[st.t][0],item=ITEM[t][st.i];
+  var comment=$('pNote').value.replace(/@\w+|t\.me\/\S+|\+?\d[\d\s\-()]{8,}\d/gi,'[скрыто]').trim();
+  var payload={type:'p2p_listing',key:g+'|'+t+'|'+item,name:autoName(),details:mod(),price:p,fee:p-pay,seller_payout:pay,commission_percent:15,comment:comment,num:Date.now().toString(36).toUpperCase()};
+  if(!tg||tg.platform==='unknown')return toast('Откройте магазин в Telegram');
+  try{
+   tg.sendData(JSON.stringify(payload));
+   record('№'+payload.num+' • Объявление: '+payload.name,'Отправлена боту');
+   setTimeout(function(){toast('Если окно не закрылось, откройте магазин кнопкой клавиатуры');},1500);
+  }catch(e){toast('Не удалось отправить заявку');}
+ };
+ draw();calc();
+})();
+</script>
 </body>
 </html>
