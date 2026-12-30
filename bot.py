@@ -14,8 +14,8 @@ from aiogram.types import (
 
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 ADMIN_ID = int(os.environ["ADMIN_ID"])
-CHANNEL_USERNAME = os.environ.get("CHANNEL_USERNAME", "@defolt_metro_channel")
-CHANNEL_URL = os.environ.get("CHANNEL_URL", "https://t.me")
+CHANNEL_ID = os.environ["CHANNEL_ID"]
+CHANNEL_URL = os.environ["CHANNEL_URL"]
 WEBAPP_URL = os.environ.get(
     "WEBAPP_URL",
     "https://github.io",
@@ -30,10 +30,16 @@ ALLOWED_STATUSES = {
     ChatMemberStatus.MEMBER,
 }
 
+LOCK_TEXT = (
+    "🔒 <b>Доступ закрыт</b>\n\n"
+    "Чтобы пользоваться ботом, сначала подпишитесь на наш канал, "
+    "а затем нажмите кнопку «Я подписался»."
+)
+
 
 async def is_subscribed(user_id: int) -> bool:
     try:
-        member = await bot.get_chat_member(chat_id=CHANNEL_USERNAME, user_id=user_id)
+        member = await bot.get_chat_member(chat_id=CHANNEL_ID, user_id=user_id)
         return member.status in ALLOWED_STATUSES
     except Exception:
         return False
@@ -42,8 +48,8 @@ async def is_subscribed(user_id: int) -> bool:
 def subscribe_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="Подписаться на канал", url=CHANNEL_URL)],
-            [InlineKeyboardButton(text="Проверить подписку", callback_data="check_sub")],
+            [InlineKeyboardButton(text="📢 Подписаться на канал", url=CHANNEL_URL)],
+            [InlineKeyboardButton(text="✅ Я подписался", callback_data="check_sub")],
         ]
     )
 
@@ -56,8 +62,7 @@ def shop_keyboard() -> InlineKeyboardMarkup:
                     text="Открыть DEFOLT STORE",
                     web_app=WebAppInfo(url=WEBAPP_URL),
                 )
-            ],
-            [InlineKeyboardButton(text="Наш канал", url=CHANNEL_URL)],
+            ]
         ]
     )
 
@@ -66,15 +71,14 @@ def shop_keyboard() -> InlineKeyboardMarkup:
 async def cmd_start(message: Message) -> None:
     if not await is_subscribed(message.from_user.id):
         await message.answer(
-            "Добро пожаловать в DEFOLT STORE.\n\n"
-            "Чтобы открыть магазин, сопроводы и продажу вещей, "
-            "сначала подпишись на наш канал и нажми «Проверить подписку».",
+            LOCK_TEXT,
+            parse_mode="HTML",
             reply_markup=subscribe_keyboard(),
         )
         return
 
     await message.answer(
-        "Подписка подтверждена. Открывай витрину DEFOLT STORE кнопкой ниже.",
+        "Доступ открыт. Нажмите кнопку ниже, чтобы открыть магазин.",
         reply_markup=shop_keyboard(),
     )
 
@@ -83,14 +87,14 @@ async def cmd_start(message: Message) -> None:
 async def on_check_sub(callback: CallbackQuery) -> None:
     if not await is_subscribed(callback.from_user.id):
         await callback.answer(
-            "Подписка пока не найдена. Подпишись на канал и попробуй снова.",
+            "Подписка пока не найдена. Подпишитесь на канал и нажмите «Я подписался» ещё раз.",
             show_alert=True,
         )
         return
 
-    await callback.answer("Подписка подтверждена")
+    await callback.answer("Доступ открыт")
     await callback.message.edit_text(
-        "Подписка подтверждена. Открывай витрину DEFOLT STORE кнопкой ниже.",
+        "Доступ открыт. Нажмите кнопку ниже, чтобы открыть магазин.",
         reply_markup=shop_keyboard(),
     )
 
@@ -99,7 +103,8 @@ async def on_check_sub(callback: CallbackQuery) -> None:
 async def on_webapp_data(message: Message) -> None:
     if not await is_subscribed(message.from_user.id):
         await message.answer(
-            "Для отправки заявки нужна активная подписка на канал.",
+            LOCK_TEXT,
+            parse_mode="HTML",
             reply_markup=subscribe_keyboard(),
         )
         return
@@ -118,7 +123,7 @@ async def on_webapp_data(message: Message) -> None:
         f"Новая заявка из DEFOLT STORE\nОт: {tag} (ID: {user.id})\n\n{pretty}",
     )
     await message.answer(
-        "Заявка принята и передана оператору. Ответим в рабочее время (до 22:00 МСК).",
+        "Заявка принята и передана оператору. Ответим до 22:00 МСК.",
         reply_markup=shop_keyboard(),
     )
 
