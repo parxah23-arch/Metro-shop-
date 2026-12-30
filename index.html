@@ -520,6 +520,52 @@ TG_URL = 'https://' + 't.me/+0qHRJlNPGOwwYmQy';
  logos.onclick = function(){ openLink(TG_URL,true); };
 })();
 </script>
+<script>
+TG_URL = 'https://' + 't.me/+0qHRJlNPGOwwYmQy';
+(function(){
+ var social = document.querySelector('.social');
+ var extra = social.nextElementSibling;
+ if (extra && extra.tagName==='BUTTON') extra.parentNode.removeChild(extra);
+ social.querySelector('small').textContent = 'Промокоды, наличие и выносы';
+ var logos = document.querySelector('.logos');
+ logos.style.cursor = 'pointer';
+ logos.onclick = function(){ openLink(TG_URL,true); };
 
+ var u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+ user = {
+  id: u.id || q.get('id'),
+  first_name: u.first_name || q.get('name'),
+  username: u.username || q.get('username'),
+  photo_url: u.photo_url || q.get('photo')
+ };
+ if (!user.first_name && user.username) user.first_name = '@'+user.username;
+ avatar = function(cls){
+  var letter = (user.first_name||'Г').replace('@','').charAt(0).toUpperCase();
+  var img = user.photo_url ? '<img src="'+esc(user.photo_url)+'" alt="" onerror="this.style.display=\'none\'">' : '';
+  return '<span class="ava '+cls+'">'+esc(letter)+img+'</span>';
+ };
+ $('avaBtn').innerHTML = avatar('');
+
+ var baseBasket = basket;
+ basket = function(){
+  baseBasket();
+  var field = $('nick');
+  if (field) field.parentNode.removeChild(field);
+ };
+ order = function(){
+  var t = totals(), id = $('uid').value.trim(), time = $('time').value;
+  if (!validUid(id)) return toast('Введите UID цифрами');
+  if (!time || time>'22:00') return toast('Укажите время до 22:00 МСК');
+  uid = id; save('uid',id);
+  send({type:'order',uid:id,time:time,coupon:promo||null,total:disc(t.s),items:t.list.map(function(x){ return {id:x.id,q:cart[x.id]}; })},'Заказ на '+disc(t.s)+' ₽',function(){ cart={}; save('cart',cart); basket(); });
+ };
+
+ [].forEach.call(document.querySelectorAll('.faq .a'),function(a){
+  a.textContent = a.textContent.replace('UID и никнейм','UID');
+ });
+ basket();
+ if ($('profile').classList.contains('on')) profile();
+})();
+</script>
 </body>
 </html>
