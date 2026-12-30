@@ -464,5 +464,48 @@ var PROMO_TG_URL='https://t.me';
  profile=function(){baseProfile();$('me').insertAdjacentHTML('beforeend',btn('Очистить историю','clearHist()','ghost wide'));};
 })();
 </script>
+ <script>
+(function(){
+ TG_URL = 'https://' + 't.me/+0qHRJlNPGOwwYmQy';
+ var extra = document.querySelector('.social').nextElementSibling;
+ if (extra && extra.tagName==='BUTTON') extra.parentNode.removeChild(extra);
+ document.querySelector('.social small').textContent = 'Промокоды, наличие и выносы';
+
+ var fromTg = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+ var photo = q.get('photo') || '';
+ user = fromTg || {id:q.get('id'), first_name:q.get('name'), username:q.get('username'), photo_url:/^https:\/\//.test(photo) ? photo : ''};
+ if (!user.first_name && user.username) user.first_name = user.username;
+ $('avaBtn').innerHTML = avatar('');
+
+ function split(p){ var y = Math.round(p*0.85); return {payout:y, fee:p-y}; }
+ window.calc = function(){
+  var c = split(+$('sPrice').value||0);
+  $('sCalc').textContent = 'Комиссия площадки 15%: '+c.fee+' ₽ • К зачислению на баланс: '+c.payout+' ₽';
+ };
+ var baseSend = send;
+ send = function(data,title,done){
+  if (data.type==='listing') {
+   var c = split(data.price);
+   data.type = 'p2p_listing';
+   data.commission_percent = 15;
+   data.seller_payout = c.payout;
+   data.fee = c.fee;
+   delete data.payout;
+  }
+  baseSend(data,title,done);
+ };
+ calc();
+
+ window.openBot = function(){
+  if (tg && tg.platform!=='unknown') tg.close();
+  else toast('Откройте магазин в Telegram');
+ };
+ var baseProfile = profile;
+ profile = function(){
+  baseProfile();
+  $('me').firstChild.insertAdjacentHTML('afterend','<div class="box glass"><b>Мои заказы и сделки</b><p class="muted">Сделайте скриншот оплаченного заказа и обязательно включите запись экрана перед входом в рейд и получением вещей — это подтверждение на случай спора или мошенничества.</p>'+btn('Открыть чат и сделки в боте','openBot()')+'</div>');
+ };
+})();
+</script>
 </body>
 </html>
