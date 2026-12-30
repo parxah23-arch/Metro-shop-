@@ -1081,5 +1081,32 @@ var API_HOST=window.API_HOST||''; // домен сервера, если не в
  if(deal)open({id:deal,r:'a'});
 })();
 </script>
+ <script>
+(function(){
+ function orders(){
+  try{
+   var s=q.get('orders').replace(/-/g,'+').replace(/_/g,'/');
+   while(s.length%4)s+='=';
+   return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);})));
+  }catch(e){return [];}
+ }
+ var baseProfile=profile;
+ profile=function(){
+  baseProfile();
+  var list=orders();
+  [].forEach.call($('me').querySelectorAll('.box'),function(box){
+   var title=box.querySelector('b');
+   if(!title||title.textContent!=='Мои заказы и сделки')return;
+   [].forEach.call(box.querySelectorAll('button'),function(button,i){
+    button.onclick=function(){
+     var o=list[i];
+     send({type:'open_chat',deal_id:o.id},'Чат по заказу #'+o.id,function(){});
+    };
+   });
+  });
+ };
+ if($('profile').classList.contains('on'))profile();
+})();
+</script>
 </body>
 </html>
