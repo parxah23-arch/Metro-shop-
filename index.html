@@ -7,13 +7,13 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,Roboto,"Segoe UI",sans-serif;color:#eef1f8;background:linear-gradient(180deg,#0b101d,#121a2d) fixed;min-height:100vh;padding:10px 14px calc(108px + env(safe-area-inset-bottom));overflow-x:hidden}
+body{font-family:-apple-system,Roboto,"Segoe UI",sans-serif;color:#eef1f8;background:#0f1525;min-height:100vh;padding:10px 14px calc(112px + env(safe-area-inset-bottom));overflow-x:hidden}
 button,input,textarea{font:inherit;color:inherit;border:0;outline:0;background:none}
 button{cursor:pointer;transition:transform .15s}
 button:active{transform:scale(.965)}
 button:focus-visible,input:focus,textarea:focus{outline:1px solid #f59e0b}
 header{display:flex;justify-content:space-between;align-items:center;min-height:40px;margin-bottom:10px}
-header img{height:28px;max-width:45%;object-fit:contain}
+header img{height:34px;max-width:44vw;object-fit:contain;mix-blend-mode:lighten}
 .lm,.lp{font-weight:900;font-size:13px;letter-spacing:1px}
 .lm{padding:5px 9px;border-radius:8px;border:1px solid #fbbf2466;color:#fde8b0}
 .lp{border-bottom:2px solid #fbbf24;padding-bottom:2px}
@@ -22,21 +22,25 @@ h1{font-size:25px;margin-bottom:12px}h3{margin:18px 0 10px;font-size:17px}
 @keyframes fade{from{opacity:0}}
 .rv{opacity:0;transform:translateY(18px) scale(.98);transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1)}
 .rv.in{opacity:1;transform:none}
-.rv.in:active.tile{transform:scale(.965)}
+.rv.in.tile:active{transform:scale(.965)}
 .box,.chip,.ghost,.tile,input,textarea{border:1px solid rgba(255,255,255,.08)}
 .box{border-radius:20px;padding:15px;margin-bottom:12px;background:#ffffff09;box-shadow:0 8px 22px #0004}
 .glass{background:rgba(255,255,255,.055);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-color:#ffffff1c;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 30px #0006}
+.bal{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 15px;border-radius:999px;font-size:14px}
+.bal b{color:#fbbf24}
+.bal button{padding:8px 18px;border-radius:999px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1c1403;font-weight:800;font-size:13px}
 .hero{padding:20px 16px}
-.hero h1{margin:0;font-size:27px;letter-spacing:2px;white-space:nowrap}
-.sub{color:#fbbf24;font-size:13px;margin:4px 0 12px}
-.hero ul{list-style:none;font-size:13px;line-height:1.5;color:#c3cadb}
+.hero h1{margin:0;font-size:28px;letter-spacing:2px;white-space:nowrap}
+.sub{color:#fbbf24;font-size:14px;font-weight:700;line-height:1.4;margin:6px 0 10px}
+.hero p,.hero ul{font-size:13px;line-height:1.55;color:#c3cadb}
+.hero ul{list-style:none;margin-top:12px}
 .hero li{position:relative;padding-left:16px;margin-bottom:8px}
-.hero li:before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:#f59e0b}
+.hero li:before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:#f59e0b;box-shadow:0 0 6px #f59e0b}
 .muted{color:#9aa4bb;font-size:13px;line-height:1.5}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .chip,.ghost{border-radius:999px;padding:8px 13px;font-size:13px;background:#ffffff0a}
 .chip.on{color:#fbbf24;border-color:#f59e0b66;background:#f59e0b1f}
-.main,.ghost.wide{display:block;width:100%;margin-top:10px;padding:13px;border-radius:15px;font-weight:800;font-size:14px}
+.main,.ghost.wide{display:block;width:100%;margin-top:10px;padding:14px 8px;border-radius:15px;font-weight:800;font-size:14px}
 .main{position:relative;overflow:hidden;background:#f59e0b;color:#1c1403}
 .shine:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff99,transparent);animation:shine 2.6s infinite}
 @keyframes shine{60%,100%{left:130%}}
@@ -45,7 +49,7 @@ h1{font-size:25px;margin-bottom:12px}h3{margin:18px 0 10px;font-size:17px}
 .track{display:flex;width:-webkit-max-content;width:max-content;animation:run 30s linear infinite}
 .track:active,.track.stop{animation-play-state:paused}
 @keyframes run{to{transform:translateX(-50%)}}
-.rev{flex:none;display:flex;align-items:center;gap:8px;margin-right:8px;padding:8px 10px;border-radius:14px;font-size:12px;white-space:nowrap;background:#ffffff0b;border:1px solid #ffffff17}
+.rev{flex:none;display:flex;align-items:center;gap:8px;margin-right:8px;padding:8px 10px;border-radius:14px;font-size:12px;white-space:nowrap;background:linear-gradient(rgba(16,22,39,.85),rgba(16,22,39,.85)),url("reviews.jpg") center/cover;border:1px solid #ffffff17}
 .rev i{font-style:normal;color:#fbbf24}
 .social{display:flex;gap:8px;margin-top:10px}
 .social button{flex:1;text-align:left;padding:13px;border-radius:16px;background:#ffffff0c;border:1px solid #ffffff14;font-weight:800}
@@ -63,14 +67,15 @@ h1{font-size:25px;margin-bottom:12px}h3{margin:18px 0 10px;font-size:17px}
 input,textarea{display:block;width:100%;margin-top:10px;padding:13px;border-radius:14px;background:#ffffff0a}
 footer{text-align:center;font-size:11px;margin-top:18px;color:rgba(255,255,255,.42)}
 footer button{font-size:11px;padding:4px}
-nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;padding:6px;z-index:5;border-radius:999px;background:rgba(18,25,44,.62);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 36px rgba(0,0,0,.55)}
-nav button{flex:1;position:relative;font-size:10px;padding:6px 0;border-radius:999px;color:#8993ad}
-nav svg{display:block;width:23px;height:23px;margin:0 auto 2px;fill:currentColor;transition:transform .25s}
-nav button.on{color:#fbbf24;background:#f59e0b24;box-shadow:0 0 16px #f59e0b33}
-nav .on svg{transform:scale(1.15)}
-#n_sell svg{width:34px;height:34px;margin-top:-6px;padding:6px;border-radius:50%;background:#f59e0b;color:#1c1403}
-#count{position:absolute;top:0;left:55%;min-width:16px;line-height:16px;border-radius:9px;background:#ef4444;color:#fff;font-style:normal;font-weight:800}
+nav{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:stretch;padding:8px;min-height:68px;z-index:5;border-radius:34px;background:linear-gradient(180deg,rgba(30,41,68,.82),rgba(13,19,34,.9));-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1.5px solid rgba(255,255,255,.22);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(245,158,11,.16),0 18px 42px rgba(0,0,0,.68)}
+nav button{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:4px 0;border-radius:26px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap;color:#97a1bb}
+nav svg{width:23px;height:23px;margin-bottom:3px;fill:currentColor;transition:transform .25s}
+nav button.on{color:#fbbf24;background:linear-gradient(180deg,#fbbf2438,#f59e0b14);box-shadow:inset 0 1px 0 #ffffff30,0 0 18px #f59e0b40}
+nav .on svg{transform:scale(1.1)}
+#n_sell svg{width:46px;height:46px;margin-top:-12px;padding:11px;border-radius:50%;background:linear-gradient(145deg,#fcd34d,#f59e0b);color:#1c1403;box-shadow:0 6px 16px #f59e0b66}
+#count{position:absolute;top:0;left:55%;min-width:17px;line-height:17px;border-radius:9px;background:#ef4444;color:#fff;font-style:normal;font-size:11px}
 #count:empty{display:none}
+@media(max-width:345px){nav{padding:8px 3px}nav button{font-size:10px}}
 #modal{display:none;position:fixed;left:0;right:0;top:0;bottom:0;z-index:8;background:#000a;align-items:flex-end}
 #modal.on{display:flex}
 #sheet{width:100%;max-height:86vh;overflow:auto;padding:20px 16px calc(24px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#141c30;line-height:1.55;animation:fade .25s}
@@ -86,28 +91,40 @@ nav .on svg{transform:scale(1.15)}
 <body>
 <div id="splash">DEFOLT STORE<div class="load"></div></div>
 <header id="logos">
-<img src="logo-metro.png" alt="METRO ROYALE" onerror="this.outerHTML='<span class=lm>METRO ROYALE</span>'">
-<img src="logo-pubg.png" alt="PUBG MOBILE" onerror="this.outerHTML='<span class=lp>PUBG MOBILE</span>'">
+<img src="logo-metro.png" alt="METRO ROYALE" data-name="logo-metro" data-class="lm" onerror="logoError(this)">
+<img src="logo-pubg.png" alt="PUBG MOBILE" data-name="logo-pubg" data-class="lp" onerror="logoError(this)">
 </header>
+<script>
+function logoError(img){
+ var ext = ['png','jpg','webp'], i = (+img.getAttribute('data-try')||0)+1;
+ if (i<ext.length) { img.setAttribute('data-try',i); img.src = img.getAttribute('data-name')+'.'+ext[i]; return; }
+ var s = document.createElement('span');
+ s.className = img.getAttribute('data-class'); s.textContent = img.alt;
+ img.parentNode.replaceChild(s,img);
+}
+</script>
+<div class="box glass bal" id="balance"><span>Баланс: <b class="sum"></b></span><button onclick="topup()">Пополнить</button></div>
 
 <main>
 <section class="page" id="home">
 <div class="marq"><div class="track" id="track"></div></div>
 <div class="box glass hero rv">
 <h1>DEFOLT STORE</h1>
-<div class="sub">Закрытый бутик снаряжения Metro Royale</div>
+<div class="sub">Вас приветствует DEFOLT STORE — надёжный магазин и P2P-площадка по Metro Royale</div>
+<p>Мы работаем напрямую с игроками без лишних наценок и посредников: проверяем каждый заказ вручную, держим связь до выдачи лута в рейде и гарантируем честную сделку с обеих сторон.</p>
 <ul>
-<li>Отборные сеты Ф6 (Fabled, улучшенные, обычные) и редкие ножи</li>
-<li>Безопасные сопроводы на 3 / 5 / 7 / 8 карты</li>
-<li>Прямые сделки между игроками, оплата переводом на карту без комиссий площадок</li>
+<li>Проверенные сопроводы на 3, 5, 7 и 8 карты с безопасным выносом лута</li>
+<li>Оригинальные сеты Ф6 (Fabled, улучшенные, обычные), редкие ножи и фарм метровалюты</li>
+<li>Прямая покупка и продажа ваших вещей между игроками и через склад магазина</li>
+<li>Прозрачная оплата переводом на карту / СБП и живая поддержка ежедневно до 22:00 МСК</li>
 </ul>
 <div class="two"><button class="main shine" onclick="go('shop')">Приобрести товар</button><button class="ghost wide" onclick="go('sell')">Продать вещи</button></div>
 </div>
 <div class="box glass rv">
 <b>Наши сообщества</b>
 <div class="social">
-<button onclick="openTg()">✈️ Telegram-канал<small>Новости, наличие и выносы</small></button>
-<button onclick="openTikTok()">🎵 TikTok<small>Нарезки рейдов и обзоры</small></button>
+<button onclick="openLink(TG_URL,true)">✈️ Telegram-канал<small>Новости, наличие и выносы</small></button>
+<button onclick="openLink(TIKTOK_URL)">🎵 TikTok<small>Нарезки рейдов и обзоры</small></button>
 </div>
 </div>
 <div class="box rv">
@@ -177,13 +194,15 @@ var ITEMS = [
 ];
 var TOPICS = ['Оплата на карту','Выдача в рейде','Вопрос по заказу'];
 var SELL = ['Золотая / Fabled','Броня и шлем Ф6','Оружие','Ножи'];
+var SUMS = [250,500,1000];
 var cat = null, rar = 0, topic = 0, scat = 0;
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
-function load(k,d){ try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e) { return d; } }
+function load(k,d){ try { var v = JSON.parse(localStorage.getItem(k)); return v===null ? d : v; } catch(e) { return d; } }
 function save(k,v){ try { localStorage.setItem(k,JSON.stringify(v)); } catch(e) {} }
-var cart = load('cart',{}), hist = load('hist',[]), uid = load('uid','');
+var cart = load('cart',{}), hist = load('hist',[]), uid = load('uid',''), balance = +load('balance',0) || 0;
+save('balance',balance);
 
 function haptic(){
  try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light'); } catch(e) {}
@@ -201,15 +220,15 @@ function watch(){
  [].forEach.call(document.querySelectorAll('.rv:not(.in)'),function(el){ if (io) io.observe(el); else el.classList.add('in'); });
 }
 
-function openTg(){
+function openLink(url,isTelegram){
  haptic();
- try { if (tg && tg.platform!=='unknown') return tg.openTelegramLink(TG_URL); } catch(e) {}
- window.open(TG_URL,'_blank');
-}
-function openTikTok(){
- haptic();
- try { if (tg && tg.platform!=='unknown') return tg.openLink(TIKTOK_URL); } catch(e) {}
- window.open(TIKTOK_URL,'_blank');
+ try {
+  if (tg && tg.platform!=='unknown') {
+   if (isTelegram) tg.openTelegramLink(url); else tg.openLink(url);
+   return;
+  }
+ } catch(e) {}
+ window.open(url,'_blank');
 }
 
 var feed = REVIEWS.length ? REVIEWS.map(function(r){
@@ -227,7 +246,7 @@ $('sellBanner').style.backgroundImage = bg('sell','#6b4a0d');
 var TABS = [
  ['home','Главная','M5 10h14v11H5z','M12 2l10 9H2zM10 14h4v7h-4z'],
  ['shop','Магазин','M4 9h16l-1 10q0 2-2 2H7q-2 0-2-2z','M8 8a4 4 0 018 0h-2a2 2 0 00-4 0zM8 12h8v2H8z'],
- ['sell','Продать','M12 2a10 10 0 110 20 10 10 0 010-20z','M11 6h2v5h5v2h-5v5h-2v-5H6v-2h5z'],
+ ['sell','Продать','M12 2a10 10 0 110 20 10 10 0 010-20z','M10.5 5h3v5.5H19v3h-5.5V19h-3v-5.5H5v-3h5.5z'],
  ['cart','Корзина','M6 7h15l-2.5 8h-11z','M2 3h4l3 12h10v2H8L5 5H2zM9 18a2 2 0 110 4 2 2 0 010-4zm9 0a2 2 0 110 4 2 2 0 010-4z'],
  ['profile','Профиль','M3 21q0-8 9-8t9 8z','M12 3a5 5 0 110 10 5 5 0 010-10z']
 ];
@@ -238,8 +257,26 @@ function go(p){
  if (p==='shop') { cat=null; shop(); }
  if (p==='profile') profile();
  $('logos').style.display = p==='home' ? 'flex' : 'none';
+ $('balance').style.display = p==='home' || p==='profile' ? 'flex' : 'none';
  TABS.forEach(function(t){ $(t[0]).classList.toggle('on',t[0]===p); $('n_'+t[0]).className = t[0]===p?'on':''; });
  window.scrollTo(0,0); watch(); haptic();
+}
+
+function renderBalance(){
+ $('balance').querySelector('.sum').textContent = balance.toLocaleString('ru-RU')+' ₽';
+}
+function topup(){
+ haptic();
+ show('<h3>Пополнение баланса</h3><div class="muted">Перевод по СБП / на карту после подтверждения в боте</div><div class="chips">'+SUMS.map(function(s){ return '<button class="chip" onclick="pickSum('+s+',this)">'+s+' ₽</button>'; }).join('')+'</div><input id="amount" inputmode="numeric" maxlength="6" placeholder="Своя сумма, ₽" oninput="pickSum()"><button class="main" onclick="sendTopup()">Отправить заявку</button>');
+}
+function pickSum(sum,button){
+ [].forEach.call($('sheet').querySelectorAll('.chip'),function(c){ c.classList.toggle('on',c===button); });
+ if (sum) { $('amount').value = sum; haptic(); }
+}
+function sendTopup(){
+ var v = $('amount').value.trim();
+ if (!/^\d+$/.test(v) || +v<1) return toast('Введите сумму числом');
+ send({type:'topup',amount:+v},'Пополнение на '+(+v)+' ₽',shut);
 }
 
 function chips(list,cur,fn){
@@ -349,8 +386,8 @@ function submitForm(k){
 }
 function doc(k){
  haptic();
- if (k==='terms') show('<h3>Пользовательское соглашение</h3><p>DEFOLT STORE не связан с разработчиками и издателями PUBG Mobile. Торговля внутриигровыми предметами и услугами за деньги может нарушать правила игры и привести к блокировке аккаунта.</p><p>Оплата переводом на карту после подтверждения заявки, выдача в рейде до 22:00 МСК.</p><p>Порядок возврата, отмены и сделок между игроками: заполните до запуска.</p>');
- else show('<h3>Политика конфиденциальности</h3><p>Мы получаем Telegram ID, имя, username, игровой UID и текст заявок, чтобы их обработать.</p><p>Корзина, UID и история хранятся на вашем устройстве. Отправленные заявки получает бот магазина.</p><p>Контакт для удаления данных и срок хранения: заполните до запуска.</p>');
+ if (k==='terms') show('<h3>Пользовательское соглашение</h3><p>DEFOLT STORE не связан с разработчиками и издателями PUBG Mobile. Торговля внутриигровыми предметами и услугами за деньги может нарушать правила игры и привести к блокировке аккаунта.</p><p>Оплата переводом на карту / СБП после подтверждения заявки, выдача в рейде до 22:00 МСК.</p><p>Порядок возврата денег и остатка баланса, отмены и сделок между игроками: заполните до запуска.</p>');
+ else show('<h3>Политика конфиденциальности</h3><p>Мы получаем Telegram ID, имя, username, игровой UID и текст заявок, чтобы их обработать.</p><p>Корзина, баланс, UID и история хранятся на вашем устройстве. Отправленные заявки получает бот магазина.</p><p>Контакт для удаления данных и срок хранения: заполните до запуска.</p>');
 }
 
 function profile(){
@@ -368,7 +405,7 @@ function saveUid(){
 }
 
 $('sUid').value = uid;
-topics(); sellCats(); basket(); go('home');
+renderBalance(); topics(); sellCats(); basket(); go('home');
 setTimeout(function(){ $('splash').style.opacity=0; setTimeout(function(){ $('splash').style.display='none'; },300); },1100);
 </script>
 </body>
