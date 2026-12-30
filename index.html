@@ -1121,5 +1121,29 @@ var API_HOST=window.API_HOST||''; // домен сервера, если не в
  if($('profile').classList.contains('on'))profile();
 })();
 </script>
+ <script>
+(function(){
+ try{
+  localStorage.removeItem('localLots');
+  localStorage.removeItem('userListings');
+ }catch(e){}
+
+ var baseLoad=load,baseSave=save;
+ load=function(key,def){
+  return key==='localLots'?[]:baseLoad(key,def);
+ };
+ save=function(key,value){
+  if(key!=='localLots'&&key!=='userListings')baseSave(key,value);
+ };
+
+ for(var i=ITEMS.length-1;i>=0;i--){
+  var id=String(ITEMS[i].id);
+  if(id.charAt(0)==='u'){delete cart[id];ITEMS.splice(i,1);}
+ }
+ baseSave('cart',cart);
+ basket();
+ if(cat!==null)shop();
+})();
+</script>
 </body>
 </html>
