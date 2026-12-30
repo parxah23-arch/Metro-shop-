@@ -996,6 +996,90 @@ var API_HOST=''; // например: api.example.ru
  if($('profile').classList.contains('on'))profile();
 })();
 </script>
+<style>.msg.adm span{border:2px solid #fbbf24}</style>
+<script>
+var API_HOST=window.API_HOST||''; // домен сервера, если не вписан выше
+(function(){
+ var raw=q.get('api')||'',poll=null;
+ API_URL='';
+ try{var u=new URL(raw);if(u.protocol==='https:'&&u.host===API_HOST)API_URL=raw.replace(/\/+$/,'');}catch(e){}
+ var NAMES={a:'Администратор',b:'Покупатель',s:'Продавец'};
 
+ function orders(){
+  try{
+   var s=q.get('orders').replace(/-/g,'+').replace(/_/g,'/');
+   while(s.length%4)s+='=';
+   return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);})));
+  }catch(e){return [];}
+ }
+ function clean(t){return String(t).replace(/(https?:\/\/)?(t\.me|telegram\.me)\/\S+|@[A-Za-z0-9_]{3,}|\+?\d[\d\s\-()]{8,}\d/gi,'[контакт скрыт]');}
+ function headers(){return {'Content-Type':'application/json','X-Telegram-Init-Data':(tg&&tg.initData)||''};}
+ function post(path,body){return fetch(API_URL+path,{method:'POST',headers:headers(),body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw 0;});}
+
+ function update(o){
+  if(!API_URL)return;
+  fetch(API_URL+'/api/chat?deal_id='+encodeURIComponent(o.id),{headers:headers()})
+   .then(function(r){if(!r.ok)throw 0;return r.json();})
+   .then(function(list){
+    var f=$('feed');
+    if(!f||f.getAttribute('data-id')!==String(o.id))return;
+    f.innerHTML=list.length?list.map(function(x){
+     return '<div class="msg'+(x.r===o.r?' mine':'')+(x.r==='a'?' adm':'')+'"><small>'+(NAMES[x.r]||'Участник')+'</small><span>'+esc(clean(x.text))+'</span></div>';
+    }).join(''):'<p class="muted">Сообщений пока нет</p>';
+    f.scrollTop=f.scrollHeight;
+   })
+   .catch(function(){var f=$('feed');if(f&&!f.innerHTML)f.innerHTML='<p class="muted">Нет связи с чатом</p>';});
+ }
+ function action(data,title){
+  if(tg&&tg.platform!=='unknown'&&!tg.initData)return send(data,title,function(){});
+  if(!API_URL)return toast('Сервер не подключён');
+  post('/api/action',data).then(function(){toast('Отправлено');}).catch(function(){toast('Не отправлено');});
+ }
+ function open(o){
+  clearInterval(poll);haptic();
+  var h='<h3 style="margin-top:0">Чат заказа #'+esc(o.id)+'</h3><div class="warn">ВАЖНО — защита от мошенничества: сделайте скриншот оплаченного заказа, делайте скриншоты переписки в чате и обязательно включите запись экрана перед входом в рейд и получением вещи.</div>'
+   +'<div class="feed" id="feed" data-id="'+esc(o.id)+'">'+(API_URL?'':'<p class="muted">Чат временно недоступен</p>')+'</div><input id="msgText" maxlength="500" placeholder="Сообщение"><button class="main" id="msgSend">Отправить</button>';
+  if(o.r==='b')h+='<div class="two"><button class="ghost wide" id="dealOk">Подтвердить заказ</button><button class="ghost wide" id="dealBad">Открыть спор</button></div>';
+  if(o.r!=='a')h+='<button class="ghost wide" id="callAdmin">Позвать администратора</button>';
+  show(h);
+  $('msgSend').onclick=function(){
+   var text=clean($('msgText').value.trim());
+   if(!text)return;
+   if(!API_URL)return toast('Чат временно недоступен');
+   post('/api/chat',{deal_id:o.id,r:o.r,text:text})
+    .then(function(){$('msgText').value='';update(o);})
+    .catch(function(){toast('Сообщение не отправлено');});
+  };
+  if($('callAdmin'))$('callAdmin').onclick=function(){action({type:'call_admin',deal_id:o.id},'Вызов администратора #'+o.id);};
+  if(o.r==='b'){
+   var sure=false;
+   $('dealOk').onclick=function(){
+    if(!sure){sure=true;this.textContent='Точно получили? Ещё раз';return;}
+    action({type:'deal_action',action:'confirm',deal_id:o.id},'Подтверждение заказа #'+o.id);
+   };
+   $('dealBad').onclick=function(){action({type:'deal_action',action:'dispute',deal_id:o.id},'Спор по заказу #'+o.id);};
+  }
+  update(o);
+  if(API_URL)poll=setInterval(function(){
+   if($('modal').className!=='on'||!$('feed'))return clearInterval(poll);
+   update(o);
+  },3000);
+ }
+
+ var baseProfile=profile;
+ profile=function(){
+  baseProfile();
+  var list=orders();
+  [].forEach.call($('me').querySelectorAll('.box'),function(box){
+   var title=box.querySelector('b');
+   if(title&&title.textContent==='Мои заказы и сделки')
+    [].forEach.call(box.querySelectorAll('button'),function(b,i){b.onclick=function(){open(list[i]);};});
+  });
+ };
+ if($('profile').classList.contains('on'))profile();
+ var deal=q.get('admin_deal');
+ if(deal)open({id:deal,r:'a'});
+})();
+</script>
 </body>
 </html>
