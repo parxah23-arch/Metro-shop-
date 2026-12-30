@@ -740,6 +740,84 @@ TG_URL = 'https://' + 't.me/+0qHRJlNPGOwwYmQy';
  };
 })();
 </script>
+<script>
+var API_URL='';
+(function(){
+ var poll=null;
+ function orders(){
+  try{
+   var s=q.get('orders').replace(/-/g,'+').replace(/_/g,'/');
+   while(s.length%4)s+='=';
+   var a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);})));
+   return Array.isArray(a)?a:[];
+  }catch(e){return [];}
+ }
+ function clean(t){return String(t).replace(/(https?:\/\/)?(t\.me|telegram\.me)\/\S+|@[A-Za-z0-9_]{3,}|\+?\d[\d\s\-()]{8,}\d/gi,'[контакт скрыт]');}
+ function stop(){clearInterval(poll);poll=null;}
+ function headers(){return {'Content-Type':'application/json','X-Telegram-Init-Data':(tg&&tg.initData)||''};}
 
+ function draw(o,list){
+  var feed=$('chatFeed');
+  if(!feed)return;
+  feed.innerHTML=list.length?list.map(function(x){
+   var mine=x.r===o.r;
+   return '<div style="margin:6px 0;text-align:'+(mine?'right':'left')+'"><span style="display:inline-block;max-width:85%;padding:8px 12px;border-radius:14px;text-align:left;word-break:break-word;background:'+(mine?'#f59e0b33':'#ffffff14')+'">'+esc(clean(x.text))+'</span></div>';
+  }).join(''):'<p class="muted">Сообщений пока нет</p>';
+  feed.scrollTop=feed.scrollHeight;
+ }
+ function refreshChat(o){
+  if(!API_URL)return draw(o,load('chat_'+o.id,[]));
+  fetch(API_URL+'/api/chat?deal_id='+encodeURIComponent(o.id),{headers:headers()})
+   .then(function(r){if(!r.ok)throw 0;return r.json();})
+   .then(function(list){draw(o,list);})
+   .catch(function(){var f=$('chatFeed');if(f&&!f.innerHTML)f.innerHTML='<p class="muted">Нет связи с чатом</p>';});
+ }
+ function openChat(o){
+  stop();haptic();
+  var h='<h3>Чат заказа #'+esc(o.id)+'</h3><p style="padding:12px;border-radius:14px;border:1px solid #f59e0b;background:#f59e0b1f;font-size:13px">ВАЖНО — защита от мошенничества: сделайте скриншот оплаченного заказа, делайте скриншоты всей переписки в чате сделки и обязательно включите запись экрана перед входом в рейд и до момента получения вещи.</p>'
+  +(API_URL?'':'<p class="muted">Чат ещё не подключён: сообщения видны только на этом устройстве, собеседник их не получит.</p>')
+  +'<div id="chatFeed" style="height:180px;overflow:auto;margin-top:10px"></div><input id="chatText" maxlength="500" placeholder="Сообщение">'+btn('Отправить','');
+  if(o.r==='b')h+='<div class="two">'+btn('Подтвердить заказ','','ghost wide')+btn('Открыть спор','','ghost wide')+'</div>';
+  show(h);
+  var buttons=$('sheet').querySelectorAll('button');
+  buttons[0].onclick=function(){
+   var text=clean($('chatText').value.trim());
+   if(!text)return;
+   if(!API_URL){
+    var list=load('chat_'+o.id,[]);list.push({r:o.r,text:text});save('chat_'+o.id,list);
+    $('chatText').value='';return draw(o,list);
+   }
+   fetch(API_URL+'/api/chat',{method:'POST',headers:headers(),body:JSON.stringify({deal_id:o.id,text:text})})
+    .then(function(r){if(!r.ok)throw 0;$('chatText').value='';refreshChat(o);})
+    .catch(function(){toast('Сообщение не отправлено');});
+  };
+  if(o.r==='b'){
+   var action=function(type,title){send({type:'deal_action',action:type,deal_id:o.id},title+' #'+o.id,function(){});};
+   var sure=false;
+   buttons[1].onclick=function(){
+    if(!sure){sure=true;buttons[1].textContent='Точно получили? Нажмите ещё раз';return;}
+    stop();action('confirm','Подтверждение заказа');
+   };
+   buttons[2].onclick=function(){stop();action('dispute','Спор по заказу');};
+  }
+  refreshChat(o);
+  if(API_URL)poll=setInterval(function(){
+   if($('modal').className!=='on'||!$('chatFeed'))return stop();
+   refreshChat(o);
+  },3000);
+ }
+
+ var baseProfile=profile;
+ profile=function(){
+  baseProfile();
+  var list=orders();
+  [].forEach.call($('me').querySelectorAll('.box'),function(box){
+   var title=box.querySelector('b');
+   if(!title||title.textContent!=='Мои заказы и сделки')return;
+   [].forEach.call(box.querySelectorAll('button'),function(b,i){b.onclick=function(){openChat(list[i]);};});
+  });
+ };
+})();
+</script>
 </body>
 </html>
