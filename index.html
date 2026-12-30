@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>DEFOLT STORE</title>
-<script src="https://telegram.org"></script>
-<script>try{Object.keys(localStorage).forEach(function(k){if(/lot|list|p2p/i.test(k))localStorage.removeItem(k);});}catch(e){}</script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,Roboto,"Segoe UI",sans-serif;color:#eef1f8;background:#0f1525;min-height:100vh;padding:10px 14px calc(112px + env(safe-area-inset-bottom));overflow-x:hidden}
@@ -94,6 +93,10 @@ nav button.on{color:#fbbf24;background:#f59e0b24;box-shadow:0 0 18px #f59e0b40}
 #toast{position:fixed;left:18px;right:18px;top:12px;z-index:20;padding:13px;border-radius:15px;background:#222c45;border:1px solid #f59e0b55;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
 #toast.on{opacity:1}
 #splash{position:fixed;left:0;right:0;top:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;background:url("splash.jpg") center/cover,linear-gradient(160deg,#4a2c08,#0b101d);transition:opacity .3s}
+.logos{cursor:pointer}
+.thumb{flex:none;width:52px;height:52px;border-radius:12px;background:#ffffff12;text-align:center;line-height:52px;font-size:22px}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:8px;background:#ef444426;color:#fca5a5}
+.tag.ok{background:#34d39926;color:#6ee7b7}
 </style>
 </head>
 <body>
@@ -111,7 +114,7 @@ function imageError(img){
 }
 </script>
 <header id="top">
-<div class="logos">
+<div class="logos" onclick="openLink(TG_URL,true)">
 <img src="logo-metro.png" alt="METRO ROYALE" data-name="logo-metro" onerror="imageError(this)">
 <img class="pubg" src="logo-pubg.png" alt="PUBG MOBILE" data-name="logo-pubg" onerror="imageError(this)">
 </div>
@@ -135,7 +138,7 @@ function imageError(img){
 <div class="box glass rv">
 <b>Наши сообщества</b>
 <div class="social">
-<button onclick="openLink(TG_URL,true)"><img src="icon-telegram.png" alt="" data-name="icon-telegram" onerror="imageError(this)">Telegram-канал<small>Новости, наличие и выносы</small></button>
+<button onclick="openLink(TG_URL,true)"><img src="icon-telegram.png" alt="" data-name="icon-telegram" onerror="imageError(this)">Telegram-канал<small>Промокоды, наличие и выносы</small></button>
 <button onclick="openLink(TIKTOK_URL)"><img src="icon-tiktok.png" alt="" data-name="icon-tiktok" onerror="imageError(this)">TikTok<small>Нарезки рейдов и обзоры</small></button>
 </div>
 </div>
@@ -149,17 +152,7 @@ function imageError(img){
 <button class="roulette rv" id="roulette" onclick="roulette()">Рулетка<small>Бонусные спины за покупки • Скоро запуск</small><em>SOON</em></button>
 <div id="catalog"><button class="chip" onclick="openCat(null)">← Все разделы</button><h3 id="catName"></h3><div id="list"></div></div>
 </section>
-<section class="page" id="sell">
-<div class="banner rv">Выстави свои вещи на продажу — заявку заберёт магазин или другой игрок</div>
-<div class="chips rv" id="sellCats"></div>
-<div class="rv">
-<input id="sName" maxlength="80" placeholder="Название предмета">
-<input id="sPrice" inputmode="numeric" maxlength="7" placeholder="Желаемая цена, ₽">
-<input id="sUid" inputmode="numeric" maxlength="15" placeholder="Игровой UID">
-<textarea id="sNote" rows="3" maxlength="300" placeholder="Комментарий (необязательно)"></textarea>
-<button class="main" onclick="sell()">Отправить заявку</button>
-</div>
-</section>
+<section class="page" id="sell"></section>
 <section class="page" id="cart"><h1>Корзина</h1><div id="basket"></div></section>
 <section class="page" id="profile"><h1>Профиль</h1><div id="me"></div></section>
 </main>
@@ -169,7 +162,7 @@ function imageError(img){
 <script>
 var tg=window.Telegram&&Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();}catch(e){}}
-var TG_URL='https://t.me',TIKTOK_URL='https://tiktok.com';
+var TG_URL='https://'+'t.me/+CBTIJvGUk_05OTAy',TIKTOK_URL='https://tiktok.com';
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v===null?d:v;}catch(e){return d;}}
@@ -177,7 +170,10 @@ function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 var cart=load('cart',{}),hist=load('hist',[]),uid=load('uid',''),nick=load('nick',''),promo=load('promo',''),balance=+load('balance',0)||0;
 var q=new URLSearchParams(location.search);
 if(/^\d+$/.test(q.get('balance')||'')){balance=+q.get('balance');save('balance',balance);}
-var user=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{id:q.get('id'),first_name:q.get('name'),username:q.get('username')};
+var tu=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{};
+var user={id:tu.id||q.get('id'),first_name:tu.first_name||q.get('name'),username:tu.username||q.get('username'),photo_url:q.get('photo')||tu.photo_url||''};
+function dec(k){try{var s=q.get(k).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);})));return Array.isArray(a)?a:[];}catch(e){return [];}}
+var lots=dec('lots'),orders=dec('orders');
 var ITEMS=[],m={},topic=0,scat=0;
 
 function haptic(){try{tg.HapticFeedback.impactOccurred('light');}catch(e){}}
@@ -191,7 +187,7 @@ function show(h){$('sheet').innerHTML=h+btn('Назад','shut()','ghost wide');
 function shut(){$('modal').className='';}
 function chips(list,cur,fn){return list.map(function(x,i){return btn(x,fn+'('+i+')','chip'+(i===cur?' on':''));}).join('');}
 function rub(){return balance.toLocaleString('ru-RU')+' ₽';}
-function avatar(cls){return '<span class="ava '+cls+'">'+esc((user.first_name||'Г').charAt(0))+(user.photo_url?'<img src="'+esc(user.photo_url)+'" alt="" onerror="this.style.display=\'none\'">':'')+'</span>';}
+function avatar(cls){return '<span class="ava '+cls+'">'+esc(String(user.first_name||user.username||'Г').charAt(0).toUpperCase())+(user.photo_url?'<img src="'+esc(user.photo_url)+'" alt="" onerror="this.remove()">':'')+'</span>';}
 function validUid(v){return /^\d{5,15}$/.test(v);}
 function openLink(url,isTg){haptic();try{if(tg.platform!=='unknown'){if(isTg)tg.openTelegramLink(url);else tg.openLink(url);return;}}catch(e){}window.open(url,'_blank');}
 
@@ -215,9 +211,9 @@ var FORMS={
 };
 var TOPICS=['Оплата на карту','Выдача в рейде','Вопрос по заказу'],SELL=['Золотая / Fabled','Броня и шлем Ф6','Оружие','Ножи'];
 function topics(){$('topics').innerHTML=chips(TOPICS,topic,'setTopic');}
-function setTopic(i){topic=i;topics();}
-function sellCats(){$('sellCats').innerHTML=chips(SELL,scat,'setSell');}
-function setSell(i){scat=i;sellCats();}
+function setTopic(i){topic=i;$('sell').innerHTML='<div class="banner">Выстави свои вещи на продажу</div><div id="pOpts"></div><div class="box"><span class="muted">Название лота</span><br><b id="pName"></b></div><input id="pPrice" inputmode="numeric" maxlength="7" placeholder="Желаемая цена, ₽" oninput="calc()"><p class="muted" id="pCalc"></p><textarea id="pNote" rows="3" maxlength="300" placeholder="Комментарий (необязательно)"></textarea>'+btn('Выложить','sell()');
+drawSell();calc();
+topics();}
 function form(k){
  var f=FORMS[k];
  show('<h3>'+f[0]+'</h3>'+f[1].map(function(l,i){return '<textarea id="f'+i+'" rows="1" maxlength="400" placeholder="'+l+'">'+(k==='support'&&!i?TOPICS[topic]:'')+'</textarea>';}).join('')+btn('Отправить заявку','submitForm(\''+k+'\')'));
@@ -228,12 +224,23 @@ function submitForm(k){
  if(empty)return toast('Заполните все поля');
  send({type:k,answers:a},FORMS[k][0],shut);
 }
+var BUFFS=['Без бафов','1 баф','2 бафа','3 бафа','4 бафа'],QUAL=['Кобра','Высшего качества','Стальной фронт'],st={g:0,t:0,i:0,b:0,q:0};
+function sellParts(){var t=st.t?'c':'w';return{t:t,item:MODELS[t][st.i],g:st.g?'common':'gold',grade:st.g?'Обычный':'Золото',mod:st.g?QUAL[st.q]:BUFFS[st.b]};}
+function sellPick(k,j){st[k]=j;if(k==='t')st.i=0;drawSell();haptic();}
+function sellRow(k,list){return '<div class="chips">'+list.map(function(l,j){return btn(l,'sellPick('+arg(k)+','+j+')','chip'+(st[k]===j?' on':''));}).join('')+'</div>';}
+function drawSell(){
+ var p=sellParts();
+ $('pOpts').innerHTML=sellRow('g',['Золото','Обычный'])+sellRow('t',['Оружие','Одежда и вещи'])+sellRow('i',MODELS[p.t])+(st.g?sellRow('q',QUAL):sellRow('b',BUFFS));
+ $('pName').textContent=p.item+' • '+p.grade+' • '+p.mod;
+}
+function calc(){var p=+$('pPrice').value||0,pay=Math.round(p*0.85);$('pCalc').textContent='Комиссия площадки 15%: '+(p-pay)+' ₽ • К зачислению на баланс: '+pay+' ₽';}
 function sell(){
- var n=$('sName').value.trim(),p=$('sPrice').value.trim(),u=$('sUid').value.trim();
- if(!n)return toast('Укажите название');
- if(!(+p>0))return toast('Укажите цену числом');
- if(!validUid(u))return toast('Введите UID цифрами');
- send({type:'sell',category:SELL[scat],name:n,price:+p,uid:u,comment:$('sNote').value.trim()},'Продажа: '+n,function(){$('sName').value=$('sPrice').value=$('sNote').value='';});
+ var app=window.Telegram&&window.Telegram.WebApp,p=+$('pPrice').value,s=sellParts();
+ if(!(p>0)||p!==Math.floor(p))return toast('Укажите цену целым числом');
+ if(!app||app.platform==='unknown')return toast('Откройте магазин в Telegram');
+ var pay=Math.round(p*0.85),name=$('pName').textContent;
+ var data={type:'p2p_listing',key:s.g+'|'+s.t+'|'+s.item,name:name,details:s.mod,price:p,fee:p-pay,seller_payout:pay,commission_percent:15,comment:$('pNote').value.replace(/@\w+|t\.me\/\S+|\+?\d[\d\s\-()]{8,}\d/gi,'[скрыто]').trim(),num:Date.now().toString(36).toUpperCase()};
+ try{app.sendData(JSON.stringify(data));record('№'+data.num+' • Объявление: '+name,'Отправлена боту');toast('Отправлено на модерацию');}catch(e){toast('Не удалось отправить');}
 }
 function doc(k){
  show(k==='terms'?'<h3>Пользовательское соглашение</h3><p>DEFOLT STORE не связан с разработчиками и издателями PUBG Mobile. Торговля внутриигровыми предметами и услугами за деньги может нарушать правила игры и привести к блокировке аккаунта.</p><p>Условия оплаты, возврата и вывода средств: заполните до запуска.</p>':'<h3>Политика конфиденциальности</h3><p>Мы получаем Telegram ID, имя, username, UID, никнейм и текст заявок, для вывода средств телефон и банк или адрес кошелька.</p><p>Корзина, баланс и история хранятся на вашем устройстве. Контакт для удаления данных: заполните до запуска.</p>');
@@ -268,14 +275,15 @@ var MAP_DETAILS={
  8:{price:500,perks:['В начале игры выдаём сет Ф6 + оружие + пропуск','Радик + типы + письмо','Гарант от 9кк','От 9 вещей','Билетики (от 3 шт)']},
  10:{price:400,perks:['Играем 10 игр на 10 карте','Выдаём: шлем, броню, рюкзак Ф6 и оружие','Гаранты: 20–25кк','От 3 вещей']}
 };
-var ITEMS_CATALOG={'gold|w|МК14':[100,130,150,170,200]};
+var ITEMS_CATALOG={};
 var PROMO_CODES={DEFOLT10:{percent:10},METRO50:{minus:50}};
 var MODELS={w:['МК14','МГ3','П90','ДЖС9','AWM','AMR','Сайга','ДБС','Другие'],c:['Шлемы Ф6','Броня Ф6','Рюкзаки Ф6']};
 if(!PROMO_CODES.hasOwnProperty(promo))promo='';
 
 Object.keys(MAP_DETAILS).forEach(function(n){ITEMS.push({id:'map'+n,c:0,map:+n,n:'Сопровод на '+n+' карту',p:MAP_DETAILS[n].price,perks:MAP_DETAILS[n].perks});});
 Object.keys(ITEMS_CATALOG).forEach(function(k){var a=k.split('|');ITEMS_CATALOG[k].forEach(function(p,i){ITEMS.push({id:k+'|'+i,c:1,key:k,n:a[2]+(a[0]==='gold'?' золотая':' обычная')+', лот '+(i+1),p:p,perks:[]});});});
-[[2,'Обычный нож',300],[2,'Редкий нож',900],[3,'10 млн метровалюты',600],[3,'25 млн метровалюты',1350]].forEach(function(x,i){ITEMS.push({id:'x'+i,c:x[0],n:x[1],p:x[2],perks:[]});});
+[['knife-butterfly','Нож-бабочка',2000],['knife-karambit','Керамбит',4000],['knife-sword','Меч',8000]].forEach(function(k){ITEMS.push({id:k[0],c:2,n:k[1],p:k[2],img:k[0],perks:[]});});
+[[10,600],[25,1350]].forEach(function(x){ITEMS.push({id:'cur'+x[0],c:3,n:x[0]+' млн метровалюты',p:x[1],perks:[]});});
 
 var CATS=[['Сопроводы','Карты 3 / 5 / 7 / 8 / 10','escort'],['Вещи и Ф6','Золотые и обычные','armor'],['Ножи','Все виды и редкие','knives'],['Фарм валюты','Буст метровалюты','boosts']];
 var cat=null,grade=null,type=null,model=null,tab=0;
@@ -320,11 +328,34 @@ function shop(){
   }
  }
  $('list').innerHTML=h;
+ if(cat===2)$('list').innerHTML='<div class="grid">'+items.map(function(x){return sq(x.n,price(x.p),x.img,'gold','openItem('+arg(x.id)+')');}).join('')+'</div>';
+ if(cat===1&&model)stock();
+ watch();
+}
+function variants(){
+ var q3=['Кобра','Высшего качества','Стальной фронт'];
+ if(grade==='common')return q3.map(function(v){return model+(type==='w'?' ':' • ')+v;});
+ var b=['1 баф','2 бафа','3 бафа','4 бафа'].map(function(v){return model+(type==='w'?' Золотая • ':' Золото • ')+v;});
+ return type==='w'?b.concat(q3.map(function(v){return model+' '+v;})):b;
+}
+function ask(n){form('support');$('f0').value='Запрос: '+n;}
+function stock(){
+ var key=grade+'|'+type+'|'+model,box=$('list'),row=box.querySelector('.chips');
+ while(row.nextSibling)box.removeChild(row.nextSibling);
+ lots.filter(function(l){return l.key===key&&l.q!==0;}).forEach(function(l){
+  var d=document.createElement('div');d.className='box';
+  d.innerHTML='<b>'+esc(l.n)+'</b><br><span class="tag ok">В наличии: '+(+l.q||1)+' шт.</span><p class="muted">'+esc(l.d||'')+'</p><div class="price">'+(+l.p)+' ₽</div>'+btn('Купить сейчас','');
+  d.querySelector('button').onclick=function(){send({type:'p2p_buy',lot_id:l.id},esc(l.n),function(){});};
+  box.appendChild(d);
+ });
+ variants().forEach(function(n){
+  box.insertAdjacentHTML('beforeend','<div class="box line"><span class="thumb">🎒</span><div><b>'+n+'</b><br><span class="tag">Нет в наличии</span></div>'+btn('Запросить','ask('+arg(n)+')','chip')+'</div>');
+ });
 }
 
 function openItem(id){
  var x=byId(id);
- show((x.map?'<div class="prev'+(x.map===10?' gold"><em>ХИТ</em>':'">'+pic('map-'+x.map))+'</div>':'')+'<h3>'+x.n+'</h3><ul>'+x.perks.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul><h3 class="price">'+price(x.p)+'</h3><input id="bUid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'"><div id="sMsg"></div>'+btn('Купить сейчас','buyNow('+arg(id)+')')+btn('Добавить в корзину','add('+arg(id)+',1);toast(\'Добавлено\')','ghost wide')+btn('У меня есть купон','$(\'sPromo\').style.display=\'block\'','ghost wide')+'<div id="sPromo" style="display:none"><input id="sCode" placeholder="Промокод">'+btn('Применить','if(applyPromo(\'sCode\'))openItem('+arg(id)+')')+'</div>');
+ show((x.img?'<div class="prev">'+pic(x.img)+'</div>':'')+(x.map?'<div class="prev'+(x.map===10?' gold"><em>ХИТ</em>':'">'+pic('map-'+x.map))+'</div>':'')+'<h3>'+x.n+'</h3><ul>'+x.perks.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul><h3 class="price">'+price(x.p)+'</h3><input id="bUid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'"><div id="sMsg"></div>'+btn('Купить сейчас','buyNow('+arg(id)+')')+btn('Добавить в корзину','add('+arg(id)+',1);toast(\'Добавлено\')','ghost wide')+btn('У меня есть купон','$(\'sPromo\').style.display=\'block\'','ghost wide')+'<div id="sPromo" style="display:none"><input id="sCode" placeholder="Промокод">'+btn('Применить','if(applyPromo(\'sCode\'))openItem('+arg(id)+')')+'</div>');
 }
 function buyNow(id){
  var x=byId(id),total=disc(x.p),u=$('bUid').value.trim();
@@ -344,22 +375,23 @@ function refresh(){$('sum').textContent=rub();basket();profile();if(cat!==null)s
 function add(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<1)delete cart[id];save('cart',cart);basket();haptic();}
 function totals(){var s=0,n=0,list=[];ITEMS.forEach(function(x){var c=cart[x.id];if(c){s+=x.p*c;n+=c;list.push(x);}});return{s:s,n:n,list:list};}
 function basket(){
- var t=totals(),time=$('time')?$('time').value:'',nk=$('nick')?$('nick').value:nick;
+ var t=totals(),time=$('time')?$('time').value:'';
  $('count').textContent=t.n||'';
- $('basket').innerHTML=!t.n?'<div class="box muted">Корзина пуста.'+btn('Перейти в магазин','go(\'shop\')')+'</div>':t.list.map(function(x){return '<div class="box line"><div><b>'+x.n+'</b><div class="price">'+x.p*cart[x.id]+' ₽</div></div>'+btn('−','add('+arg(x.id)+',-1)','qty')+cart[x.id]+btn('+','add('+arg(x.id)+',1)','qty')+btn('✕','add('+arg(x.id)+',-'+cart[x.id]+')','qty')+'</div>';}).join('')+'<h3>Итого: <span class="price">'+price(t.s)+'</span></h3><p class="muted">Оплата переводом на карту после подтверждения заявки</p><input id="uid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'"><input id="nick" placeholder="Игровой никнейм" value="'+esc(nk)+'"><p class="muted">Время рейда (до 22:00 МСК)</p><input id="time" type="time" max="22:00" value="'+time+'">'+btn('Оформить заказ','order()');
+ $('basket').innerHTML=!t.n?'<div class="box muted">Корзина пуста.'+btn('Перейти в магазин','go(\'shop\')')+'</div>':t.list.map(function(x){return '<div class="box line"><div><b>'+x.n+'</b><div class="price">'+x.p*cart[x.id]+' ₽</div></div>'+btn('−','add('+arg(x.id)+',-1)','qty')+cart[x.id]+btn('+','add('+arg(x.id)+',1)','qty')+btn('✕','add('+arg(x.id)+',-'+cart[x.id]+')','qty')+'</div>';}).join('')+'<h3>Итого: <span class="price">'+price(t.s)+'</span></h3><p class="muted">Оплата переводом на карту после подтверждения заявки</p><input id="uid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'"><p class="muted">Время рейда (до 22:00 МСК)</p><input id="time" type="time" max="22:00" value="'+time+'">'+btn('Оформить заказ','order()');
 }
 function order(){
- var t=totals(),u=$('uid').value.trim(),n=$('nick').value.trim(),tm=$('time').value;
+ var t=totals(),u=$('uid').value.trim(),tm=$('time').value;
  if(!validUid(u))return toast('Введите UID цифрами');
- if(!n)return toast('Введите никнейм');
  if(!tm||tm>'22:00')return toast('Укажите время до 22:00 МСК');
- uid=u;nick=n;save('uid',u);save('nick',n);
- send({type:'order',uid:u,nick:n,time:tm,coupon:promo||null,total:disc(t.s),items:t.list.map(function(x){return{id:x.id,q:cart[x.id]};})},'Заказ на '+disc(t.s)+' ₽',function(){cart={};save('cart',cart);basket();});
+ uid=u;save('uid',u);
+ send({type:'order',uid:u,time:tm,coupon:promo||null,total:disc(t.s),items:t.list.map(function(x){return{id:x.id,q:cart[x.id]};})},'Заказ на '+disc(t.s)+' ₽',function(){cart={};save('cart',cart);basket();});
 }
 function profile(){
- $('me').innerHTML='<div class="box"><div class="line">'+avatar('big')+'<div><b>'+esc(user.first_name||'Гость')+'</b><div class="muted">'+(user.username?'@'+esc(user.username):'username не указан')+'<br>ID: '+esc(user.id||'нет данных')+'</div></div></div><h3>Баланс: <span class="price">'+rub()+'</span></h3><div class="two">'+btn('Пополнить','money(\'topup\')')+btn('Вывести','money(\'withdraw\')','ghost wide')+'</div><input id="puid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'">'+btn('Сохранить UID','saveUid()','ghost wide')+'</div><div class="box glass"><b>Промокод / купон</b><p class="muted">'+(promo?'Активен: '+promo:'Нет активного купона')+'</p><input id="pCode" placeholder="Введите код">'+btn('Активировать','applyPromo(\'pCode\')')+(promo?btn('Сбросить','resetPromo()','ghost wide'):'')+'</div><div class="box"><b>Сотрудничество</b>'+btn('Стать партнёром (блогером)','form(\'partner\')','ghost wide')+btn('Стать сопровождающим','form(\'escort\')','ghost wide')+'</div><h3>История заявок</h3>'+(hist.length?hist.map(function(h){return '<div class="box"><b>'+esc(h.t)+'</b><div class="muted">'+h.d+' • '+h.s+'</div></div>';}).join('')+btn('Очистить историю','clearHist()','ghost wide'):'<p class="muted">Заявок пока нет</p>');
+ var deals=orders.map(function(o,i){return '<div style="margin-top:12px"><b>#'+esc(o.id)+' • '+esc(o.t)+'</b><div class="muted">'+(+o.p)+' ₽ • '+esc(o.s)+'</div>'+btn(o.r==='s'?'Чат с покупателем':'Чат с продавцом','chat('+i+')')+'</div>';}).join('')||'<p class="muted">Активных заказов нет</p>';
+ $('me').innerHTML='<div class="box"><div class="line">'+avatar('big')+'<div><b>'+esc(user.first_name||(user.username?'Игрок':'Гость'))+'</b></div></div><h3>Баланс: <span class="price">'+rub()+'</span></h3><div class="two">'+btn('Пополнить','money(\'topup\')')+btn('Вывести','money(\'withdraw\')','ghost wide')+'</div><input id="puid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'">'+btn('Сохранить UID','saveUid()','ghost wide')+'</div><div class="box glass"><b>Мои заказы и сделки</b><p class="box" style="margin-top:10px;border-color:#f59e0b;font-size:13px">ВАЖНО: сделайте скриншот оплаченного заказа, делайте скриншоты переписки в чате и обязательно включите запись экрана перед входом в рейд и получением вещи — это защита от мошенничества и главное доказательство при споре.</p>'+deals+'</div><div class="box glass"><b>Промокод / купон</b><p class="muted">'+(promo?'Активен: '+promo:'Нет активного купона')+'</p><input id="pCode" placeholder="Введите код">'+btn('Активировать','applyPromo(\'pCode\')')+(promo?btn('Сбросить','resetPromo()','ghost wide'):'')+'</div><div class="box"><b>Сотрудничество</b>'+btn('Стать партнёром (блогером)','form(\'partner\')','ghost wide')+btn('Стать сопровождающим','form(\'escort\')','ghost wide')+'</div><h3>История заявок</h3>'+(hist.map(function(h){return '<div class="box"><b>'+esc(h.t)+'</b><div class="muted">'+esc(h.d)+' • '+esc(h.s)+'</div></div>';}).join('')||'<p class="muted">Заявок пока нет</p>')+btn('Очистить историю','clearHist()','ghost wide');
 }
-function saveUid(){var v=$('puid').value.trim();if(!validUid(v))return toast('Введите UID цифрами');uid=v;save('uid',v);$('sUid').value=v;basket();toast('UID сохранён');}
+function chat(i){var o=orders[i];send({type:'open_chat',deal_id:o.id},'Чат по заказу #'+o.id,function(){});}
+function saveUid(){var v=$('puid').value.trim();if(!validUid(v))return toast('Введите UID цифрами');uid=v;save('uid',v);basket();toast('UID сохранён');}
 function roulette(){show('<h3>Рулетка</h3><p class="muted">Бонусные спины за покупки. Скоро запуск.</p>');}
 
 var TABS=[['home','Главная','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['shop','Магазин','M4 9h16l-1 12H5zM8 8a4 4 0 018 0h-2a2 2 0 00-4 0z'],['sell','Продать','M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z'],['cart','Корзина','M2 3h4l3 12h10v2H8L5 5H2zM7 6h15l-3 8H9zM9 18a2 2 0 110 4 2 2 0 010-4zm9 0a2 2 0 110 4 2 2 0 010-4z'],['profile','Профиль','M12 3a5 5 0 110 10 5 5 0 010-10zM3 21q0-8 9-8t9 8z']];
@@ -379,807 +411,14 @@ CATS.forEach(function(c,i){
 });
 var feed=['Сопроводы на 3 / 5 / 7 / 8 / 10 карты','Оплата переводом после подтверждения','Поддержка до 22:00 МСК','Приём вещей на продажу'].map(function(t){return '<div class="rev">◆ '+t+'</div>';}).join('');
 $('track').innerHTML=feed+feed;
-[['Как проходит выдача и сопровод?','Оператор согласует время до 22:00 МСК, добавляет вас по игровому UID и заходит с вами в рейд.'],['Как оплатить или пополнить баланс?','Переводом на карту или по СБП после подтверждения наличия в боте.'],['Что, если в рейде что-то пошло не так?','Условия замены фиксируются до старта. Напишите в поддержку с номером заявки.'],['Как продать свои вещи?','Откройте вкладку «Продать» и заполните заявку.'],['Сколько времени занимает заказ?','Обычно 10–25 минут после подтверждения оплаты в рабочие часы.'],['Нужны ли логин и пароль?','Нет, только игровой UID и никнейм.']].forEach(function(f){
+[['Как проходит выдача и сопровод?','Оператор согласует время до 22:00 МСК, добавляет вас по игровому UID и заходит с вами в рейд.'],['Как оплатить или пополнить баланс?','Переводом на карту или по СБП после подтверждения наличия в боте.'],['Что, если в рейде что-то пошло не так?','Условия замены фиксируются до старта. Напишите в поддержку с номером заявки.'],['Как продать свои вещи?','Откройте вкладку «Продать» и заполните заявку.'],['Сколько времени занимает заказ?','Обычно 10–25 минут после подтверждения оплаты в рабочие часы.'],['Нужны ли логин и пароль?','Нет, только игровой UID.']].forEach(function(f){
  var d=document.createElement('div');d.innerHTML='<button class="q">'+f[0]+'</button><div class="a muted">'+f[1]+'</div>';
  d.firstChild.onclick=function(){var was=d.className;[].forEach.call($('faq').querySelectorAll('div.open'),function(x){x.className='';});d.className=was?'':'open';};
  $('faq').appendChild(d);
 });
-$('sum').textContent=rub();$('avaBtn').innerHTML=avatar('');$('sUid').value=uid;
-topics();sellCats();basket();go('home');
+$('sum').textContent=rub();$('avaBtn').innerHTML=avatar('');
+topics();basket();go('home');
+if(q.get('tab')==='profile')go('profile');
 </script>
- <style>
-.thumb{position:relative;flex:none!important;width:52px;height:52px;border-radius:12px;background:#ffffff12;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px}
-.thumb img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
-.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:8px;background:#ef444426;color:#fca5a5}
-.tag.ok{background:#34d39926;color:#6ee7b7}
-</style>
-<script>
-var PROMO_TG_URL='https://t.me';
-(function(){
- document.querySelector('.hero').innerHTML='<h1>🔥 DEFOLT STORE</h1><div class="sub">Маркетплейс снаряжения Metro Royale</div><p>Забирай лут, заказывай рейды и выставляй свои вещи. Каждую заявку проверяем вручную.</p><p style="margin-top:10px">⚡ Сопроводы на 3 / 5 / 7 / 8 / 10 карты<br>👑 Золотые сеты и оружие с бафами<br>🗡 Редкие ножи<br>🛡 Без передачи логина и пароля<br>🎁 Промокоды в нашем канале</p><div class="two">'+btn('Приобрести товар','go(\'shop\')')+btn('Продать вещи','go(\'sell\')','ghost wide')+'</div>';
- document.querySelector('.social').insertAdjacentHTML('afterend',btn('🎁 Канал с промокодами<br><small>Свежие купоны и скидки</small>','openLink(PROMO_TG_URL,true)','ghost wide'));
-
- for(var i=ITEMS.length-1;i>=0;i--)if(ITEMS[i].c===2)ITEMS.splice(i,1);
- [['knife-butterfly','Нож-бабочка',2000],['knife-karambit','Керамбит',4000],['knife-sword','Меч',8000]].forEach(function(k){ITEMS.push({id:k[0],c:2,n:k[1],p:k[2],img:k[0],perks:[]});});
-
- var listings=load('userListings',[]);
- function addListing(l){ITEMS.push({id:l.id,c:1,key:l.key,n:l.n,p:l.p,perks:[l.comment||'Объявление игрока']});}
- listings.forEach(addListing);
-
- function names(g,t){
-  var buffs=['1 баф','2 бафа','3 бафа','4 бафа'],q3=['Кобра','Высшего качества','Стальной фронт'];
-  if(g==='common')return q3;
-  var b=buffs.map(function(x){return (t==='w'?'Золотая • ':'Золото • ')+x;});
-  return t==='w'?b.concat(['Высшего качества','Стальной фронт','Кобра']):b;
- }
- window.ask=function(n){form('support');$('f0').value='Запрос: '+n;};
-
- var baseShop=shop;
- shop=function(){
-  baseShop();
-  if(cat===2)$('list').innerHTML='<div class="grid">'+ITEMS.filter(function(x){return x.c===2;}).map(function(x){return sq(x.n,price(x.p),x.img,'gold','openItem('+arg(x.id)+')');}).join('')+'</div>';
-  if(cat!==1||!model)return;
-  var key=grade+'|'+type+'|'+model,box=$('list'),chipsRow=box.querySelector('.chips');
-  while(chipsRow.nextSibling)box.removeChild(chipsRow.nextSibling);
-  var own=ITEMS.filter(function(x){return x.key===key&&String(x.id).charAt(0)==='u';}).map(function(x){
-   return '<div class="box line" onclick="openItem('+arg(x.id)+')"><span class="thumb">🎒</span><div><b>'+x.n+'</b><br><span class="tag ok">В наличии • видно только вам</span><div class="price">'+price(x.p)+'</div></div>'+cartBtn(x.id)+'</div>';
-  }).join('');
-  var base=names(grade,type).map(function(v,j){
-   var n=model+(type==='w'||grade==='gold'?' ':' • ')+v,img='item-'+grade+'-'+type+'-'+MODELS[type].indexOf(model)+'-'+j;
-   return '<div class="box line"><span class="thumb">🎒'+pic(img)+'</span><div><b>'+n+'</b><br><span class="tag">Нет в наличии</span></div>'+btn('Уведомить / Запросить','ask('+arg(n)+')','chip')+'</div>';
-  }).join('');
-  box.insertAdjacentHTML('beforeend',own+base);
- };
-
- var baseOpen=openItem;
- openItem=function(id){
-  baseOpen(id);
-  var x=byId(id);
-  if(x.img)$('sheet').insertAdjacentHTML('afterbegin','<div class="prev">'+pic(x.img)+'</div>');
- };
-
- var s={g:'gold',t:'w',m:0,b:0,q:0},Q=['Кобра','Высшего качества','Стальной фронт'];
- function row(key,list){return '<div class="chips">'+list.map(function(l,j){var v=key==='g'?['gold','common'][j]:key==='t'?['w','c'][j]:j;return btn(l,'sellSet('+arg(key)+','+(typeof v==='number'?v:arg(v))+')','chip'+(s[key]===v?' on':''));}).join('')+'</div>';}
- function drawChips(){
-  $('sOpts').innerHTML=row('g',['Золото','Обычный'])+row('t',['Оружие','Одежда и вещи'])+row('m',MODELS[s.t])+row('b',['Без бафов','1 баф','2 бафа','3 бафа','4 бафа'])+(s.g==='common'?row('q',Q):'');
- }
- window.sellSet=function(k,v){s[k]=v;if(k==='t')s.m=0;drawChips();};
- window.calc=function(){var p=+$('sPrice').value||0,fee=Math.round(p*.2);$('sCalc').textContent='Комиссия 20%: '+fee+' ₽ • Вам: '+(p-fee)+' ₽';};
- $('sell').innerHTML='<div class="banner">Выстави свои вещи на продажу</div><input id="sName" maxlength="60" placeholder="Название предмета (МК14, Шлем 6 уровня)"><div id="sOpts"></div><input id="sPrice" inputmode="numeric" maxlength="7" placeholder="Желаемая цена, ₽" oninput="calc()"><p class="muted" id="sCalc"></p><textarea id="sNote" rows="3" maxlength="300" placeholder="Комментарий (необязательно)"></textarea><input id="sUid" type="hidden">'+btn('Выставить на продажу','sell()');
- drawChips();calc();
-
- function clean(t){return t.replace(/@\w+|t\.me\/\S+|\+?\d[\d\s\-()]{8,}\d/gi,'[скрыто]').trim();}
- sell=function(){
-  var name=clean($('sName').value),p=+$('sPrice').value,note=clean($('sNote').value);
-  if(!name)return toast('Укажите название');
-  if(!(p>0))return toast('Укажите цену числом');
-  var label=(s.g==='common'?Q[s.q]+', ':'')+(s.b?'бафов: '+s.b:'без бафов');
-  var l={id:'u'+Date.now(),key:s.g+'|'+s.t+'|'+MODELS[s.t][s.m],n:esc(name+' • '+label),p:p,comment:esc(note),status:'В наличии'};
-  listings.push(l);save('userListings',listings);addListing(l);
-  $('sName').value=$('sPrice').value=$('sNote').value='';calc();
-  send({type:'listing',key:l.key,name:name,details:label,price:p,payout:p-Math.round(p*.2),comment:note},'Объявление: '+esc(name),function(){});
- };
-
- window.clearHist=function(){hist=[];save('hist',hist);profile();};
- var baseProfile=profile;
- profile=function(){baseProfile();$('me').insertAdjacentHTML('beforeend',btn('Очистить историю','clearHist()','ghost wide'));};
-})();
-</script>
- <script>
-(function(){
- TG_URL = 'https://' + 't.me/+0qHRJlNPGOwwYmQy';
- var extra = document.querySelector('.social').nextElementSibling;
- if (extra && extra.tagName==='BUTTON') extra.parentNode.removeChild(extra);
- document.querySelector('.social small').textContent = 'Промокоды, наличие и выносы';
-
- var fromTg = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
- var photo = q.get('photo') || '';
- user = fromTg || {id:q.get('id'), first_name:q.get('name'), username:q.get('username'), photo_url:/^https:\/\//.test(photo) ? photo : ''};
- if (!user.first_name && user.username) user.first_name = user.username;
- $('avaBtn').innerHTML = avatar('');
-
- function split(p){ var y = Math.round(p*0.85); return {payout:y, fee:p-y}; }
- window.calc = function(){
-  var c = split(+$('sPrice').value||0);
-  $('sCalc').textContent = 'Комиссия площадки 15%: '+c.fee+' ₽ • К зачислению на баланс: '+c.payout+' ₽';
- };
- var baseSend = send;
- send = function(data,title,done){
-  if (data.type==='listing') {
-   var c = split(data.price);
-   data.type = 'p2p_listing';
-   data.commission_percent = 15;
-   data.seller_payout = c.payout;
-   data.fee = c.fee;
-   delete data.payout;
-  }
-  baseSend(data,title,done);
- };
- calc();
-
- window.openBot = function(){
-  if (tg && tg.platform!=='unknown') tg.close();
-  else toast('Откройте магазин в Telegram');
- };
- var baseProfile = profile;
- profile = function(){
-  baseProfile();
-  $('me').firstChild.insertAdjacentHTML('afterend','<div class="box glass"><b>Мои заказы и сделки</b><p class="muted">Сделайте скриншот оплаченного заказа и обязательно включите запись экрана перед входом в рейд и получением вещей — это подтверждение на случай спора или мошенничества.</p>'+btn('Открыть чат и сделки в боте','openBot()')+'</div>');
- };
-})();
-</script>
- 
-<script>
-TG_URL = 'https://' + 't.me/+0qHRJlNPGOwwYmQy';
-(function(){
- var social = document.querySelector('.social');
- var extra = social.nextElementSibling;
- if (extra && extra.tagName==='BUTTON') extra.parentNode.removeChild(extra);
- social.querySelector('small').textContent = 'Промокоды, наличие и выносы';
- var logos = document.querySelector('.logos');
- logos.style.cursor = 'pointer';
- logos.onclick = function(){ openLink(TG_URL,true); };
-})();
-</script>
-<script>
-TG_URL = 'https://' + 't.me/+0qHRJlNPGOwwYmQy';
-(function(){
- var social = document.querySelector('.social');
- var extra = social.nextElementSibling;
- if (extra && extra.tagName==='BUTTON') extra.parentNode.removeChild(extra);
- social.querySelector('small').textContent = 'Промокоды, наличие и выносы';
- var logos = document.querySelector('.logos');
- logos.style.cursor = 'pointer';
- logos.onclick = function(){ openLink(TG_URL,true); };
-
- var u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
- user = {
-  id: u.id || q.get('id'),
-  first_name: u.first_name || q.get('name'),
-  username: u.username || q.get('username'),
-  photo_url: u.photo_url || q.get('photo')
- };
- if (!user.first_name && user.username) user.first_name = '@'+user.username;
- avatar = function(cls){
-  var letter = (user.first_name||'Г').replace('@','').charAt(0).toUpperCase();
-  var img = user.photo_url ? '<img src="'+esc(user.photo_url)+'" alt="" onerror="this.style.display=\'none\'">' : '';
-  return '<span class="ava '+cls+'">'+esc(letter)+img+'</span>';
- };
- $('avaBtn').innerHTML = avatar('');
-
- var baseBasket = basket;
- basket = function(){
-  baseBasket();
-  var field = $('nick');
-  if (field) field.parentNode.removeChild(field);
- };
- order = function(){
-  var t = totals(), id = $('uid').value.trim(), time = $('time').value;
-  if (!validUid(id)) return toast('Введите UID цифрами');
-  if (!time || time>'22:00') return toast('Укажите время до 22:00 МСК');
-  uid = id; save('uid',id);
-  send({type:'order',uid:id,time:time,coupon:promo||null,total:disc(t.s),items:t.list.map(function(x){ return {id:x.id,q:cart[x.id]}; })},'Заказ на '+disc(t.s)+' ₽',function(){ cart={}; save('cart',cart); basket(); });
- };
-
- [].forEach.call(document.querySelectorAll('.faq .a'),function(a){
-  a.textContent = a.textContent.replace('UID и никнейм','UID');
- });
- basket();
- if ($('profile').classList.contains('on')) profile();
-})();
-</script>
- <script>
-(function(){
- function dec(name){
-  try{
-   var s=q.get(name).replace(/-/g,'+').replace(/_/g,'/');
-   while(s.length%4)s+='=';
-   var bytes=Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});
-   var a=JSON.parse(new TextDecoder().decode(bytes));
-   return Array.isArray(a)?a:[];
-  }catch(e){return [];}
- }
- var lots=dec('lots'),orders=dec('orders');
-
- var baseShop=shop;
- shop=function(){
-  baseShop();
-  if(cat!==1||!model)return;
-  var box=$('list'),row=box.querySelector('.chips'),key=grade+'|'+type+'|'+model,empty=true;
-  var node=row.nextSibling;
-  while(node){
-   var next=node.nextSibling;
-   if(node.querySelector&&node.querySelector('.tag:not(.ok)'))empty=false;
-   else box.removeChild(node);
-   node=next;
-  }
-  lots.filter(function(l){return l.key===key&&l.q!==0;}).forEach(function(l){
-   var d=document.createElement('div');d.className='box';
-   d.innerHTML='<b>'+esc(l.n)+'</b><br><span class="tag ok" style="color:#6ee7b7">В наличии: '+(+l.q||1)+' шт.</span><p class="muted">'+esc(l.d||'')+'</p><div class="price">'+(+l.p)+' ₽</div>'+btn('Купить сейчас','');
-   d.querySelector('button').onclick=function(){send({type:'p2p_buy',lot_id:l.id},l.n,function(){});};
-   box.insertBefore(d,row.nextSibling);
-   empty=false;
-  });
-  if(empty)box.insertAdjacentHTML('beforeend','<div class="box muted">Нет в наличии</div>');
- };
-
- var baseProfile=profile;
- profile=function(){
-  baseProfile();
-  var me=$('me'),card=me.firstChild,info=card.querySelector('.line .muted');
-  if(info)info.parentNode.removeChild(info);
-  var name=String(user.first_name||'');
-  card.querySelector('.line b').textContent=name&&name.charAt(0)!=='@'?name:(user.username?'Игрок':'Гость');
-  [].slice.call(me.children).forEach(function(el){
-   var b=el.querySelector('b');
-   if(b&&b.textContent.indexOf('Мои заказы')===0)me.removeChild(el);
-  });
-  var deals=document.createElement('div');deals.className='box glass';
-  deals.innerHTML='<b>Мои заказы и сделки</b><p style="margin:10px 0;padding:12px;border-radius:14px;border:1px solid #f59e0b;background:#f59e0b1f;font-size:13px">ВАЖНО: сделайте скриншот оплаченного заказа, делайте скриншоты переписки в чате и обязательно включите запись экрана перед входом в рейд и получением вещи — это защита от мошенничества и главное доказательство при споре.</p>'+(orders.length?'':'<p class="muted">Активных заказов нет</p>');
-  orders.forEach(function(o){
-   var d=document.createElement('div');d.style.marginTop='12px';
-   d.innerHTML='<b>#'+esc(o.id)+' • '+esc(o.t)+'</b><div class="muted">'+(+o.p)+' ₽ • '+esc(o.s)+'</div>'+btn(o.r==='s'?'Чат с покупателем':'Чат с продавцом','');
-   d.querySelector('button').onclick=function(){send({type:'open_chat',deal_id:o.id},'Чат по заказу #'+o.id,function(){});};
-   deals.appendChild(d);
-  });
-  card.parentNode.insertBefore(deals,card.nextSibling);
- };
-
- TG_URL='https://'+'t.me/+0qHRJlNPGOwwYmQy';
- document.querySelector('.logos').onclick=function(){openLink(TG_URL,true);};
-})();
-</script>
- <script>
-(function(){
- var ITEM={w:MODELS.w,c:MODELS.c};
- var GRADE=[['gold','Золото'],['common','Обычный']],TYPE=[['w','Оружие'],['c','Одежда и вещи']];
- var BUFFS=['Без бафов','1 баф','2 бафа','3 бафа','4 бафа'],QUAL=['Кобра','Высшего качества','Стальной фронт'];
- var st={g:0,t:0,i:0,b:0,q:0};
-
- $('sell').innerHTML='<div class="banner">Выстави свои вещи на продажу</div><div id="pOpts"></div><div class="box"><span class="muted">Название лота</span><br><b id="pName"></b></div><input id="pPrice" inputmode="numeric" maxlength="7" placeholder="Желаемая цена, ₽"><p class="muted" id="pCalc"></p><textarea id="pNote" rows="3" maxlength="300" placeholder="Комментарий (необязательно)"></textarea><input id="sUid" type="hidden"><button class="main" id="pSend">Выложить</button>';
-
- function mod(){return st.g===0?BUFFS[st.b]:QUAL[st.q];}
- function autoName(){return ITEM[TYPE[st.t][0]][st.i]+' • '+GRADE[st.g][1]+' • '+mod();}
- function calc(){
-  var p=+$('pPrice').value||0,pay=Math.round(p*0.85);
-  $('pCalc').textContent='Комиссия площадки 15%: '+(p-pay)+' ₽ • К зачислению на баланс: '+pay+' ₽';
- }
- function row(key,labels){
-  var d=document.createElement('div');d.className='chips';
-  labels.forEach(function(label,j){
-   var b=document.createElement('button');
-   b.className='chip'+(st[key]===j?' on':'');b.textContent=label;
-   b.onclick=function(){st[key]=j;if(key==='t')st.i=0;draw();haptic();};
-   d.appendChild(b);
-  });
-  $('pOpts').appendChild(d);
- }
- function draw(){
-  $('pOpts').innerHTML='';
-  row('g',GRADE.map(function(x){return x[1];}));
-  row('t',TYPE.map(function(x){return x[1];}));
-  row('i',ITEM[TYPE[st.t][0]]);
-  if(st.g===0)row('b',BUFFS);else row('q',QUAL);
-  $('pName').textContent=autoName();
- }
-
- $('pPrice').oninput=calc;
- $('pSend').onclick=function(){
-  var p=+$('pPrice').value;
-  if(!(p>0)||p!==Math.floor(p))return toast('Укажите цену целым числом');
-  var pay=Math.round(p*0.85),g=GRADE[st.g][0],t=TYPE[st.t][0],item=ITEM[t][st.i];
-  var comment=$('pNote').value.replace(/@\w+|t\.me\/\S+|\+?\d[\d\s\-()]{8,}\d/gi,'[скрыто]').trim();
-  var payload={type:'p2p_listing',key:g+'|'+t+'|'+item,name:autoName(),details:mod(),price:p,fee:p-pay,seller_payout:pay,commission_percent:15,comment:comment,num:Date.now().toString(36).toUpperCase()};
-  if(!tg||tg.platform==='unknown')return toast('Откройте магазин в Telegram');
-  try{
-   tg.sendData(JSON.stringify(payload));
-   record('№'+payload.num+' • Объявление: '+payload.name,'Отправлена боту');
-   setTimeout(function(){toast('Если окно не закрылось, откройте магазин кнопкой клавиатуры');},1500);
-  }catch(e){toast('Не удалось отправить заявку');}
- };
- draw();calc();
-})();
-</script>
- 
-<script>
-(function(){
- function init(){
-  var app=window.Telegram&&window.Telegram.WebApp;
-  if(app){tg=app;app.ready();app.expand();}
- }
- if(window.Telegram&&window.Telegram.WebApp)init();
- else{
-  var sdk=document.createElement('script');
-  sdk.src='https://'+'telegram.org'+'/js/telegram-web-app.js';
-  sdk.onload=init;
-  document.head.appendChild(sdk);
- }
-
- sell=function(){
-  var app=window.Telegram&&window.Telegram.WebApp;
-  var p=+$('pPrice').value;
-  if(!(p>0)||p!==Math.floor(p))return toast('Укажите цену целым числом');
-  var name=$('pName').textContent,parts=name.split(' • ');
-  var g=parts[1]==='Золото'?'gold':'common',t=MODELS.c.indexOf(parts[0])>=0?'c':'w';
-  var pay=Math.round(p*0.85);
-  var comment=$('pNote').value.replace(/@\w+|t\.me\/\S+|\+?\d[\d\s\-()]{8,}\d/gi,'[скрыто]').trim();
-  var payload={type:'p2p_listing',key:g+'|'+t+'|'+parts[0],name:name,details:parts[2],price:p,fee:p-pay,seller_payout:pay,commission_percent:15,comment:comment,num:Date.now().toString(36).toUpperCase()};
-  var local=load('localLots',[]);
-  local.push({id:'local_'+payload.num,key:payload.key,n:name,d:payload.details,p:p,q:1});
-  save('localLots',local);
-  var can=app&&typeof app.sendData==='function'&&app.platform!=='unknown';
-  record('№'+payload.num+' • Объявление: '+name,can?'Отправлена боту':'Не отправлена');
-  toast(can?'Объявление выставлено':'Сохранено на этом устройстве, но боту не отправлено');
-  $('pPrice').value=$('pNote').value='';$('pCalc').textContent='';
-  if(can){try{app.sendData(JSON.stringify(payload));}catch(e){toast('Боту отправить не удалось');}}
- };
- $('pSend').onclick=sell;
-
- function serverLots(){
-  try{
-   var s=q.get('lots').replace(/-/g,'+').replace(/_/g,'/');
-   while(s.length%4)s+='=';
-   return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);})));
-  }catch(e){return [];}
- }
- var baseShop=shop;
- shop=function(){
-  baseShop();
-  if(cat!==1||!model)return;
-  var key=grade+'|'+type+'|'+model,server=serverLots();
-  var mine=load('localLots',[]).filter(function(l){
-   return l.key===key&&!server.some(function(x){return x.key===l.key&&x.n===l.n&&+x.p===+l.p;});
-  });
-  if(!mine.length)return;
-  var box=$('list'),row=box.querySelector('.chips');
-  [].slice.call(box.children).forEach(function(el){if(el.textContent==='Нет в наличии')box.removeChild(el);});
-  mine.forEach(function(l){
-   var d=document.createElement('div');d.className='box';
-   d.innerHTML='<b>'+esc(l.n)+'</b><br><span class="tag ok" style="color:#6ee7b7">В наличии: 1 шт.</span><p class="muted">На модерации, пока видно только вам</p><div class="price">'+(+l.p)+' ₽</div>'+btn('Купить сейчас','toast(\'Это ваше объявление, оно на модерации\')');
-   box.insertBefore(d,row.nextSibling);
-  });
- };
-})();
-</script>
-<script>
-var API_URL='';
-(function(){
- var poll=null;
- function orders(){
-  try{
-   var s=q.get('orders').replace(/-/g,'+').replace(/_/g,'/');
-   while(s.length%4)s+='=';
-   var a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);})));
-   return Array.isArray(a)?a:[];
-  }catch(e){return [];}
- }
- function clean(t){return String(t).replace(/(https?:\/\/)?(t\.me|telegram\.me)\/\S+|@[A-Za-z0-9_]{3,}|\+?\d[\d\s\-()]{8,}\d/gi,'[контакт скрыт]');}
- function stop(){clearInterval(poll);poll=null;}
- function headers(){return {'Content-Type':'application/json','X-Telegram-Init-Data':(tg&&tg.initData)||''};}
-
- function draw(o,list){
-  var feed=$('chatFeed');
-  if(!feed)return;
-  feed.innerHTML=list.length?list.map(function(x){
-   var mine=x.r===o.r;
-   return '<div style="margin:6px 0;text-align:'+(mine?'right':'left')+'"><span style="display:inline-block;max-width:85%;padding:8px 12px;border-radius:14px;text-align:left;word-break:break-word;background:'+(mine?'#f59e0b33':'#ffffff14')+'">'+esc(clean(x.text))+'</span></div>';
-  }).join(''):'<p class="muted">Сообщений пока нет</p>';
-  feed.scrollTop=feed.scrollHeight;
- }
- function refreshChat(o){
-  if(!API_URL)return draw(o,load('chat_'+o.id,[]));
-  fetch(API_URL+'/api/chat?deal_id='+encodeURIComponent(o.id),{headers:headers()})
-   .then(function(r){if(!r.ok)throw 0;return r.json();})
-   .then(function(list){draw(o,list);})
-   .catch(function(){var f=$('chatFeed');if(f&&!f.innerHTML)f.innerHTML='<p class="muted">Нет связи с чатом</p>';});
- }
- function openChat(o){
-  stop();haptic();
-  var h='<h3>Чат заказа #'+esc(o.id)+'</h3><p style="padding:12px;border-radius:14px;border:1px solid #f59e0b;background:#f59e0b1f;font-size:13px">ВАЖНО — защита от мошенничества: сделайте скриншот оплаченного заказа, делайте скриншоты всей переписки в чате сделки и обязательно включите запись экрана перед входом в рейд и до момента получения вещи.</p>'
-  +(API_URL?'':'<p class="muted">Чат ещё не подключён: сообщения видны только на этом устройстве, собеседник их не получит.</p>')
-  +'<div id="chatFeed" style="height:180px;overflow:auto;margin-top:10px"></div><input id="chatText" maxlength="500" placeholder="Сообщение">'+btn('Отправить','');
-  if(o.r==='b')h+='<div class="two">'+btn('Подтвердить заказ','','ghost wide')+btn('Открыть спор','','ghost wide')+'</div>';
-  show(h);
-  var buttons=$('sheet').querySelectorAll('button');
-  buttons[0].onclick=function(){
-   var text=clean($('chatText').value.trim());
-   if(!text)return;
-   if(!API_URL){
-    var list=load('chat_'+o.id,[]);list.push({r:o.r,text:text});save('chat_'+o.id,list);
-    $('chatText').value='';return draw(o,list);
-   }
-   fetch(API_URL+'/api/chat',{method:'POST',headers:headers(),body:JSON.stringify({deal_id:o.id,text:text})})
-    .then(function(r){if(!r.ok)throw 0;$('chatText').value='';refreshChat(o);})
-    .catch(function(){toast('Сообщение не отправлено');});
-  };
-  if(o.r==='b'){
-   var action=function(type,title){send({type:'deal_action',action:type,deal_id:o.id},title+' #'+o.id,function(){});};
-   var sure=false;
-   buttons[1].onclick=function(){
-    if(!sure){sure=true;buttons[1].textContent='Точно получили? Нажмите ещё раз';return;}
-    stop();action('confirm','Подтверждение заказа');
-   };
-   buttons[2].onclick=function(){stop();action('dispute','Спор по заказу');};
-  }
-  refreshChat(o);
-  if(API_URL)poll=setInterval(function(){
-   if($('modal').className!=='on'||!$('chatFeed'))return stop();
-   refreshChat(o);
-  },3000);
- }
-
- var baseProfile=profile;
- profile=function(){
-  baseProfile();
-  var list=orders();
-  [].forEach.call($('me').querySelectorAll('.box'),function(box){
-   var title=box.querySelector('b');
-   if(!title||title.textContent!=='Мои заказы и сделки')return;
-   [].forEach.call(box.querySelectorAll('button'),function(b,i){b.onclick=function(){openChat(list[i]);};});
-  });
- };
-})();
-</script>
- <style>
-.chat{padding:12px;border-radius:18px;background:#0f1525;border:1px solid rgba(255,255,255,.1)}
-.warn{padding:12px;border-radius:14px;border:1px solid #f59e0b;background:#f59e0b1f;font-size:13px}
-.feed{height:200px;overflow:auto;margin-top:10px}
-.msg{display:flex;flex-direction:column;align-items:flex-start;margin:8px 0}
-.msg small{font-size:11px;color:#9aa4bb}
-.msg span{max-width:85%;padding:8px 12px;border-radius:14px;background:#1b243b;border:1px solid rgba(255,255,255,.1);word-break:break-word}
-.msg.mine{align-items:flex-end}
-.msg.mine span{background:#f59e0b;color:#1c1403}
-</style>
-<script>
-var API_URL=window.API_URL||'';
-(function(){
- var poll=null;
- function orders(){
-  try{
-   var s=q.get('orders').replace(/-/g,'+').replace(/_/g,'/');
-   while(s.length%4)s+='=';
-   var a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);})));
-   return Array.isArray(a)?a:[];
-  }catch(e){return [];}
- }
- function clean(t){return String(t).replace(/(https?:\/\/)?(t\.me|telegram\.me)\/\S+|@[A-Za-z0-9_]{3,}|\+?\d[\d\s\-()]{8,}\d/gi,'[контакт скрыт]');}
- function headers(){return {'Content-Type':'application/json','X-Telegram-Init-Data':(tg&&tg.initData)||''};}
- function stop(){clearInterval(poll);poll=null;}
-
- function draw(o,list){
-  var feed=$('feed');
-  if(!feed)return;
-  feed.innerHTML=list.length?list.map(function(x){
-   var mine=x.r===o.r;
-   return '<div class="msg'+(mine?' mine':'')+'">'+(mine?'':'<small>'+(o.r==='b'?'Продавец':'Покупатель')+'</small>')+'<span>'+esc(clean(x.text))+'</span></div>';
-  }).join(''):'<p class="muted">Сообщений пока нет</p>';
-  feed.scrollTop=feed.scrollHeight;
- }
- function update(o){
-  if(!API_URL)return draw(o,load('chat_'+o.id,[]));
-  fetch(API_URL+'/api/chat?deal_id='+encodeURIComponent(o.id),{headers:headers()})
-   .then(function(r){if(!r.ok)throw 0;return r.json();})
-   .then(function(list){draw(o,list);})
-   .catch(function(){var f=$('feed');if(f&&!f.innerHTML)f.innerHTML='<p class="muted">Нет связи с чатом</p>';});
- }
- function open(o){
-  stop();haptic();
-  show('<div class="chat"><h3 style="margin-top:0">Чат заказа #'+esc(o.id)+'</h3><div class="warn">ВАЖНО — защита от мошенничества: сделайте скриншот оплаченного заказа, делайте скриншоты переписки в чате и обязательно включите запись экрана перед входом в рейд и получением вещи.</div>'
-   +(API_URL?'':'<p class="muted">Собеседник пока не видит сообщения: чат не подключён к серверу.</p>')
-   +'<div class="feed" id="feed"></div><input id="msgText" maxlength="500" placeholder="Сообщение"><button class="main" id="msgSend">Отправить</button>'
-   +(o.r==='b'?'<div class="two"><button class="ghost wide" id="dealOk">Подтвердить заказ</button><button class="ghost wide" id="dealBad">Открыть спор</button></div>':'')+'</div>');
-
-  $('msgSend').onclick=function(){
-   var text=clean($('msgText').value.trim());
-   if(!text)return;
-   if(!API_URL){
-    var list=load('chat_'+o.id,[]);
-    list.push({r:o.r,text:text});save('chat_'+o.id,list);
-    $('msgText').value='';return draw(o,list);
-   }
-   fetch(API_URL+'/api/chat',{method:'POST',headers:headers(),body:JSON.stringify({deal_id:o.id,r:o.r,text:text})})
-    .then(function(r){if(!r.ok)throw 0;$('msgText').value='';update(o);})
-    .catch(function(){toast('Сообщение не отправлено');});
-  };
-  function action(type,title){stop();send({type:'deal_action',action:type,deal_id:o.id},title+' #'+o.id,function(){});}
-  if(o.r==='b'){
-   var sure=false;
-   $('dealOk').onclick=function(){
-    if(!sure){sure=true;this.textContent='Точно получили? Ещё раз';return;}
-    action('confirm','Подтверждение заказа');
-   };
-   $('dealBad').onclick=function(){action('dispute','Спор по заказу');};
-  }
-  update(o);
-  if(API_URL)poll=setInterval(function(){
-   if($('modal').className!=='on'||!$('feed'))return stop();
-   update(o);
-  },3000);
- }
-
- var baseProfile=profile;
- profile=function(){
-  baseProfile();
-  var list=orders();
-  [].forEach.call($('me').querySelectorAll('.box'),function(box){
-   var title=box.querySelector('b');
-   if(title&&title.textContent==='Мои заказы и сделки')
-    [].forEach.call(box.querySelectorAll('button'),function(b,i){b.onclick=function(){open(list[i]);};});
-  });
- };
- if(q.get('tab')==='profile')go('profile');
-})();
-</script>
- 
-<script>
-var API_HOST=''; // например: api.example.ru
-(function(){
- var raw=q.get('api')||'',poll=null;
- API_URL='';
- try{var u=new URL(raw);if(u.protocol==='https:'&&u.host===API_HOST)API_URL=raw.replace(/\/+$/,'');}catch(e){}
-
- function orders(){
-  try{
-   var s=q.get('orders').replace(/-/g,'+').replace(/_/g,'/');
-   while(s.length%4)s+='=';
-   return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);})));
-  }catch(e){return [];}
- }
- function clean(t){return String(t).replace(/(https?:\/\/)?(t\.me|telegram\.me)\/\S+|@[A-Za-z0-9_]{3,}|\+?\d[\d\s\-()]{8,}\d/gi,'[контакт скрыт]');}
- function headers(){return {'Content-Type':'application/json','X-Telegram-Init-Data':(tg&&tg.initData)||''};}
- function post(path,body){return fetch(API_URL+path,{method:'POST',headers:headers(),body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw 0;});}
- function stop(){clearInterval(poll);poll=null;}
-
- function update(o){
-  if(!API_URL)return;
-  fetch(API_URL+'/api/chat?deal_id='+encodeURIComponent(o.id),{headers:headers()})
-   .then(function(r){if(!r.ok)throw 0;return r.json();})
-   .then(function(list){
-    var f=$('feed');
-    if(!f||f.getAttribute('data-id')!==String(o.id))return;
-    f.innerHTML=list.length?list.map(function(x){
-     var mine=x.r===o.r,who=x.r==='a'?'Администратор':o.r==='b'?'Продавец':'Покупатель';
-     return '<div class="msg'+(mine?' mine':'')+'">'+(mine?'':'<small>'+who+'</small>')+'<span>'+esc(clean(x.text))+'</span></div>';
-    }).join(''):'<p class="muted">Сообщений пока нет</p>';
-    f.scrollTop=f.scrollHeight;
-   })
-   .catch(function(){var f=$('feed');if(f&&!f.innerHTML)f.innerHTML='<p class="muted">Нет связи с чатом</p>';});
- }
- function action(data,title){
-  if(tg&&tg.platform!=='unknown'&&!tg.initData)return send(data,title,function(){});
-  if(!API_URL)return toast('Сервер не подключён');
-  post('/api/action',data).then(function(){toast('Отправлено');}).catch(function(){toast('Не отправлено');});
- }
- function open(o){
-  stop();haptic();
-  show('<h3 style="margin-top:0">Чат заказа #'+esc(o.id)+'</h3><div class="warn">ВАЖНО — защита от мошенничества: сделайте скриншот оплаченного заказа, делайте скриншоты переписки в чате и обязательно включите запись экрана перед входом в рейд и получением вещи.</div>'
-   +'<div class="feed" id="feed" data-id="'+esc(o.id)+'">'+(API_URL?'':'<p class="muted">Чат временно недоступен</p>')+'</div><input id="msgText" maxlength="500" placeholder="Сообщение"><button class="main" id="msgSend">Отправить</button><button class="ghost wide" id="callAdmin">Позвать администратора</button>'
-   +(o.r==='b'?'<div class="two"><button class="ghost wide" id="dealOk">Подтвердить заказ</button><button class="ghost wide" id="dealBad">Открыть спор</button></div>':''));
-  $('msgSend').onclick=function(){
-   var text=clean($('msgText').value.trim());
-   if(!text)return;
-   if(!API_URL)return toast('Чат временно недоступен');
-   post('/api/chat',{deal_id:o.id,r:o.r,text:text})
-    .then(function(){$('msgText').value='';update(o);})
-    .catch(function(){toast('Сообщение не отправлено');});
-  };
-  $('callAdmin').onclick=function(){action({type:'call_admin',deal_id:o.id},'Вызов администратора #'+o.id);};
-  if(o.r==='b'){
-   var sure=false;
-   $('dealOk').onclick=function(){
-    if(!sure){sure=true;this.textContent='Точно получили? Ещё раз';return;}
-    action({type:'deal_action',action:'confirm',deal_id:o.id},'Подтверждение заказа #'+o.id);
-   };
-   $('dealBad').onclick=function(){action({type:'deal_action',action:'dispute',deal_id:o.id},'Спор по заказу #'+o.id);};
-  }
-  update(o);
-  if(API_URL)poll=setInterval(function(){
-   if($('modal').className!=='on'||!$('feed'))return stop();
-   update(o);
-  },3000);
- }
-
- var baseProfile=profile;
- profile=function(){
-  baseProfile();
-  var list=orders(),kept=false;
-  [].forEach.call($('me').querySelectorAll('button'),function(b){
-   if(b.textContent!=='Очистить историю')return;
-   if(kept)b.parentNode.removeChild(b);
-   kept=true;
-  });
-  [].forEach.call($('me').querySelectorAll('.box'),function(box){
-   var title=box.querySelector('b');
-   if(title&&title.textContent==='Мои заказы и сделки')
-    [].forEach.call(box.querySelectorAll('button'),function(b,i){b.onclick=function(){open(list[i]);};});
-  });
- };
- if($('profile').classList.contains('on'))profile();
-})();
-</script>
-<style>.msg.adm span{border:2px solid #fbbf24}</style>
-<script>
-var API_HOST=window.API_HOST||''; // домен сервера, если не вписан выше
-(function(){
- var raw=q.get('api')||'',poll=null;
- API_URL='';
- try{var u=new URL(raw);if(u.protocol==='https:'&&u.host===API_HOST)API_URL=raw.replace(/\/+$/,'');}catch(e){}
- var NAMES={a:'Администратор',b:'Покупатель',s:'Продавец'};
-
- function orders(){
-  try{
-   var s=q.get('orders').replace(/-/g,'+').replace(/_/g,'/');
-   while(s.length%4)s+='=';
-   return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);})));
-  }catch(e){return [];}
- }
- function clean(t){return String(t).replace(/(https?:\/\/)?(t\.me|telegram\.me)\/\S+|@[A-Za-z0-9_]{3,}|\+?\d[\d\s\-()]{8,}\d/gi,'[контакт скрыт]');}
- function headers(){return {'Content-Type':'application/json','X-Telegram-Init-Data':(tg&&tg.initData)||''};}
- function post(path,body){return fetch(API_URL+path,{method:'POST',headers:headers(),body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw 0;});}
-
- function update(o){
-  if(!API_URL)return;
-  fetch(API_URL+'/api/chat?deal_id='+encodeURIComponent(o.id),{headers:headers()})
-   .then(function(r){if(!r.ok)throw 0;return r.json();})
-   .then(function(list){
-    var f=$('feed');
-    if(!f||f.getAttribute('data-id')!==String(o.id))return;
-    f.innerHTML=list.length?list.map(function(x){
-     return '<div class="msg'+(x.r===o.r?' mine':'')+(x.r==='a'?' adm':'')+'"><small>'+(NAMES[x.r]||'Участник')+'</small><span>'+esc(clean(x.text))+'</span></div>';
-    }).join(''):'<p class="muted">Сообщений пока нет</p>';
-    f.scrollTop=f.scrollHeight;
-   })
-   .catch(function(){var f=$('feed');if(f&&!f.innerHTML)f.innerHTML='<p class="muted">Нет связи с чатом</p>';});
- }
- function action(data,title){
-  if(tg&&tg.platform!=='unknown'&&!tg.initData)return send(data,title,function(){});
-  if(!API_URL)return toast('Сервер не подключён');
-  post('/api/action',data).then(function(){toast('Отправлено');}).catch(function(){toast('Не отправлено');});
- }
- function open(o){
-  clearInterval(poll);haptic();
-  var h='<h3 style="margin-top:0">Чат заказа #'+esc(o.id)+'</h3><div class="warn">ВАЖНО — защита от мошенничества: сделайте скриншот оплаченного заказа, делайте скриншоты переписки в чате и обязательно включите запись экрана перед входом в рейд и получением вещи.</div>'
-   +'<div class="feed" id="feed" data-id="'+esc(o.id)+'">'+(API_URL?'':'<p class="muted">Чат временно недоступен</p>')+'</div><input id="msgText" maxlength="500" placeholder="Сообщение"><button class="main" id="msgSend">Отправить</button>';
-  if(o.r==='b')h+='<div class="two"><button class="ghost wide" id="dealOk">Подтвердить заказ</button><button class="ghost wide" id="dealBad">Открыть спор</button></div>';
-  if(o.r!=='a')h+='<button class="ghost wide" id="callAdmin">Позвать администратора</button>';
-  show(h);
-  $('msgSend').onclick=function(){
-   var text=clean($('msgText').value.trim());
-   if(!text)return;
-   if(!API_URL)return toast('Чат временно недоступен');
-   post('/api/chat',{deal_id:o.id,r:o.r,text:text})
-    .then(function(){$('msgText').value='';update(o);})
-    .catch(function(){toast('Сообщение не отправлено');});
-  };
-  if($('callAdmin'))$('callAdmin').onclick=function(){action({type:'call_admin',deal_id:o.id},'Вызов администратора #'+o.id);};
-  if(o.r==='b'){
-   var sure=false;
-   $('dealOk').onclick=function(){
-    if(!sure){sure=true;this.textContent='Точно получили? Ещё раз';return;}
-    action({type:'deal_action',action:'confirm',deal_id:o.id},'Подтверждение заказа #'+o.id);
-   };
-   $('dealBad').onclick=function(){action({type:'deal_action',action:'dispute',deal_id:o.id},'Спор по заказу #'+o.id);};
-  }
-  update(o);
-  if(API_URL)poll=setInterval(function(){
-   if($('modal').className!=='on'||!$('feed'))return clearInterval(poll);
-   update(o);
-  },3000);
- }
-
- var baseProfile=profile;
- profile=function(){
-  baseProfile();
-  var list=orders();
-  [].forEach.call($('me').querySelectorAll('.box'),function(box){
-   var title=box.querySelector('b');
-   if(title&&title.textContent==='Мои заказы и сделки')
-    [].forEach.call(box.querySelectorAll('button'),function(b,i){b.onclick=function(){open(list[i]);};});
-  });
- };
- if($('profile').classList.contains('on'))profile();
- var deal=q.get('admin_deal');
- if(deal)open({id:deal,r:'a'});
-})();
-</script>
- <script>
-(function(){
- function orders(){
-  try{
-   var s=q.get('orders').replace(/-/g,'+').replace(/_/g,'/');
-   while(s.length%4)s+='=';
-   return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);})));
-  }catch(e){return [];}
- }
- var baseProfile=profile;
- profile=function(){
-  baseProfile();
-  var list=orders();
-  [].forEach.call($('me').querySelectorAll('.box'),function(box){
-   var title=box.querySelector('b');
-   if(!title||title.textContent!=='Мои заказы и сделки')return;
-   [].forEach.call(box.querySelectorAll('button'),function(button,i){
-    button.onclick=function(){
-     var o=list[i];
-     send({type:'open_chat',deal_id:o.id},'Чат по заказу #'+o.id,function(){});
-    };
-   });
-  });
- };
- if($('profile').classList.contains('on'))profile();
-})();
-</script>
- <script>
-(function(){
- var u=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{};
- user.photo_url=q.get('photo')||u.photo_url||'';
- avatar=function(cls){
-  var name=u.first_name||q.get('name')||u.username||q.get('username')||'Г';
-  var img=user.photo_url?'<img src="'+esc(user.photo_url)+'" alt="" onerror="this.remove()">':'';
-  return '<span class="ava '+cls+'">'+esc(name.charAt(0).toUpperCase())+img+'</span>';
- };
- $('avaBtn').innerHTML=avatar('');
- if($('profile').classList.contains('on'))profile();
-})();
-</script>
- <script>
-(function(){
- try{
-  localStorage.removeItem('localLots');
-  localStorage.removeItem('userListings');
- }catch(e){}
-
- var baseLoad=load,baseSave=save;
- load=function(key,def){
-  return key==='localLots'?[]:baseLoad(key,def);
- };
- save=function(key,value){
-  if(key!=='localLots'&&key!=='userListings')baseSave(key,value);
- };
-
- for(var i=ITEMS.length-1;i>=0;i--){
-  var id=String(ITEMS[i].id);
-  if(id.charAt(0)==='u'){delete cart[id];ITEMS.splice(i,1);}
- }
- baseSave('cart',cart);
- basket();
- if(cat!==null)shop();
-})();
-</script>
- 
-<script>
-(function(){
- var local=/lot|list|p2p/i;
- try{
-  Object.keys(localStorage).forEach(function(key){
-   if(local.test(key))localStorage.removeItem(key);
-  });
- }catch(e){}
-
- var baseLoad=load,baseSave=save;
- load=function(key,def){return local.test(key)?def:baseLoad(key,def);};
- save=function(key,value){if(!local.test(key))baseSave(key,value);};
-
- for(var i=ITEMS.length-1;i>=0;i--){
-  var id=String(ITEMS[i].id);
-  if(id.charAt(0)==='u'){delete cart[id];ITEMS.splice(i,1);}
- }
- baseSave('cart',cart);
-
- var baseShop=shop;
- shop=function(){
-  baseShop();
-  if(cat!==1)return;
-  [].slice.call($('list').querySelectorAll('.box')).forEach(function(box){
-   if(/На модерации|видно только вам/.test(box.textContent))box.parentNode.removeChild(box);
-  });
-  if(model&&!$('list').querySelector('.tag'))
-   $('list').insertAdjacentHTML('beforeend','<div class="box muted">Нет в наличии</div>');
- };
- basket();
- if(cat!==null)shop();
-})();
-</script>
-
 </body>
 </html>
