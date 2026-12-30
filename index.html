@@ -164,7 +164,7 @@ function imageError(img){
 <nav id="nav"></nav>
 <div id="modal" onclick="if(event.target===this)shut()"><div id="sheet"></div></div>
 <div id="toast" role="status"></div>
-<script>
+ <script>
 var tg=window.Telegram&&Telegram.WebApp;
 if(tg){tg.ready();tg.expand();}
 var TG_URL='https://t.me',TIKTOK_URL='https://tiktok.com';
@@ -257,3 +257,135 @@ function sendMoney(){
  send(d,(out?'Вывод ':'Пополнение ')+a+' '+cur,shut);
 }
 </script>
+ <script>
+var MAP_DETAILS={
+ 3:{price:150,perks:['Радик + типы + письмо','Гарант от 2кк','От 3 вещей']},
+ 5:{price:250,perks:['В начале игры выдаём сет Ф6 + оружие + пропуск','Радик + типы + письмо','Гарант от 4.5кк','От 5 вещей']},
+ 7:{price:350,perks:['В начале игры выдаём сет Ф6 + оружие + пропуск','Радик + типы + письмо','Гарант от 7кк','От 7 вещей']},
+ 8:{price:500,perks:['В начале игры выдаём сет Ф6 + оружие + пропуск','Радик + типы + письмо','Гарант от 9кк','От 9 вещей','Билетики (от 3 шт)']},
+ 10:{price:400,perks:['Играем 10 игр на 10 карте','Выдаём: шлем, броню, рюкзак Ф6 и оружие','Гаранты: 20–25кк','От 3 вещей']}
+};
+/* Ключ: грейд|тип|модель, значение: цены лотов */
+var ITEMS_CATALOG={'gold|w|МК14':[100,130,150,170,200]};
+var PROMO_CODES={DEFOLT10:{percent:10},METRO50:{minus:50}};
+var MODELS={w:['МК14','МГ3','П90','ДЖС9','AWM','AMR','Сайга','ДБС','Другие'],c:['Шлемы Ф6','Броня Ф6','Рюкзаки Ф6']};
+if(!PROMO_CODES.hasOwnProperty(promo))promo='';
+
+Object.keys(MAP_DETAILS).forEach(function(n){ITEMS.push({id:'map'+n,c:0,map:+n,n:'Сопровод на '+n+' карту',p:MAP_DETAILS[n].price,perks:MAP_DETAILS[n].perks});});
+Object.keys(ITEMS_CATALOG).forEach(function(k){var a=k.split('|');ITEMS_CATALOG[k].forEach(function(p,i){ITEMS.push({id:k+'|'+i,c:1,key:k,n:a[2]+(a[0]==='gold'?' золотая':' обычная')+', лот '+(i+1),p:p,perks:[]});});});
+[[2,'Обычный нож',300],[2,'Редкий нож',900],[3,'10 млн метровалюты',600],[3,'25 млн метровалюты',1350]].forEach(function(x,i){ITEMS.push({id:'x'+i,c:x[0],n:x[1],p:x[2],perks:[]});});
+
+var CATS=[['Сопроводы','Карты 3 / 5 / 7 / 8 / 10','escort'],['Вещи и Ф6','Золотые и обычные','armor'],['Ножи','Все виды и редкие','knives'],['Фарм валюты','Буст метровалюты','boosts']];
+var cat=null,grade=null,type=null,model=null,tab=0;
+function byId(id){return ITEMS.filter(function(x){return x.id===id;})[0];}
+function disc(s){var c=PROMO_CODES[promo];return !c?s:c.percent?Math.round(s*(100-c.percent)/100):Math.max(0,s-c.minus);}
+function price(s){return (disc(s)<s?'<span class="old">'+s+' ₽</span>':'')+disc(s)+' ₽';}
+function arg(v){return '\''+v+'\'';}
+function pic(name){return '<img src="'+name+'.jpg" alt="" data-name="'+name+'" onerror="imageError(this)">';}
+function cartBtn(id){return '<button class="chip on" onclick="event.stopPropagation();add('+arg(id)+',1);toast(\'Добавлено в корзину\')">В корзину</button>';}
+
+function openCat(i){cat=i;grade=type=model=null;tab=0;shop();window.scrollTo(0,0);}
+function pick(g,t,md){grade=g;type=t;model=md;shop();}
+function setTab(i){tab=i;shop();}
+function sq(title,sub,img,cls,action){return '<button class="sq '+cls+'" onclick="'+action+'">'+pic(img)+'<span>'+title+'<small>'+sub+'</small></span></button>';}
+function lot(x){
+ if(x.map){
+  var ten=x.map===10;
+  return '<div class="esc'+(ten?' ten':'')+'" onclick="openItem('+arg(x.id)+')">'+(ten?'<em>ХИТ</em>':pic('map-'+x.map))+'<div class="info"><b>'+x.n+'</b>'+(ten?'<small>Особый рейд с командой</small>':'')+'<span class="price">'+price(x.p)+'</span>'+cartBtn(x.id)+'</div></div>';
+ }
+ return '<div class="box line" onclick="openItem('+arg(x.id)+')"><div><b>'+x.n+'</b><div class="price">'+price(x.p)+'</div></div>'+cartBtn(x.id)+'</div>';
+}
+function shop(){
+ var open=cat!==null,h='';
+ $('tiles').style.display=open?'none':'grid';$('roulette').style.display=open?'none':'block';$('catalog').style.display=open?'block':'none';
+ if(!open){watch();return;}
+ $('catName').textContent=CATS[cat][0];
+ var items=ITEMS.filter(function(x){return x.c===cat;});
+ if(cat===0){
+  h='<div class="box glass muted">Команда опытных сопровождающих проведёт тебя по карте и поможет вынести лут. Не получилось с первого раза — компенсируем вещи и переиграем.</div><div class="chips">'+chips(['Классические','Акции'],tab,'setTab')+'</div>';
+  h+=tab?'<div class="box">Актуальные акции и пакеты рейдов уточняются у оператора'+btn('Перейти в поддержку','form(\'support\')')+'</div>':items.map(lot).join('');
+ }else if(cat!==1){h=items.map(lot).join('');
+ }else if(!grade){
+  h='<div class="grid">'+sq('Золотые','1–4 особых свойства','tier-gold','gold','pick(\'gold\',null,null)')+sq('Обычные','База, СФ и Кобра','tier-common','red','pick(\'common\',null,null)')+'</div>';
+ }else{
+  var g=arg(grade),cls=grade==='gold'?'gold':'red';
+  h=btn(type?'← Назад к типам':'← Назад к грейдам',type?'pick('+g+',null,null)':'pick(null,null,null)','chip')+'<br><br>';
+  if(grade==='gold')h+='<div class="box muted">Особых свойств: от 1 до 4, вплоть до МАКС.</div>';
+  if(!type)h+='<div class="grid">'+sq('Оружие','Выбор модели','sub-weapons-'+grade,cls,'pick('+g+',\'w\',null)')+sq('Одежда и вещи','Шлемы, броня, рюкзаки','tier-'+grade,cls,'pick('+g+',\'c\',null)')+'</div>';
+  else{
+   h+='<div class="chips">'+MODELS[type].map(function(n){return btn(n,'pick('+g+','+arg(type)+','+arg(n)+')','chip'+(n===model?' on':''));}).join('')+'</div>';
+   if(model){var key=grade+'|'+type+'|'+model,found=items.filter(function(x){return x.key===key;});h+=found.length?found.map(lot).join(''):'<div class="box">Лоты уточняются у оператора'+btn('Перейти в поддержку','form(\'support\')')+'</div>';}
+  }
+ }
+ $('list').innerHTML=h;
+}
+
+function openItem(id){
+ var x=byId(id);
+ show((x.map?'<div class="prev'+(x.map===10?' gold"><em>ХИТ</em>':'">'+pic('map-'+x.map))+'</div>':'')+'<h3>'+x.n+'</h3><ul>'+x.perks.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul><h3 class="price">'+price(x.p)+'</h3><input id="bUid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'"><div id="sMsg"></div>'+btn('Купить сейчас','buyNow('+arg(id)+')')+btn('Добавить в корзину','add('+arg(id)+',1);toast(\'Добавлено\')','ghost wide')+btn('У меня есть купон','$(\'sPromo\').style.display=\'block\'','ghost wide')+'<div id="sPromo" style="display:none"><input id="sCode" placeholder="Промокод">'+btn('Применить','if(applyPromo(\'sCode\'))openItem('+arg(id)+')')+'</div>');
+}
+function buyNow(id){
+ var x=byId(id),total=disc(x.p),u=$('bUid').value.trim();
+ if(balance<total){$('sMsg').innerHTML='<p class="price">Недостаточно средств на балансе</p><p class="muted">Не хватает '+(total-balance)+' ₽</p>'+btn('Пополнить баланс','money(\'topup\')');return;}
+ if(!validUid(u))return toast('Введите UID цифрами');
+ uid=u;save('uid',u);
+ send({type:'instant_buy',item:id,name:x.n,map:x.map||null,price:total,coupon:promo||null,uid:u},x.n+', '+total+' ₽',function(){balance-=total;save('balance',balance);refresh();shut();});
+}
+function applyPromo(inp){
+ var c=$(inp).value.trim().toUpperCase();
+ if(!PROMO_CODES.hasOwnProperty(c)){toast('Промокод не найден или истёк');return false;}
+ promo=c;save('promo',c);refresh();toast('Купон активирован');return true;
+}
+function resetPromo(){promo='';save('promo','');refresh();}
+function refresh(){$('sum').textContent=rub();basket();profile();if(cat!==null)shop();watch();}
+
+function add(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<1)delete cart[id];save('cart',cart);basket();haptic();}
+function totals(){var s=0,n=0,list=[];ITEMS.forEach(function(x){var c=cart[x.id];if(c){s+=x.p*c;n+=c;list.push(x);}});return{s:s,n:n,list:list};}
+function basket(){
+ var t=totals(),time=$('time')?$('time').value:'',nk=$('nick')?$('nick').value:nick;
+ $('count').textContent=t.n||'';
+ $('basket').innerHTML=!t.n?'<div class="box muted">Корзина пуста.'+btn('Перейти в магазин','go(\'shop\')')+'</div>':t.list.map(function(x){return '<div class="box line"><div><b>'+x.n+'</b><div class="price">'+x.p*cart[x.id]+' ₽</div></div>'+btn('−','add('+arg(x.id)+',-1)','qty')+cart[x.id]+btn('+','add('+arg(x.id)+',1)','qty')+btn('✕','add('+arg(x.id)+',-'+cart[x.id]+')','qty')+'</div>';}).join('')+'<h3>Итого: <span class="price">'+price(t.s)+'</span></h3><p class="muted">Оплата переводом на карту после подтверждения заявки</p><input id="uid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'"><input id="nick" placeholder="Игровой никнейм" value="'+esc(nk)+'"><p class="muted">Время рейда (до 22:00 МСК)</p><input id="time" type="time" max="22:00" value="'+time+'">'+btn('Оформить заказ','order()');
+}
+function order(){
+ var t=totals(),u=$('uid').value.trim(),n=$('nick').value.trim(),tm=$('time').value;
+ if(!validUid(u))return toast('Введите UID цифрами');
+ if(!n)return toast('Введите никнейм');
+ if(!tm||tm>'22:00')return toast('Укажите время до 22:00 МСК');
+ uid=u;nick=n;save('uid',u);save('nick',n);
+ send({type:'order',uid:u,nick:n,time:tm,coupon:promo||null,total:disc(t.s),items:t.list.map(function(x){return{id:x.id,q:cart[x.id]};})},'Заказ на '+disc(t.s)+' ₽',function(){cart={};save('cart',cart);basket();});
+}
+function profile(){
+ $('me').innerHTML='<div class="box"><div class="line">'+avatar('big')+'<div><b>'+esc(user.first_name||'Гость')+'</b><div class="muted">'+(user.username?'@'+esc(user.username):'username не указан')+'<br>ID: '+esc(user.id||'нет данных')+'</div></div></div><h3>Баланс: <span class="price">'+rub()+'</span></h3><div class="two">'+btn('Пополнить','money(\'topup\')')+btn('Вывести','money(\'withdraw\')','ghost wide')+'</div><input id="puid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'">'+btn('Сохранить UID','saveUid()','ghost wide')+'</div><div class="box glass"><b>Промокод / купон</b><p class="muted">'+(promo?'Активен: '+promo:'Нет активного купона')+'</p><input id="pCode" placeholder="Введите код">'+btn('Активировать','applyPromo(\'pCode\')')+(promo?btn('Сбросить','resetPromo()','ghost wide'):'')+'</div><div class="box"><b>Сотрудничество</b>'+btn('Стать партнёром (блогером)','form(\'partner\')','ghost wide')+btn('Стать сопровождающим','form(\'escort\')','ghost wide')+'</div><h3>История заявок</h3>'+(hist.map(function(h){return '<div class="box"><b>'+esc(h.t)+'</b><div class="muted">'+h.d+' • '+h.s+'</div></div>';}).join('')||'<p class="muted">Заявок пока нет</p>');
+}
+function saveUid(){var v=$('puid').value.trim();if(!validUid(v))return toast('Введите UID цифрами');uid=v;save('uid',v);$('sUid').value=v;basket();toast('UID сохранён');}
+function roulette(){show('<h3>Рулетка</h3><p class="muted">Бонусные спины за покупки. Скоро запуск.</p>');}
+
+var TABS=[['home','Главная','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['shop','Магазин','M4 9h16l-1 12H5zM8 8a4 4 0 018 0h-2a2 2 0 00-4 0z'],['sell','Продать','M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z'],['cart','Корзина','M2 3h4l3 12h10v2H8L5 5H2zM7 6h15l-3 8H9zM9 18a2 2 0 110 4 2 2 0 010-4zm9 0a2 2 0 110 4 2 2 0 010-4z'],['profile','Профиль','M12 3a5 5 0 110 10 5 5 0 010-10zM3 21q0-8 9-8t9 8z']];
+$('nav').innerHTML=TABS.map(function(t){return '<button id="n_'+t[0]+'" onclick="go('+arg(t[0])+')"><svg viewBox="0 0 24 24"><path d="'+t[2]+'"/></svg>'+t[1]+(t[0]==='cart'?'<i id="count"></i>':'')+'</button>';}).join('');
+function go(p){
+ if(p==='shop'){cat=null;shop();}
+ if(p==='profile')profile();
+ $('top').style.display=p==='home'?'flex':'none';
+ TABS.forEach(function(t){$(t[0]).classList.toggle('on',t[0]===p);$('n_'+t[0]).className=t[0]===p?'on':'';});
+ window.scrollTo(0,0);watch();haptic();
+}
+
+CATS.forEach(function(c,i){
+ var b=document.createElement('button');b.className='tile';
+ b.style.backgroundImage='linear-gradient(180deg,transparent 30%,rgba(5,8,15,.9)),url("'+c[2]+'.jpg")';
+ b.innerHTML='<span>'+c[0]+'<small>'+c[1]+'</small></span>';b.onclick=function(){openCat(i);};$('tiles').appendChild(b);
+});
+var feed=['Сопроводы на 3 / 5 / 7 / 8 / 10 карты','Оплата переводом после подтверждения','Поддержка до 22:00 МСК','Приём вещей на продажу'].map(function(t){return '<div class="rev">◆ '+t+'</div>';}).join('');
+$('track').innerHTML=feed+feed;
+[['Как проходит выдача и сопровод?','Оператор согласует время до 22:00 МСК, добавляет вас по игровому UID и заходит с вами в рейд.'],['Как оплатить или пополнить баланс?','Переводом на карту или по СБП после подтверждения наличия в боте.'],['Что, если в рейде что-то пошло не так?','Условия замены фиксируются до старта. Напишите в поддержку с номером заявки.'],['Как продать свои вещи?','Откройте вкладку «Продать» и заполните заявку.'],['Сколько времени занимает заказ?','Обычно 10–25 минут после подтверждения оплаты в рабочие часы.'],['Нужны ли логин и пароль?','Нет, только игровой UID и никнейм.']].forEach(function(f){
+ var d=document.createElement('div');d.innerHTML='<button class="q">'+f[0]+'</button><div class="a muted">'+f[1]+'</div>';
+ d.firstChild.onclick=function(){var was=d.className;[].forEach.call($('faq').querySelectorAll('div.open'),function(x){x.className='';});d.className=was?'':'open';};
+ $('faq').appendChild(d);
+});
+$('sum').textContent=rub();$('avaBtn').innerHTML=avatar('');$('sUid').value=uid;
+topics();sellCats();basket();go('home');
+setTimeout(function(){$('splash').style.display='none';},1100);
+</script>
+</body>
+</html>
+ 
