@@ -819,5 +819,95 @@ var API_URL='';
  };
 })();
 </script>
+ <style>
+.chat{padding:12px;border-radius:18px;background:#0f1525;border:1px solid rgba(255,255,255,.1)}
+.warn{padding:12px;border-radius:14px;border:1px solid #f59e0b;background:#f59e0b1f;font-size:13px}
+.feed{height:200px;overflow:auto;margin-top:10px}
+.msg{display:flex;flex-direction:column;align-items:flex-start;margin:8px 0}
+.msg small{font-size:11px;color:#9aa4bb}
+.msg span{max-width:85%;padding:8px 12px;border-radius:14px;background:#1b243b;border:1px solid rgba(255,255,255,.1);word-break:break-word}
+.msg.mine{align-items:flex-end}
+.msg.mine span{background:#f59e0b;color:#1c1403}
+</style>
+<script>
+var API_URL=window.API_URL||'';
+(function(){
+ var poll=null;
+ function orders(){
+  try{
+   var s=q.get('orders').replace(/-/g,'+').replace(/_/g,'/');
+   while(s.length%4)s+='=';
+   var a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);})));
+   return Array.isArray(a)?a:[];
+  }catch(e){return [];}
+ }
+ function clean(t){return String(t).replace(/(https?:\/\/)?(t\.me|telegram\.me)\/\S+|@[A-Za-z0-9_]{3,}|\+?\d[\d\s\-()]{8,}\d/gi,'[контакт скрыт]');}
+ function headers(){return {'Content-Type':'application/json','X-Telegram-Init-Data':(tg&&tg.initData)||''};}
+ function stop(){clearInterval(poll);poll=null;}
+
+ function draw(o,list){
+  var feed=$('feed');
+  if(!feed)return;
+  feed.innerHTML=list.length?list.map(function(x){
+   var mine=x.r===o.r;
+   return '<div class="msg'+(mine?' mine':'')+'">'+(mine?'':'<small>'+(o.r==='b'?'Продавец':'Покупатель')+'</small>')+'<span>'+esc(clean(x.text))+'</span></div>';
+  }).join(''):'<p class="muted">Сообщений пока нет</p>';
+  feed.scrollTop=feed.scrollHeight;
+ }
+ function update(o){
+  if(!API_URL)return draw(o,load('chat_'+o.id,[]));
+  fetch(API_URL+'/api/chat?deal_id='+encodeURIComponent(o.id),{headers:headers()})
+   .then(function(r){if(!r.ok)throw 0;return r.json();})
+   .then(function(list){draw(o,list);})
+   .catch(function(){var f=$('feed');if(f&&!f.innerHTML)f.innerHTML='<p class="muted">Нет связи с чатом</p>';});
+ }
+ function open(o){
+  stop();haptic();
+  show('<div class="chat"><h3 style="margin-top:0">Чат заказа #'+esc(o.id)+'</h3><div class="warn">ВАЖНО — защита от мошенничества: сделайте скриншот оплаченного заказа, делайте скриншоты переписки в чате и обязательно включите запись экрана перед входом в рейд и получением вещи.</div>'
+   +(API_URL?'':'<p class="muted">Собеседник пока не видит сообщения: чат не подключён к серверу.</p>')
+   +'<div class="feed" id="feed"></div><input id="msgText" maxlength="500" placeholder="Сообщение"><button class="main" id="msgSend">Отправить</button>'
+   +(o.r==='b'?'<div class="two"><button class="ghost wide" id="dealOk">Подтвердить заказ</button><button class="ghost wide" id="dealBad">Открыть спор</button></div>':'')+'</div>');
+
+  $('msgSend').onclick=function(){
+   var text=clean($('msgText').value.trim());
+   if(!text)return;
+   if(!API_URL){
+    var list=load('chat_'+o.id,[]);
+    list.push({r:o.r,text:text});save('chat_'+o.id,list);
+    $('msgText').value='';return draw(o,list);
+   }
+   fetch(API_URL+'/api/chat',{method:'POST',headers:headers(),body:JSON.stringify({deal_id:o.id,r:o.r,text:text})})
+    .then(function(r){if(!r.ok)throw 0;$('msgText').value='';update(o);})
+    .catch(function(){toast('Сообщение не отправлено');});
+  };
+  function action(type,title){stop();send({type:'deal_action',action:type,deal_id:o.id},title+' #'+o.id,function(){});}
+  if(o.r==='b'){
+   var sure=false;
+   $('dealOk').onclick=function(){
+    if(!sure){sure=true;this.textContent='Точно получили? Ещё раз';return;}
+    action('confirm','Подтверждение заказа');
+   };
+   $('dealBad').onclick=function(){action('dispute','Спор по заказу');};
+  }
+  update(o);
+  if(API_URL)poll=setInterval(function(){
+   if($('modal').className!=='on'||!$('feed'))return stop();
+   update(o);
+  },3000);
+ }
+
+ var baseProfile=profile;
+ profile=function(){
+  baseProfile();
+  var list=orders();
+  [].forEach.call($('me').querySelectorAll('.box'),function(box){
+   var title=box.querySelector('b');
+   if(title&&title.textContent==='Мои заказы и сделки')
+    [].forEach.call(box.querySelectorAll('button'),function(b,i){b.onclick=function(){open(list[i]);};});
+  });
+ };
+ if(q.get('tab')==='profile')go('profile');
+})();
+</script>
 </body>
 </html>
