@@ -1145,5 +1145,40 @@ var API_HOST=window.API_HOST||''; // домен сервера, если не в
  if(cat!==null)shop();
 })();
 </script>
+ 
+<script>
+(function(){
+ var local=/lot|list|p2p/i;
+ try{
+  Object.keys(localStorage).forEach(function(key){
+   if(local.test(key))localStorage.removeItem(key);
+  });
+ }catch(e){}
+
+ var baseLoad=load,baseSave=save;
+ load=function(key,def){return local.test(key)?def:baseLoad(key,def);};
+ save=function(key,value){if(!local.test(key))baseSave(key,value);};
+
+ for(var i=ITEMS.length-1;i>=0;i--){
+  var id=String(ITEMS[i].id);
+  if(id.charAt(0)==='u'){delete cart[id];ITEMS.splice(i,1);}
+ }
+ baseSave('cart',cart);
+
+ var baseShop=shop;
+ shop=function(){
+  baseShop();
+  if(cat!==1)return;
+  [].slice.call($('list').querySelectorAll('.box')).forEach(function(box){
+   if(/На модерации|видно только вам/.test(box.textContent))box.parentNode.removeChild(box);
+  });
+  if(model&&!$('list').querySelector('.tag'))
+   $('list').insertAdjacentHTML('beforeend','<div class="box muted">Нет в наличии</div>');
+ };
+ basket();
+ if(cat!==null)shop();
+})();
+</script>
+
 </body>
 </html>
