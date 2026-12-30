@@ -12,14 +12,14 @@ button,input,textarea{font:inherit;color:inherit;border:0;outline:0;background:n
 button{cursor:pointer;transition:transform .15s}
 button:active{transform:scale(.965)}
 button:focus-visible,input:focus,textarea:focus{outline:1px solid #f59e0b}
-header{display:flex;align-items:center;min-height:40px;margin-bottom:10px}
-.logos{display:flex;align-items:center;gap:8px;min-width:0}
-.logos img{height:28px;max-width:22vw;object-fit:contain;mix-blend-mode:lighten}
-.logos img.pubg{height:26px}
-.lm,.lp{font-weight:900;font-size:10px;line-height:1.15;max-width:22vw}
+header{display:flex;align-items:center;gap:6px;min-height:42px;margin-bottom:10px}
+.logos{display:flex;align-items:center;gap:8px;flex:1 1 0;min-width:0}
+.logos img{height:38px;max-width:34vw;min-width:0;object-fit:contain;mix-blend-mode:lighten}
+.logos img.pubg{height:35px}
+.lm,.lp{font-weight:900;font-size:10px;line-height:1.15;max-width:34vw}
 .lm{color:#fde8b0}.lp{border-bottom:2px solid #fbbf24}
-.wallet{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
-.wallet span,.wallet button{padding:8px 12px;border-radius:999px;font-size:13px;font-weight:800;white-space:nowrap}
+.wallet{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.wallet span,.wallet button{padding:8px 11px;border-radius:999px;font-size:13px;font-weight:800;white-space:nowrap}
 .wallet span{color:#fbbf24;background:#ffffff10;border:1px solid #ffffff1f}
 .wallet button{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1c1403}
 h1{font-size:25px;margin-bottom:12px}h3{margin:18px 0 10px;font-size:17px}
@@ -27,7 +27,7 @@ h1{font-size:25px;margin-bottom:12px}h3{margin:18px 0 10px;font-size:17px}
 @keyframes fade{from{opacity:0}}
 .rv{opacity:0;transform:translateY(18px) scale(.98);transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1)}
 .rv.in{opacity:1;transform:none}
-.rv.in.tile:active{transform:scale(.965)}
+.rv.in.tile:active,.rv.in.roulette:active{transform:scale(.965)}
 .box,.chip,.ghost,.tile,input,textarea{border:1px solid rgba(255,255,255,.08)}
 .box{border-radius:20px;padding:15px;margin-bottom:12px;background:#ffffff09;box-shadow:0 8px 22px #0004}
 .glass{background:rgba(255,255,255,.055);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-color:#ffffff1c;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 30px #0006}
@@ -54,9 +54,9 @@ h1{font-size:25px;margin-bottom:12px}h3{margin:18px 0 10px;font-size:17px}
 .rev{flex:none;display:flex;align-items:center;gap:8px;margin-right:8px;padding:8px 10px;border-radius:14px;font-size:12px;white-space:nowrap;background:linear-gradient(rgba(16,22,39,.85),rgba(16,22,39,.85)),url("reviews.jpg") center/cover;border:1px solid #ffffff17}
 .rev i{font-style:normal;color:#fbbf24}
 .social{display:flex;gap:8px;margin-top:10px}
-.social button{flex:1;min-width:0;text-align:left;padding:13px;border-radius:16px;background:#ffffff0c;border:1px solid #ffffff14;font-weight:800;font-size:14px}
-.social img,.social .fallback{display:block;width:28px;height:28px;border-radius:8px;object-fit:contain;margin-bottom:8px}
-.social svg{width:28px;height:28px;fill:#fbbf24}
+.social button{flex:1;min-width:0;text-align:left;padding:13px;border-radius:16px;background:#141b2e;border:1px solid #ffffff14;font-weight:800;font-size:14px}
+.social img,.social .fallback{display:block;width:32px;height:32px;border:0;border-radius:9px;object-fit:cover;background:transparent;mix-blend-mode:lighten;margin-bottom:8px}
+.social svg{width:32px;height:32px;fill:#fbbf24}
 .social small{display:block;font-weight:400;font-size:11px;color:#9aa4bb;margin-top:4px}
 .faq{padding:6px 15px}.faq h3{margin:10px 0 4px}
 .faq .q{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:13px 0;text-align:left;font-size:13.5px;font-weight:700}
@@ -69,11 +69,13 @@ h1{font-size:25px;margin-bottom:12px}h3{margin:18px 0 10px;font-size:17px}
 .tile{position:relative;height:0;padding-top:105%;border-radius:22px;background-size:cover;background-position:center;text-align:left}
 .tile span{position:absolute;left:12px;right:8px;bottom:12px;font-weight:800;text-shadow:0 1px 6px #000}
 .tile small{display:block;font-weight:400;font-size:11px;color:#d5d9e4;margin-top:3px}
+.roulette{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:12px;padding:18px 16px;border-radius:22px;text-align:left;font-size:17px;font-weight:800;background:linear-gradient(135deg,rgba(120,66,8,.55),rgba(30,24,28,.7));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(251,191,36,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 22px rgba(245,158,11,.18)}
+.roulette small{display:block;font-size:12px;font-weight:400;color:#d8c9a8;margin-top:4px}
+.roulette em{flex:none;font-style:normal;font-size:11px;letter-spacing:1px;padding:5px 10px;border-radius:999px;background:#fbbf24;color:#1c1403}
 .line{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .line>div{flex:1;min-width:0;word-wrap:break-word}
 .price{color:#fbbf24;font-weight:800;font-size:17px}
 .qty{width:32px;height:32px;border-radius:50%;background:#ffffff12}
-.badge{display:inline-block;margin-bottom:6px;padding:3px 8px;border-radius:8px;background:#f59e0b1f;color:#fbbf24;font-size:11px}
 .banner{border-radius:20px;padding:34px 15px 14px;margin-bottom:10px;background-size:cover;background-position:center;font-weight:800;line-height:1.4;text-shadow:0 1px 6px #000}
 input,textarea{display:block;width:100%;margin-top:10px;padding:13px;border-radius:14px;background:#ffffff0a}
 footer{text-align:center;font-size:11px;margin-top:18px;color:rgba(255,255,255,.42)}
@@ -144,18 +146,19 @@ function imageError(img){
 <button onclick="openLink(TIKTOK_URL)"><img src="icon-tiktok.png" alt="TikTok" data-name="icon-tiktok" onerror="imageError(this)">TikTok<small>Нарезки рейдов и обзоры</small></button>
 </div>
 </div>
+<div class="box glass faq rv" id="faq"><h3>Часто задаваемые вопросы (FAQ)</h3></div>
 <div class="box rv">
 <b>Поддержка клиентов</b><div class="muted">Ежедневно до 22:00 МСК</div>
 <div class="chips" id="topics"></div>
 <button class="main" onclick="form('support')">Написать в поддержку</button>
 </div>
-<div class="box glass faq rv" id="faq"><h3>Часто задаваемые вопросы (FAQ)</h3></div>
 <footer class="rv"><button onclick="doc('terms')">Пользовательское соглашение</button> • <button onclick="doc('privacy')">Политика конфиденциальности</button></footer>
 </section>
 
 <section class="page" id="shop">
 <h1>Магазин</h1>
 <div class="grid" id="tiles"></div>
+<button class="roulette rv" id="roulette" onclick="roulette()"><div>Рулетка<small>Бонусные спины за покупки • Скоро запуск</small></div><em>SOON</em></button>
 <div id="catalog"><button class="chip" onclick="openCat(null)">← Все разделы</button><h3 id="catName"></h3><div id="rar" class="chips"></div><div id="list"></div></div>
 </section>
 
@@ -304,6 +307,11 @@ function go(p){
  window.scrollTo(0,0); watch(); haptic();
 }
 
+function roulette(){
+ haptic();
+ show('<div style="text-align:center;padding:10px 0"><h3>Рулетка</h3><div class="price">SOON</div><p class="muted">Бонусные спины за покупки. Раздел ещё не запущен, условия появятся здесь.</p></div>');
+}
+
 function topup(){
  haptic();
  show('<h3>Пополнение баланса</h3><div class="muted">Перевод по СБП / на карту после подтверждения в боте</div><div class="chips">'+SUMS.map(function(s){ return '<button class="chip" onclick="pickSum('+s+',this)">'+s+' ₽</button>'; }).join('')+'</div><input id="amount" inputmode="numeric" maxlength="6" placeholder="Своя сумма, ₽" oninput="pickSum()"><button class="main" onclick="sendTopup()">Отправить заявку</button>');
@@ -339,6 +347,7 @@ function setRar(i){ rar=i; shop(); watch(); haptic(); }
 function shop(){
  var open = cat!==null;
  $('tiles').style.display = open ? 'none' : 'grid';
+ $('roulette').style.display = open ? 'none' : 'flex';
  $('catalog').style.display = open ? 'block' : 'none';
  if (!open) { $('list').innerHTML = ''; return; }
  $('catName').textContent = CATS[cat][0];
@@ -435,7 +444,6 @@ function doc(k){
 
 function profile(){
  $('me').innerHTML = '<div class="box rv"><b>'+esc(user.first_name||'Гость')+'</b><div class="muted">'+(user.username?'@'+esc(user.username):'username не указан')+'<br>ID: '+esc(user.id||'нет данных')+'</div><input id="puid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'"><button class="main" onclick="saveUid()">Сохранить UID</button></div>'
- +'<div class="box rv"><span class="badge">Скоро запуск</span><br><b>Рулетка</b><div class="muted">Бонусные спины за покупки</div></div>'
  +'<div class="box rv"><b>Сотрудничество</b><button class="ghost wide" onclick="form(\'partner\')">Стать партнёром (блогером)</button><button class="ghost wide" onclick="form(\'escort\')">Стать сопровождающим</button></div>'
  +'<h3 class="rv">История заявок</h3>'+(hist.map(function(h){ return '<div class="box rv"><b>'+esc(h.t)+'</b><div class="muted">'+esc(h.d)+' • '+esc(h.s)+'</div></div>'; }).join('') || '<div class="muted rv">Заявок пока нет</div>');
 }
