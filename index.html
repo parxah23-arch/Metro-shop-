@@ -679,5 +679,67 @@ TG_URL = 'https://' + 't.me/+0qHRJlNPGOwwYmQy';
  draw();calc();
 })();
 </script>
+ 
+<script>
+(function(){
+ function init(){
+  var app=window.Telegram&&window.Telegram.WebApp;
+  if(app){tg=app;app.ready();app.expand();}
+ }
+ if(window.Telegram&&window.Telegram.WebApp)init();
+ else{
+  var sdk=document.createElement('script');
+  sdk.src='https://'+'telegram.org'+'/js/telegram-web-app.js';
+  sdk.onload=init;
+  document.head.appendChild(sdk);
+ }
+
+ sell=function(){
+  var app=window.Telegram&&window.Telegram.WebApp;
+  var p=+$('pPrice').value;
+  if(!(p>0)||p!==Math.floor(p))return toast('Укажите цену целым числом');
+  var name=$('pName').textContent,parts=name.split(' • ');
+  var g=parts[1]==='Золото'?'gold':'common',t=MODELS.c.indexOf(parts[0])>=0?'c':'w';
+  var pay=Math.round(p*0.85);
+  var comment=$('pNote').value.replace(/@\w+|t\.me\/\S+|\+?\d[\d\s\-()]{8,}\d/gi,'[скрыто]').trim();
+  var payload={type:'p2p_listing',key:g+'|'+t+'|'+parts[0],name:name,details:parts[2],price:p,fee:p-pay,seller_payout:pay,commission_percent:15,comment:comment,num:Date.now().toString(36).toUpperCase()};
+  var local=load('localLots',[]);
+  local.push({id:'local_'+payload.num,key:payload.key,n:name,d:payload.details,p:p,q:1});
+  save('localLots',local);
+  var can=app&&typeof app.sendData==='function'&&app.platform!=='unknown';
+  record('№'+payload.num+' • Объявление: '+name,can?'Отправлена боту':'Не отправлена');
+  toast(can?'Объявление выставлено':'Сохранено на этом устройстве, но боту не отправлено');
+  $('pPrice').value=$('pNote').value='';$('pCalc').textContent='';
+  if(can){try{app.sendData(JSON.stringify(payload));}catch(e){toast('Боту отправить не удалось');}}
+ };
+ $('pSend').onclick=sell;
+
+ function serverLots(){
+  try{
+   var s=q.get('lots').replace(/-/g,'+').replace(/_/g,'/');
+   while(s.length%4)s+='=';
+   return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);})));
+  }catch(e){return [];}
+ }
+ var baseShop=shop;
+ shop=function(){
+  baseShop();
+  if(cat!==1||!model)return;
+  var key=grade+'|'+type+'|'+model,server=serverLots();
+  var mine=load('localLots',[]).filter(function(l){
+   return l.key===key&&!server.some(function(x){return x.key===l.key&&x.n===l.n&&+x.p===+l.p;});
+  });
+  if(!mine.length)return;
+  var box=$('list'),row=box.querySelector('.chips');
+  [].slice.call(box.children).forEach(function(el){if(el.textContent==='Нет в наличии')box.removeChild(el);});
+  mine.forEach(function(l){
+   var d=document.createElement('div');d.className='box';
+   d.innerHTML='<b>'+esc(l.n)+'</b><br><span class="tag ok" style="color:#6ee7b7">В наличии: 1 шт.</span><p class="muted">На модерации, пока видно только вам</p><div class="price">'+(+l.p)+' ₽</div>'+btn('Купить сейчас','toast(\'Это ваше объявление, оно на модерации\')');
+   box.insertBefore(d,row.nextSibling);
+  });
+ };
+})();
+</script>
+
 </body>
 </html>
