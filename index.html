@@ -1108,5 +1108,18 @@ var API_HOST=window.API_HOST||''; // домен сервера, если не в
  if($('profile').classList.contains('on'))profile();
 })();
 </script>
+ <script>
+(function(){
+ var u=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{};
+ user.photo_url=q.get('photo')||u.photo_url||'';
+ avatar=function(cls){
+  var name=u.first_name||q.get('name')||u.username||q.get('username')||'Г';
+  var img=user.photo_url?'<img src="'+esc(user.photo_url)+'" alt="" onerror="this.remove()">':'';
+  return '<span class="ava '+cls+'">'+esc(name.charAt(0).toUpperCase())+img+'</span>';
+ };
+ $('avaBtn').innerHTML=avatar('');
+ if($('profile').classList.contains('on'))profile();
+})();
+</script>
 </body>
 </html>
