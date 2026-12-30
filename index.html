@@ -386,5 +386,83 @@ $('track').innerHTML=feed+feed;
 $('sum').textContent=rub();$('avaBtn').innerHTML=avatar('');$('sUid').value=uid;
 topics();sellCats();basket();go('home');
 </script>
+ <style>
+.thumb{position:relative;flex:none!important;width:52px;height:52px;border-radius:12px;background:#ffffff12;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px}
+.thumb img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:8px;background:#ef444426;color:#fca5a5}
+.tag.ok{background:#34d39926;color:#6ee7b7}
+</style>
+<script>
+var PROMO_TG_URL='https://t.me';
+(function(){
+ document.querySelector('.hero').innerHTML='<h1>🔥 DEFOLT STORE</h1><div class="sub">Маркетплейс снаряжения Metro Royale</div><p>Забирай лут, заказывай рейды и выставляй свои вещи. Каждую заявку проверяем вручную.</p><p style="margin-top:10px">⚡ Сопроводы на 3 / 5 / 7 / 8 / 10 карты<br>👑 Золотые сеты и оружие с бафами<br>🗡 Редкие ножи<br>🛡 Без передачи логина и пароля<br>🎁 Промокоды в нашем канале</p><div class="two">'+btn('Приобрести товар','go(\'shop\')')+btn('Продать вещи','go(\'sell\')','ghost wide')+'</div>';
+ document.querySelector('.social').insertAdjacentHTML('afterend',btn('🎁 Канал с промокодами<br><small>Свежие купоны и скидки</small>','openLink(PROMO_TG_URL,true)','ghost wide'));
+
+ for(var i=ITEMS.length-1;i>=0;i--)if(ITEMS[i].c===2)ITEMS.splice(i,1);
+ [['knife-butterfly','Нож-бабочка',2000],['knife-karambit','Керамбит',4000],['knife-sword','Меч',8000]].forEach(function(k){ITEMS.push({id:k[0],c:2,n:k[1],p:k[2],img:k[0],perks:[]});});
+
+ var listings=load('userListings',[]);
+ function addListing(l){ITEMS.push({id:l.id,c:1,key:l.key,n:l.n,p:l.p,perks:[l.comment||'Объявление игрока']});}
+ listings.forEach(addListing);
+
+ function names(g,t){
+  var buffs=['1 баф','2 бафа','3 бафа','4 бафа'],q3=['Кобра','Высшего качества','Стальной фронт'];
+  if(g==='common')return q3;
+  var b=buffs.map(function(x){return (t==='w'?'Золотая • ':'Золото • ')+x;});
+  return t==='w'?b.concat(['Высшего качества','Стальной фронт','Кобра']):b;
+ }
+ window.ask=function(n){form('support');$('f0').value='Запрос: '+n;};
+
+ var baseShop=shop;
+ shop=function(){
+  baseShop();
+  if(cat===2)$('list').innerHTML='<div class="grid">'+ITEMS.filter(function(x){return x.c===2;}).map(function(x){return sq(x.n,price(x.p),x.img,'gold','openItem('+arg(x.id)+')');}).join('')+'</div>';
+  if(cat!==1||!model)return;
+  var key=grade+'|'+type+'|'+model,box=$('list'),chipsRow=box.querySelector('.chips');
+  while(chipsRow.nextSibling)box.removeChild(chipsRow.nextSibling);
+  var own=ITEMS.filter(function(x){return x.key===key&&String(x.id).charAt(0)==='u';}).map(function(x){
+   return '<div class="box line" onclick="openItem('+arg(x.id)+')"><span class="thumb">🎒</span><div><b>'+x.n+'</b><br><span class="tag ok">В наличии • видно только вам</span><div class="price">'+price(x.p)+'</div></div>'+cartBtn(x.id)+'</div>';
+  }).join('');
+  var base=names(grade,type).map(function(v,j){
+   var n=model+(type==='w'||grade==='gold'?' ':' • ')+v,img='item-'+grade+'-'+type+'-'+MODELS[type].indexOf(model)+'-'+j;
+   return '<div class="box line"><span class="thumb">🎒'+pic(img)+'</span><div><b>'+n+'</b><br><span class="tag">Нет в наличии</span></div>'+btn('Уведомить / Запросить','ask('+arg(n)+')','chip')+'</div>';
+  }).join('');
+  box.insertAdjacentHTML('beforeend',own+base);
+ };
+
+ var baseOpen=openItem;
+ openItem=function(id){
+  baseOpen(id);
+  var x=byId(id);
+  if(x.img)$('sheet').insertAdjacentHTML('afterbegin','<div class="prev">'+pic(x.img)+'</div>');
+ };
+
+ var s={g:'gold',t:'w',m:0,b:0,q:0},Q=['Кобра','Высшего качества','Стальной фронт'];
+ function row(key,list){return '<div class="chips">'+list.map(function(l,j){var v=key==='g'?['gold','common'][j]:key==='t'?['w','c'][j]:j;return btn(l,'sellSet('+arg(key)+','+(typeof v==='number'?v:arg(v))+')','chip'+(s[key]===v?' on':''));}).join('')+'</div>';}
+ function drawChips(){
+  $('sOpts').innerHTML=row('g',['Золото','Обычный'])+row('t',['Оружие','Одежда и вещи'])+row('m',MODELS[s.t])+row('b',['Без бафов','1 баф','2 бафа','3 бафа','4 бафа'])+(s.g==='common'?row('q',Q):'');
+ }
+ window.sellSet=function(k,v){s[k]=v;if(k==='t')s.m=0;drawChips();};
+ window.calc=function(){var p=+$('sPrice').value||0,fee=Math.round(p*.2);$('sCalc').textContent='Комиссия 20%: '+fee+' ₽ • Вам: '+(p-fee)+' ₽';};
+ $('sell').innerHTML='<div class="banner">Выстави свои вещи на продажу</div><input id="sName" maxlength="60" placeholder="Название предмета (МК14, Шлем 6 уровня)"><div id="sOpts"></div><input id="sPrice" inputmode="numeric" maxlength="7" placeholder="Желаемая цена, ₽" oninput="calc()"><p class="muted" id="sCalc"></p><textarea id="sNote" rows="3" maxlength="300" placeholder="Комментарий (необязательно)"></textarea><input id="sUid" type="hidden">'+btn('Выставить на продажу','sell()');
+ drawChips();calc();
+
+ function clean(t){return t.replace(/@\w+|t\.me\/\S+|\+?\d[\d\s\-()]{8,}\d/gi,'[скрыто]').trim();}
+ sell=function(){
+  var name=clean($('sName').value),p=+$('sPrice').value,note=clean($('sNote').value);
+  if(!name)return toast('Укажите название');
+  if(!(p>0))return toast('Укажите цену числом');
+  var label=(s.g==='common'?Q[s.q]+', ':'')+(s.b?'бафов: '+s.b:'без бафов');
+  var l={id:'u'+Date.now(),key:s.g+'|'+s.t+'|'+MODELS[s.t][s.m],n:esc(name+' • '+label),p:p,comment:esc(note),status:'В наличии'};
+  listings.push(l);save('userListings',listings);addListing(l);
+  $('sName').value=$('sPrice').value=$('sNote').value='';calc();
+  send({type:'listing',key:l.key,name:name,details:label,price:p,payout:p-Math.round(p*.2),comment:note},'Объявление: '+esc(name),function(){});
+ };
+
+ window.clearHist=function(){hist=[];save('hist',hist);profile();};
+ var baseProfile=profile;
+ profile=function(){baseProfile();$('me').insertAdjacentHTML('beforeend',btn('Очистить историю','clearHist()','ghost wide'));};
+})();
+</script>
 </body>
 </html>
