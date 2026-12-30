@@ -9,124 +9,105 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,Roboto,"Segoe UI",sans-serif;color:#eef1f8;background:#0f1525;min-height:100vh;padding:10px 14px calc(112px + env(safe-area-inset-bottom));overflow-x:hidden}
 button,input,textarea{font:inherit;color:inherit;border:0;outline:0;background:none}
-button{cursor:pointer;transition:transform .15s}
-button:active{transform:scale(.965)}
+button{cursor:pointer;transition:transform .15s}button:active{transform:scale(.965)}
 button:focus-visible,input:focus,textarea:focus{outline:1px solid #f59e0b}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:50px;margin-bottom:10px}
 .logos{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.logos img{height:48px;width:auto;max-width:none;object-fit:contain;mix-blend-mode:lighten;flex-shrink:0}
-.logos img.pubg{height:44px}
-.lm,.lp{font-weight:900;font-size:12px}
-.lm{color:#fde8b0}.lp{border-bottom:2px solid #fbbf24}
-.wallet{display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:auto}
+.logos img{height:48px;mix-blend-mode:lighten}.logos img.pubg{height:44px}
+.lm,.lp{font-weight:900;font-size:12px}.lm{color:#fde8b0}.lp{border-bottom:2px solid #fbbf24}
+.wallet{display:flex;align-items:center;gap:6px;margin-left:auto}
 .wallet>span,.wallet .pay{padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
-.wallet>span{color:#fbbf24;background:#ffffff10;border:1px solid #ffffff1f}
-.wallet .pay{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1c1403}
-#avaBtn{display:flex;border-radius:50%}
+.wallet>span{color:#fbbf24;background:#ffffff10}
+.wallet .pay,.ten em,.prev em,.roulette em{background:#fbbf24;color:#1c1403}
 .ava{position:relative;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;width:32px;height:32px;border-radius:50%;font-weight:800;background:linear-gradient(145deg,#92580c,#3a2408);border:1.5px solid rgba(255,255,255,.22)}
 .ava img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
 .ava.big{width:62px;height:62px;font-size:24px}
-h1{font-size:25px;margin-bottom:12px}h3{margin:18px 0 10px;font-size:17px}
-.page{display:none}.page.on{display:block;animation:fade .3s ease}
+h1{font-size:25px;margin-bottom:12px}h3{margin:16px 0 10px;font-size:17px}
+.page{display:none}.page.on{display:block;animation:fade .3s}
 @keyframes fade{from{opacity:0}}
-@keyframes up{from{opacity:0;transform:translateY(28px)}}
-.rv{opacity:0;transform:translateY(18px) scale(.98);transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1),box-shadow .25s}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+.rv{opacity:0;transform:translateY(18px) scale(.98);transition:opacity .45s,transform .45s,box-shadow .3s,border-color .3s}
 .rv.in{opacity:1;transform:none}
-.rv.in.tile:active,.rv.in.roulette:active{transform:scale(.965)}
-.box,.chip,.ghost,.tile,input,textarea{border:1px solid rgba(255,255,255,.08)}
+.box,.chip,.ghost,input,textarea{border:1px solid rgba(255,255,255,.08)}
 .box{border-radius:20px;padding:15px;margin-bottom:12px;background:#ffffff09;box-shadow:0 8px 22px #0004}
-.glass{background:rgba(255,255,255,.055);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-color:#ffffff1c;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 30px #0006}
-.hero{padding:20px 16px}
-.hero h1{margin:0;font-size:28px;letter-spacing:2px;white-space:nowrap}
-.sub{color:#fbbf24;font-size:14px;font-weight:700;line-height:1.4;margin:6px 0 10px}
+.glass{background:rgba(255,255,255,.055);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-color:#ffffff1c}
+.hero h1{margin:0;font-size:28px;letter-spacing:2px}
+.sub{color:#fbbf24;font-size:14px;font-weight:700;margin:6px 0 10px}
 .hero p,.hero ul{font-size:13px;line-height:1.55;color:#c3cadb}
-.hero ul{list-style:none;margin-top:12px}
-.hero li{position:relative;padding-left:16px;margin-bottom:8px}
-.hero li:before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:#f59e0b;box-shadow:0 0 6px #f59e0b}
+.hero ul{margin:12px 0 0 18px}.hero li{margin-bottom:6px}
 .muted{color:#9aa4bb;font-size:13px;line-height:1.5}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .chip,.ghost{border-radius:999px;padding:8px 13px;font-size:13px;background:#ffffff0a}
 .chip.on{color:#fbbf24;border-color:#f59e0b66;background:#f59e0b1f}
 .main,.ghost.wide{display:block;width:100%;margin-top:10px;padding:14px 8px;border-radius:15px;font-weight:800;font-size:14px}
-.main{position:relative;overflow:hidden;background:#f59e0b;color:#1c1403}
-.shine:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff99,transparent);animation:shine 2.6s infinite}
-@keyframes shine{60%,100%{left:130%}}
+.main{background:#f59e0b;color:#1c1403}
 .two{display:flex;gap:8px}.two>button{flex:1}
 .marq{overflow:hidden;margin:0 -14px 12px}
 .track{display:flex;width:-webkit-max-content;width:max-content;animation:run 30s linear infinite}
-.track:active,.track.stop{animation-play-state:paused}
+.track:active{animation-play-state:paused}
 @keyframes run{to{transform:translateX(-50%)}}
-.rev{flex:none;display:flex;align-items:center;gap:8px;margin-right:8px;padding:8px 10px;border-radius:14px;font-size:12px;white-space:nowrap;background:linear-gradient(rgba(16,22,39,.85),rgba(16,22,39,.85)),url("reviews.jpg") center/cover;border:1px solid #ffffff17}
-.rev i{font-style:normal;color:#fbbf24}
+.rev{flex:none;margin-right:8px;padding:8px 10px;border-radius:14px;font-size:12px;white-space:nowrap;background:linear-gradient(rgba(16,22,39,.85),rgba(16,22,39,.85)),url("reviews.jpg") center/cover}
 .social{display:flex;gap:8px;margin-top:10px}
-.social button{flex:1;min-width:0;text-align:left;padding:13px;border-radius:16px;background:#141b2e;border:1px solid #ffffff14;font-weight:800;font-size:14px}
-.social img,.social .fallback{display:block;width:32px;height:32px;border:0;border-radius:9px;object-fit:cover;background:transparent;mix-blend-mode:lighten;margin-bottom:8px}
-.social svg{width:32px;height:32px;fill:#fbbf24}
-.social small{display:block;font-weight:400;font-size:11px;color:#9aa4bb;margin-top:4px}
-.faq{padding:6px 15px}.faq h3{margin:10px 0 4px}
-.faq .q{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:13px 0;text-align:left;font-size:13.5px;font-weight:700}
-.faq .q:after{content:"+";flex:none;font-size:20px;color:#fbbf24;transition:transform .3s}
-.faq .open .q:after{transform:rotate(45deg)}
-.faq .item{border-top:1px solid #ffffff12}
-.faq .a{max-height:0;overflow:hidden;transition:max-height .35s ease}
-.faq .a p{padding-bottom:13px}
+.social button{flex:1;text-align:left;padding:13px;border-radius:16px;background:#141b2e;font-weight:800;font-size:14px}
+.social img{display:block;width:32px;height:32px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;margin-bottom:8px}
+.social small,.tile small,.sq small,.roulette small,.ten small{display:block;font-weight:400;font-size:11px;color:#d5d9e4;margin-top:3px}
+.faq .q{display:block;width:100%;padding:13px 0;text-align:left;font-size:13.5px;font-weight:700;border-top:1px solid #ffffff12}
+.faq .a{display:none;padding-bottom:13px}.faq .open .a{display:block;animation:fade .35s}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{position:relative;height:0;padding-top:105%;border-radius:22px;background-size:cover;background-position:center;text-align:left}
-.tile span{position:absolute;left:12px;right:8px;bottom:12px;font-weight:800;text-shadow:0 1px 6px #000}
-.tile small{display:block;font-weight:400;font-size:11px;color:#d5d9e4;margin-top:3px}
-.roulette{display:block;position:relative;overflow:hidden;width:100%;height:116px;margin-top:12px;border-radius:22px;text-align:left;border:1px solid rgba(251,191,36,.3)}
-.roulette .bg,.roulette .shade{position:absolute;left:0;top:0;width:100%;height:100%}
-.roulette .bg{background:url("roulette.jpg") right center/cover no-repeat,linear-gradient(120deg,#2a1c08,#7a4a0a);transition:transform .35s ease}
-.roulette .shade{background:linear-gradient(90deg,rgba(9,10,18,.94) 30%,rgba(9,10,18,.55) 60%,transparent)}
-.roulette .txt{position:absolute;left:16px;top:28px;width:68%;font-size:20px;font-weight:800}
-.roulette small{display:block;font-size:11.5px;font-weight:400;line-height:1.4;color:#e4d6b6;margin-top:4px}
-.roulette em{position:absolute;right:12px;top:12px;font-style:normal;font-weight:800;font-size:11px;letter-spacing:1px;padding:4px 9px;border-radius:999px;background:#fbbf24;color:#1c1403}
-.roulette.press{box-shadow:0 0 26px #f59e0b99}.roulette.press .bg{transform:scale(1.03)}
+.tile,.sq{position:relative;overflow:hidden;height:0;padding-top:105%;border-radius:22px;background:#0b101d;background-size:cover;background-position:center;text-align:left}
+.sq img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.sq:after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(180deg,rgba(11,16,29,0) 48%,rgba(11,16,29,.9))}
+.sq.gold{border:1px solid rgba(251,191,36,.35)}.sq.red{border:1px solid rgba(239,68,68,.35)}
+.tile span,.sq span{position:absolute;z-index:1;left:12px;right:8px;bottom:12px;font-weight:800;text-shadow:0 1px 6px #000}
+.roulette{display:block;position:relative;width:100%;height:116px;margin-top:12px;padding:16px;border-radius:22px;text-align:left;font-size:20px;font-weight:800;border:1px solid rgba(251,191,36,.3);background:linear-gradient(90deg,rgba(9,10,18,.94) 30%,transparent),url("roulette.jpg") right center/cover no-repeat,#2a1c08}
+.roulette em,.ten em,.prev em{position:absolute;right:12px;top:12px;font-style:normal;font-weight:800;font-size:11px;padding:4px 9px;border-radius:999px}
+.esc{position:relative;overflow:hidden;height:108px;margin-bottom:12px;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:#101626}
+.esc>img{position:absolute;right:0;top:0;width:68%;height:100%;object-fit:cover;mix-blend-mode:lighten;-webkit-mask-image:linear-gradient(to left,rgba(0,0,0,.95) 42%,rgba(0,0,0,0));mask-image:linear-gradient(to left,rgba(0,0,0,.95) 42%,rgba(0,0,0,0));transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.esc:active{border-color:rgba(251,191,36,.55)}.esc:active>img{transform:scale(1.06)}
+.esc .info{position:relative;z-index:2;padding:11px 14px;text-shadow:0 1px 6px #000}
+.esc b{display:block;font-size:14px}.esc .price{display:block;font-size:20px}
+.esc.ten{border-color:rgba(245,158,11,.28);background:linear-gradient(135deg,rgba(245,158,11,.16),rgba(16,22,38,.94) 68%)}
+.ten .info{padding:8px 14px}.ten .price{display:inline-block;margin-right:12px}
 .line{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.line>div{flex:1;min-width:0;word-wrap:break-word}
+.line>div{flex:1;min-width:0}
 .price{color:#fbbf24;font-weight:800;font-size:17px}
+.old{text-decoration:line-through;color:#8d96ad;font-size:.75em;margin-right:6px}
 .qty{width:32px;height:32px;border-radius:50%;background:#ffffff12}
-.banner{border-radius:20px;padding:34px 15px 14px;margin-bottom:10px;background-size:cover;background-position:center;font-weight:800;line-height:1.4;text-shadow:0 1px 6px #000}
+.prev{position:relative;overflow:hidden;height:140px;margin-bottom:12px;border-radius:20px;background:#101626}
+.prev img{width:100%;height:100%;object-fit:cover;animation:up .5s}
+.prev.gold{background:linear-gradient(135deg,#6b4309,#161522 75%)}
+.banner{border-radius:20px;padding:34px 15px 14px;font-weight:800;text-shadow:0 1px 6px #000;background:linear-gradient(rgba(5,8,15,.4),rgba(5,8,15,.8)),url("sell.jpg") center/cover,#6b4a0d}
 input,textarea{display:block;width:100%;margin-top:10px;padding:13px;border-radius:14px;background:#ffffff0a}
-footer{text-align:center;font-size:11px;margin-top:18px;color:rgba(255,255,255,.42)}
-footer button{font-size:11px;padding:4px}
-nav{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:stretch;padding:8px;min-height:68px;z-index:5;border-radius:34px;background:linear-gradient(180deg,rgba(30,41,68,.82),rgba(13,19,34,.9));-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1.5px solid rgba(255,255,255,.22);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(245,158,11,.16),0 18px 42px rgba(0,0,0,.68)}
-nav button{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:4px 0;border-radius:26px;font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap;color:#97a1bb}
-nav svg{width:23px;height:23px;margin-bottom:3px;fill:currentColor;transition:transform .25s}
-nav button.on{color:#fbbf24;background:linear-gradient(180deg,#fbbf2438,#f59e0b14);box-shadow:inset 0 1px 0 #ffffff30,0 0 18px #f59e0b40}
-nav .on svg{transform:scale(1.1)}
-#n_sell svg{width:46px;height:46px;margin-top:-12px;padding:11px;border-radius:50%;background:linear-gradient(145deg,#fcd34d,#f59e0b);color:#1c1403;box-shadow:0 6px 16px #f59e0b66}
+footer{text-align:center;margin-top:18px;color:rgba(255,255,255,.42)}footer button{font-size:11px;padding:4px}
+nav{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;padding:8px;min-height:68px;z-index:5;border-radius:34px;background:linear-gradient(180deg,rgba(30,41,68,.82),rgba(13,19,34,.9));-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1.5px solid rgba(255,255,255,.22);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),0 18px 42px rgba(0,0,0,.68)}
+nav button{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:4px 0;border-radius:26px;font-size:11.5px;font-weight:700;color:#97a1bb}
+nav svg{width:23px;height:23px;margin-bottom:3px;fill:currentColor}
+nav button.on{color:#fbbf24;background:#f59e0b24;box-shadow:0 0 18px #f59e0b40}
+#n_sell svg{width:46px;height:46px;margin-top:-12px;padding:11px;border-radius:50%;background:#f59e0b;color:#1c1403}
 #count{position:absolute;top:0;left:55%;min-width:17px;line-height:17px;border-radius:9px;background:#ef4444;color:#fff;font-style:normal;font-size:11px}
 #count:empty{display:none}
-@media(max-width:345px){nav{padding:8px 3px}nav button{font-size:10px}}
 #modal{display:none;position:fixed;left:0;right:0;top:0;bottom:0;z-index:8;background:#000a;align-items:flex-end}
-#modal.on{display:flex;animation:fade .25s}
-#sheet{width:100%;max-height:86vh;overflow:auto;padding:20px 16px calc(24px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#141c30;line-height:1.55}
-#modal.on #sheet{animation:up .35s cubic-bezier(.22,1,.36,1)}
+#modal.on{display:flex}
+#sheet{width:100%;max-height:86vh;overflow:auto;padding:20px 16px 24px;border-radius:24px 24px 0 0;background:#141c30;line-height:1.55;animation:up .35s}
+#sheet ul{padding-left:18px}
 #toast{position:fixed;left:18px;right:18px;top:12px;z-index:20;padding:13px;border-radius:15px;background:#222c45;border:1px solid #f59e0b55;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
 #toast.on{opacity:1}
-#splash{position:fixed;left:0;right:0;top:0;bottom:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;font-weight:900;background:url("splash.jpg") center/cover,linear-gradient(160deg,#4a2c08,#17120d 55%,#0b101d);transition:opacity .3s}
-.load{width:180px;height:3px;margin-top:18px;background:#ffffff22}
-.load:after{content:"";display:block;height:3px;background:#fbbf24;animation:load 1.1s ease forwards}
-@keyframes load{from{width:0}to{width:100%}}
-@media(prefers-reduced-motion:reduce){.track,.shine:after,#modal.on #sheet{animation:none}.marq{overflow-x:auto}.rv,.faq .a{transition:none}}
+#splash{position:fixed;left:0;right:0;top:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;background:url("splash.jpg") center/cover,linear-gradient(160deg,#4a2c08,#0b101d);transition:opacity .3s}
 </style>
 </head>
 <body>
-<div id="splash">DEFOLT STORE<div class="load"></div></div>
+<div id="splash">DEFOLT STORE</div>
 <script>
 function imageError(img){
- var ext = ['png','jpg','webp'], i = (+img.getAttribute('data-try')||0)+1;
- var name = img.getAttribute('data-name');
- if (i<ext.length) { img.setAttribute('data-try',i); img.src = name+'.'+ext[i]; return; }
- var s = document.createElement('span');
- if (name==='icon-telegram') { s.className='fallback'; s.innerHTML='<svg viewBox="0 0 24 24"><path d="M2 11l20-8-4 18-6-4-3 4v-6l9-8-11 7z"/></svg>'; }
- else if (name==='icon-tiktok') { s.className='fallback'; s.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>'; }
- else { s.className = name==='logo-metro' ? 'lm' : 'lp'; s.textContent = img.alt; }
- img.parentNode.replaceChild(s,img);
+ var ext = ['jpg','png','webp'], name = img.getAttribute('data-name'), i = +img.getAttribute('data-try')||0;
+ while (i<ext.length) {
+  var next = name+'.'+ext[i++];
+  img.setAttribute('data-try',i);
+  if (img.getAttribute('src')!==next) { img.src = next; return; }
+ }
+ img.style.display = 'none';
 }
 </script>
-
 <header id="top">
 <div class="logos">
 <img src="logo-metro.png" alt="METRO ROYALE" data-name="logo-metro" onerror="imageError(this)">
@@ -134,7 +115,6 @@ function imageError(img){
 </div>
 <div class="wallet"><span id="sum"></span><button class="pay" onclick="money('topup')">Пополнить</button><button id="avaBtn" aria-label="Профиль" onclick="go('profile')"></button></div>
 </header>
-
 <main>
 <section class="page" id="home">
 <div class="marq"><div class="track" id="track"></div></div>
@@ -143,38 +123,32 @@ function imageError(img){
 <div class="sub">Вас приветствует DEFOLT STORE — надёжный магазин и P2P-площадка по Metro Royale</div>
 <p>Мы работаем напрямую с игроками без лишних наценок и посредников: проверяем каждый заказ вручную, держим связь до выдачи лута в рейде и гарантируем честную сделку с обеих сторон.</p>
 <ul>
-<li>Проверенные сопроводы на 3, 5, 7 и 8 карты с безопасным выносом лута</li>
-<li>Оригинальные сеты Ф6 (Fabled, улучшенные, обычные), редкие ножи и фарм метровалюты</li>
+<li>Проверенные сопроводы на 3, 5, 7, 8 и 10 карты с безопасным выносом лута</li>
+<li>Оригинальные сеты Ф6, редкие ножи и фарм метровалюты</li>
 <li>Прямая покупка и продажа ваших вещей между игроками и через склад магазина</li>
-<li>Прозрачная оплата переводом на карту / СБП и живая поддержка ежедневно до 22:00 МСК</li>
+<li>Прозрачная оплата переводом на карту / СБП и поддержка ежедневно до 22:00 МСК</li>
 </ul>
-<div class="two"><button class="main shine" onclick="go('shop')">Приобрести товар</button><button class="ghost wide" onclick="go('sell')">Продать вещи</button></div>
+<div class="two"><button class="main" onclick="go('shop')">Приобрести товар</button><button class="ghost wide" onclick="go('sell')">Продать вещи</button></div>
 </div>
 <div class="box glass rv">
 <b>Наши сообщества</b>
 <div class="social">
-<button onclick="openLink(TG_URL,true)"><img src="icon-telegram.png" alt="Telegram" data-name="icon-telegram" onerror="imageError(this)">Telegram-канал<small>Новости, наличие и выносы</small></button>
-<button onclick="openLink(TIKTOK_URL)"><img src="icon-tiktok.png" alt="TikTok" data-name="icon-tiktok" onerror="imageError(this)">TikTok<small>Нарезки рейдов и обзоры</small></button>
+<button onclick="openLink(TG_URL,true)"><img src="icon-telegram.png" alt="" data-name="icon-telegram" onerror="imageError(this)">Telegram-канал<small>Новости, наличие и выносы</small></button>
+<button onclick="openLink(TIKTOK_URL)"><img src="icon-tiktok.png" alt="" data-name="icon-tiktok" onerror="imageError(this)">TikTok<small>Нарезки рейдов и обзоры</small></button>
 </div>
 </div>
 <div class="box glass faq rv" id="faq"><h3>Часто задаваемые вопросы (FAQ)</h3></div>
-<div class="box rv">
-<b>Поддержка клиентов</b><div class="muted">Ежедневно до 22:00 МСК</div>
-<div class="chips" id="topics"></div>
-<button class="main" onclick="form('support')">Написать в поддержку</button>
-</div>
+<div class="box rv"><b>Поддержка клиентов</b><div class="muted">Ежедневно до 22:00 МСК</div><div class="chips" id="topics"></div><button class="main" onclick="form('support')">Написать в поддержку</button></div>
 <footer class="rv"><button onclick="doc('terms')">Пользовательское соглашение</button> • <button onclick="doc('privacy')">Политика конфиденциальности</button></footer>
 </section>
-
 <section class="page" id="shop">
 <h1>Магазин</h1>
 <div class="grid" id="tiles"></div>
-<button class="roulette rv" id="roulette" onclick="roulette(this)"><span class="bg"></span><span class="shade"></span><span class="txt">Рулетка<small>Бонусные спины за покупки • Скоро запуск</small></span><em>SOON</em></button>
-<div id="catalog"><button class="chip" onclick="openCat(null)">← Все разделы</button><h3 id="catName"></h3><div id="rar" class="chips"></div><div id="list"></div></div>
+<button class="roulette rv" id="roulette" onclick="roulette()">Рулетка<small>Бонусные спины за покупки • Скоро запуск</small><em>SOON</em></button>
+<div id="catalog"><button class="chip" onclick="openCat(null)">← Все разделы</button><h3 id="catName"></h3><div id="list"></div></div>
 </section>
-
 <section class="page" id="sell">
-<div class="banner rv" id="sellBanner">Выстави свои вещи на продажу — заявку заберёт магазин или другой игрок</div>
+<div class="banner rv">Выстави свои вещи на продажу — заявку заберёт магазин или другой игрок</div>
 <div class="chips rv" id="sellCats"></div>
 <div class="rv">
 <input id="sName" maxlength="80" placeholder="Название предмета">
@@ -184,515 +158,102 @@ function imageError(img){
 <button class="main" onclick="sell()">Отправить заявку</button>
 </div>
 </section>
-
 <section class="page" id="cart"><h1>Корзина</h1><div id="basket"></div></section>
 <section class="page" id="profile"><h1>Профиль</h1><div id="me"></div></section>
 </main>
-
 <nav id="nav"></nav>
 <div id="modal" onclick="if(event.target===this)shut()"><div id="sheet"></div></div>
 <div id="toast" role="status"></div>
-
 <script>
-var tg = window.Telegram && Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+var tg=window.Telegram&&Telegram.WebApp;
+if(tg){tg.ready();tg.expand();}
+var TG_URL='https://t.me',TIKTOK_URL='https://tiktok.com';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v===null?d:v;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var cart=load('cart',{}),hist=load('hist',[]),uid=load('uid',''),nick=load('nick',''),promo=load('promo',''),balance=+load('balance',0)||0;
+var q=new URLSearchParams(location.search);
+if(/^\d+$/.test(q.get('balance')||'')){balance=+q.get('balance');save('balance',balance);}
+var user=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{id:q.get('id'),first_name:q.get('name'),username:q.get('username')};
+var ITEMS=[],m={},topic=0,scat=0;
 
-var TG_URL = 'https://t.me';
-var TIKTOK_URL = 'https://tiktok.com';
-var USDT_ON = true;
-/* Только настоящие отзывы: {nick:'@ник', text:'текст сделки', stars:5} */
-var REVIEWS = [];
-var FACTS = ['Сопроводы на 3 / 5 / 7 / 8 карты','Оплата переводом на карту после подтверждения','Поддержка до 22:00 МСК','Приём вещей на продажу'];
-var FAQ = [
- ['Как проходит выдача вещей и сопровод в рейде?','После подтверждения заявки оператор согласует удобное время до 22:00 МСК, добавляет вас по игровому UID и заходит с вами в рейд на выбранную карту (3, 5, 7 или 8) для передачи лута и безопасного выноса.'],
- ['Как оплатить заказ или пополнить баланс?','Оплата проходит напрямую переводом на карту или по СБП после подтверждения наличия в боте — без скрытых комиссий площадок.'],
- ['Что делать, если в рейде что-то пошло не так?','Условия замены и повторного захода фиксируются до старта рейда; при любой спорной ситуации сразу пишите в блок поддержки с номером заявки.'],
- ['Как продать свои золотые вещи или Ф6?','Откройте вкладку «Продать» в нижней панели, укажите категорию, название предмета, желаемую цену и свой UID — заявку заберёт склад магазина или другой игрок.'],
- ['Сколько времени занимает выполнение заказа?','Обычно от 10 до 25 минут после подтверждения оплаты в рабочие часы (ежедневно до 22:00 МСК).'],
- ['Нужно ли передавать логин и пароль от аккаунта?','Нет, для выдачи вещей и сопровождения нужен только ваш игровой UID в PUBG Mobile и никнейм.']
-];
-var CATS = [
- ['Сопроводы','Карты 3 / 5 / 7 / 8','escort','#5a3a12'],
- ['Вещи и Ф6','Fabled, улучш., обычные','armor','#162238'],
- ['Ножи','Все виды и редкие','knives','#2b3048'],
- ['Фарм валюты','Буст метровалюты','boosts','#4d3a18']
-];
-var RAR = ['Золотая / Fabled','Улучшенная','Обычная'];
-var ITEMS = [
- {id:1,c:1,r:0,n:'Бронежилет 6 ур. Fabled',d:'Передача в рейде',p:900},
- {id:2,c:1,r:0,n:'Полный сет Ф6',d:'Комплект снаряжения',p:2500},
- {id:3,c:1,r:1,n:'Шлем 6 ур. улучшенный',d:'Защита головы',p:450},
- {id:4,c:1,r:2,n:'Рюкзак 6 ур.',d:'Максимальная вместимость',p:200},
- {id:5,c:0,n:'Сопровод, карта 3',d:'Один рейд',p:250},
- {id:6,c:0,n:'Сопровод, карта 5',d:'Один рейд',p:350},
- {id:7,c:0,n:'Сопровод, карта 7',d:'Один рейд',p:500},
- {id:8,c:0,n:'Сопровод, карта 8',d:'Один рейд',p:650},
- {id:9,c:2,n:'Обычный нож',d:'Выдача в рейде',p:300},
- {id:10,c:2,n:'Редкий нож',d:'Наличие уточняется',p:900},
- {id:11,c:3,n:'10 млн метровалюты',d:'Фарм в рейдах',p:600},
- {id:12,c:3,n:'25 млн метровалюты',d:'Фарм в рейдах',p:1350}
-];
-var TOPICS = ['Оплата на карту','Выдача в рейде','Вопрос по заказу'];
-var SELL = ['Золотая / Fabled','Броня и шлем Ф6','Оружие','Ножи'];
-var cat = null, rar = 0, topic = 0, scat = 0, m = {};
-
-function $(id){ return document.getElementById(id); }
-function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
-function load(k,d){ try { var v = JSON.parse(localStorage.getItem(k)); return v===null ? d : v; } catch(e) { return d; } }
-function save(k,v){ try { localStorage.setItem(k,JSON.stringify(v)); } catch(e) {} }
-var cart = load('cart',{}), hist = load('hist',[]), uid = load('uid',''), nick = load('nick',''), balance = +load('balance',0) || 0;
-save('balance',balance);
-
-var q = new URLSearchParams(location.search);
-var user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {id:q.get('id'),first_name:q.get('name'),username:q.get('username')};
-function avatar(cls){
- var photo = user.photo_url;
- return '<span class="ava '+cls+'">'+esc((user.first_name||'Г').charAt(0).toUpperCase())+(photo?'<img src="'+esc(photo)+'" alt="" onerror="this.parentNode.removeChild(this)">':'')+'</span>';
-}
-function rub(){ return balance.toLocaleString('ru-RU')+' ₽'; }
-
-function haptic(){
- try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light'); } catch(e) {}
-}
+function haptic(){try{tg.HapticFeedback.impactOccurred('light');}catch(e){}}
 var timer;
-function toast(text){
- $('toast').textContent = text; $('toast').className = 'on'; haptic();
- clearTimeout(timer); timer = setTimeout(function(){ $('toast').className=''; },2500);
-}
+function toast(t){$('toast').textContent=t;$('toast').className='on';haptic();clearTimeout(timer);timer=setTimeout(function(){$('toast').className='';},2500);}
+var io=window.IntersectionObserver?new IntersectionObserver(function(list){list.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});}):null;
+function watch(){[].forEach.call(document.querySelectorAll('.rv:not(.in)'),function(el){if(io)io.observe(el);else el.classList.add('in');});}
+function btn(text,action,cls){return '<button class="'+(cls||'main')+'" onclick="'+action+'">'+text+'</button>';}
+function show(h){$('sheet').innerHTML=h+btn('Назад','shut()','ghost wide');$('modal').className='on';}
+function shut(){$('modal').className='';}
+function chips(list,cur,fn){return list.map(function(x,i){return btn(x,fn+'('+i+')','chip'+(i===cur?' on':''));}).join('');}
+function rub(){return balance.toLocaleString('ru-RU')+' ₽';}
+function avatar(cls){return '<span class="ava '+cls+'">'+esc((user.first_name||'Г').charAt(0))+(user.photo_url?'<img src="'+esc(user.photo_url)+'" alt="" onerror="this.style.display=\'none\'">':'')+'</span>';}
+function validUid(v){return /^\d{5,15}$/.test(v);}
+function openLink(url,isTg){haptic();try{if(tg.platform!=='unknown'){if(isTg)tg.openTelegramLink(url);else tg.openLink(url);return;}}catch(e){}window.open(url,'_blank');}
 
-var io = window.IntersectionObserver ? new IntersectionObserver(function(entries){
- entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-},{threshold:.05}) : null;
-function watch(){
- [].forEach.call(document.querySelectorAll('.rv:not(.in)'),function(el){ if (io) io.observe(el); else el.classList.add('in'); });
-}
-
-function openLink(url,isTelegram){
- haptic();
- try {
-  if (tg && tg.platform!=='unknown') {
-   if (isTelegram) tg.openTelegramLink(url); else tg.openLink(url);
-   return;
-  }
- } catch(e) {}
- window.open(url,'_blank');
-}
-
-var feed = REVIEWS.length ? REVIEWS.map(function(r){
- return '<div class="rev"><b>'+esc(r.nick)+'</b><i>'+'★★★★★'.slice(0,r.stars)+'</i>'+esc(r.text)+'</div>';
-}) : FACTS.map(function(t){ return '<div class="rev"><i>◆</i>'+t+'</div>'; });
-while (feed.length<4) feed = feed.concat(feed);
-$('track').innerHTML = feed.join('')+feed.join('');
-$('track').style.animationDuration = feed.length*7+'s';
-$('track').addEventListener('touchstart',function(){ this.classList.add('stop'); },{passive:true});
-['touchend','touchcancel'].forEach(function(ev){ $('track').addEventListener(ev,function(){ this.classList.remove('stop'); }); });
-
-FAQ.forEach(function(f){
- var item = document.createElement('div');
- item.className = 'item';
- item.innerHTML = '<button class="q" aria-expanded="false">'+f[0]+'</button><div class="a"><p class="muted">'+f[1]+'</p></div>';
- item.firstChild.onclick = function(){
-  var opening = !item.classList.contains('open');
-  [].forEach.call($('faq').querySelectorAll('.item'),function(x){
-   x.classList.remove('open'); x.lastChild.style.maxHeight = null; x.firstChild.setAttribute('aria-expanded','false');
-  });
-  if (opening) {
-   item.classList.add('open'); item.lastChild.style.maxHeight = item.lastChild.scrollHeight+'px';
-   item.firstChild.setAttribute('aria-expanded','true');
-  }
-  haptic();
- };
- $('faq').appendChild(item);
-});
-
-function bg(file,color){ return 'linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(5,8,15,.9)),url("'+file+'.jpg"),linear-gradient(145deg,'+color+',#0b101d)'; }
-$('sellBanner').style.backgroundImage = bg('sell','#6b4a0d');
-
-var TABS = [
- ['home','Главная','M5 10h14v11H5z','M12 2l10 9H2zM10 14h4v7h-4z'],
- ['shop','Магазин','M4 9h16l-1 10q0 2-2 2H7q-2 0-2-2z','M8 8a4 4 0 018 0h-2a2 2 0 00-4 0zM8 12h8v2H8z'],
- ['sell','Продать','M12 2a10 10 0 110 20 10 10 0 010-20z','M10.5 5h3v5.5H19v3h-5.5V19h-3v-5.5H5v-3h5.5z'],
- ['cart','Корзина','M6 7h15l-2.5 8h-11z','M2 3h4l3 12h10v2H8L5 5H2zM9 18a2 2 0 110 4 2 2 0 010-4zm9 0a2 2 0 110 4 2 2 0 010-4z'],
- ['profile','Профиль','M3 21q0-8 9-8t9 8z','M12 3a5 5 0 110 10 5 5 0 010-10z']
-];
-TABS.forEach(function(t){
- $('nav').innerHTML += '<button id="n_'+t[0]+'" onclick="go(\''+t[0]+'\')"><svg viewBox="0 0 24 24"><path opacity=".4" d="'+t[2]+'"/><path d="'+t[3]+'"/></svg>'+t[1]+(t[0]==='cart'?'<i id="count"></i>':'')+'</button>';
-});
-function go(p){
- if (p==='shop') { cat=null; shop(); }
- if (p==='profile') profile();
- $('top').style.display = p==='home' ? 'flex' : 'none';
- TABS.forEach(function(t){ $(t[0]).classList.toggle('on',t[0]===p); $('n_'+t[0]).className = t[0]===p?'on':''; });
- window.scrollTo(0,0); watch(); haptic();
-}
-
-function roulette(card){
- haptic(); card.classList.add('press');
- setTimeout(function(){
-  card.classList.remove('press');
-  show('<div style="text-align:center;padding:30px 0"><h3>Рулетка</h3><div class="price">SOON</div><p class="muted">Бонусные спины за покупки. Раздел ещё не запущен, условия появятся здесь.</p></div>');
- },220);
-}
-
-function money(type){
- haptic();
- m = {type:type, method:'sbp', net:'TRC-20', cur:'RUB'};
- show(''); drawMoney();
-}
-function option(key,value,label){
- return '<button class="chip'+(m[key]===value?' on':'')+'" onclick="setMoney(\''+key+'\',\''+value+'\')">'+label+'</button>';
-}
-function setMoney(key,value){
- var keep = {};
- ['amount','phone','bank','address'].forEach(function(id){ if ($(id)) keep[id]=$(id).value; });
- if (key==='method' || key==='cur') delete keep.amount;
- m[key] = value; haptic(); drawMoney();
- for (var id in keep) if ($(id)) $(id).value = keep[id];
-}
-function field(id,label,mode){ return '<input id="'+id+'" inputmode="'+(mode||'text')+'" maxlength="80" placeholder="'+label+'">'; }
-function drawMoney(){
- var out = m.type==='withdraw', sbp = m.method==='sbp', unit = sbp || m.cur==='RUB' ? '₽' : 'USDT';
- var h = '<h3>'+(out?'Вывод средств':'Пополнение баланса')+'</h3><div class="muted">Баланс: '+rub()+'</div>';
- if (USDT_ON) h += '<div class="chips">'+option('method','sbp','СБП')+option('method','usdt','Криптовалюта (USDT)')+'</div>';
- if (!sbp) h += '<div class="chips">'+option('net','TRC-20','TRC-20')+option('net','TON','TON')+'</div><div class="chips">'+option('cur','RUB','Сумма в ₽')+option('cur','USDT','Сумма в USDT')+'</div>';
- if (!out && unit==='₽') h += '<div class="chips">'+[250,500,1000].map(function(s){ return '<button class="chip" onclick="$(\'amount\').value='+s+'">'+s+' ₽</button>'; }).join('')+'</div>';
- h += field('amount','Сумма, '+unit,'decimal');
- if (out) h += sbp ? field('phone','Номер телефона для СБП','tel')+field('bank','Банк получателя') : field('address','Адрес кошелька USDT ('+m.net+')');
- else h += '<p class="muted" style="margin-top:10px">'+(sbp?'Реквизиты для перевода по СБП пришлёт бот после подтверждения заявки.':'Адрес кошелька для перевода пришлёт бот после подтверждения заявки.')+'</p>';
- $('sheet').innerHTML = h+'<button class="main" onclick="sendMoney()">Отправить заявку</button><button class="ghost wide" onclick="shut()">Назад</button>';
-}
-function sendMoney(){
- var out = m.type==='withdraw', sbp = m.method==='sbp', unit = sbp || m.cur==='RUB' ? '₽' : 'USDT';
- var amount = +$('amount').value.trim().replace(',','.');
- if (!(amount>0)) return toast('Введите сумму числом');
- if (out && (balance<=0 || (unit==='₽' && amount>balance))) return toast('Недостаточно средств на балансе');
- var data = {type:m.type, method:m.method, amount:amount, currency:unit==='₽'?'RUB':'USDT'};
- if (!sbp) data.network = m.net;
- if (out && sbp) {
-  data.phone = $('phone').value.replace(/[\s()\-]/g,''); data.bank = $('bank').value.trim();
-  if (!/^\+?\d{10,15}$/.test(data.phone)) return toast('Проверьте номер телефона');
-  if (!data.bank) return toast('Укажите банк');
- }
- if (out && !sbp) {
-  data.address = $('address').value.trim();
-  var ok = m.net==='TRC-20' ? /^T[1-9A-HJ-NP-Za-km-z]{33}$/ : /^([UE]Q[A-Za-z0-9_\-]{46}|-?\d:[0-9a-fA-F]{64})$/;
-  if (!ok.test(data.address)) return toast('Проверьте адрес для сети '+m.net);
- }
- send(data,(out?'Вывод ':'Пополнение ')+amount+' '+unit+' • '+(sbp?'СБП':'USDT '+m.net),shut);
-}
-
-function chips(list,cur,fn){
- return list.map(function(x,i){ return '<button class="chip'+(i===cur?' on':'')+'" onclick="'+fn+'('+i+')">'+x+'</button>'; }).join('');
-}
-function topics(){ $('topics').innerHTML = chips(TOPICS,topic,'setTopic'); }
-function setTopic(i){ topic=i; topics(); haptic(); }
-function sellCats(){ $('sellCats').innerHTML = chips(SELL,scat,'setSell'); }
-function setSell(i){ scat=i; sellCats(); haptic(); }
-
-CATS.forEach(function(c,i){
- var b = document.createElement('button');
- b.className = 'tile rv';
- b.style.backgroundImage = bg(c[2],c[3]);
- b.innerHTML = '<span>'+c[0]+'<small>'+c[1]+'</small></span>';
- b.onclick = function(){ openCat(i); };
- $('tiles').appendChild(b);
-});
-function openCat(i){ cat=i; rar=0; shop(); window.scrollTo(0,0); watch(); haptic(); }
-function setRar(i){ rar=i; shop(); watch(); haptic(); }
-function shop(){
- var open = cat!==null;
- $('tiles').style.display = open ? 'none' : 'grid';
- $('roulette').style.display = open ? 'none' : 'block';
- $('catalog').style.display = open ? 'block' : 'none';
- if (!open) { $('list').innerHTML = ''; return; }
- $('catName').textContent = CATS[cat][0];
- $('rar').innerHTML = cat===1 ? chips(RAR,rar,'setRar') : '';
- $('list').innerHTML = ITEMS.filter(function(x){ return x.c===cat && (cat!==1 || x.r===rar); }).map(function(x){
-  return '<div class="box rv"><b>'+x.n+'</b><div class="muted">'+x.d+'</div><div class="line"><span class="price">'+x.p+' ₽</span><button class="chip on" onclick="add('+x.id+',1);toast(\'Добавлено в корзину\')">В корзину</button></div></div>';
- }).join('');
-}
-
-function add(id,d){
- cart[id] = (cart[id]||0)+d;
- if (cart[id]<1) delete cart[id];
- save('cart',cart); basket(true); haptic();
-}
-function del(id){ delete cart[id]; save('cart',cart); basket(true); haptic(); }
-function basket(still){
- var list = ITEMS.filter(function(x){ return cart[x.id]; });
- var n = 0, sum = 0, time = $('time') ? $('time').value : '', rv = still ? 'rv in' : 'rv';
- var typed = $('nick') ? $('nick').value : nick;
- list.forEach(function(x){ n += cart[x.id]; sum += x.p*cart[x.id]; });
- $('count').textContent = n || '';
- if (!n) { $('basket').innerHTML = '<div class="box muted '+rv+'">Корзина пуста.<button class="main" onclick="go(\'shop\')">Перейти в магазин</button></div>'; watch(); return; }
- $('basket').innerHTML = list.map(function(x){
-  return '<div class="box line '+rv+'"><div><b>'+x.n+'</b><div class="price">'+x.p*cart[x.id]+' ₽</div></div><button class="qty" onclick="add('+x.id+',-1)">−</button>'+cart[x.id]+'<button class="qty" onclick="add('+x.id+',1)">+</button><button class="qty" aria-label="Удалить" onclick="del('+x.id+')">✕</button></div>';
- }).join('')+'<div class="'+rv+'"><h3>Итого: <span class="price">'+sum+' ₽</span></h3><div class="muted">Оплата переводом на карту после подтверждения заявки</div><input id="uid" inputmode="numeric" placeholder="Игровой UID в PUBG Mobile" value="'+esc(uid)+'"><input id="nick" maxlength="30" placeholder="Игровой никнейм" value="'+esc(typed)+'"><div class="muted" style="margin-top:12px">Время рейда (до 22:00 МСК)</div><input id="time" type="time" max="22:00" value="'+esc(time)+'"><button class="main" onclick="order()">Оформить заказ</button></div>';
- watch();
-}
-function validUid(v){ return /^\d{5,15}$/.test(v); }
-function order(){
- var u = $('uid').value.trim(), name = $('nick').value.trim(), t = $('time').value;
- if (!validUid(u)) return toast('Введите UID: только цифры');
- if (!name) return toast('Введите игровой никнейм');
- if (!/^\d\d:\d\d$/.test(t) || t>'22:00') return toast('Укажите время до 22:00 МСК');
- uid = u; nick = name; save('uid',u); save('nick',name);
- var items = [], sum = 0;
- ITEMS.forEach(function(x){ if (cart[x.id]) { items.push({id:x.id,q:cart[x.id]}); sum += x.p*cart[x.id]; } });
- send({type:'order',uid:u,nick:name,time:t,total:sum,items:items},'Заказ на '+sum+' ₽',function(){ cart={}; save('cart',cart); basket(); });
-}
-function sell(){
- var name = $('sName').value.trim(), price = $('sPrice').value.trim(), u = $('sUid').value.trim();
- if (!name) return toast('Укажите название предмета');
- if (!/^\d+$/.test(price) || +price<1) return toast('Укажите цену числом');
- if (!validUid(u)) return toast('Введите UID: только цифры');
- send({type:'sell',category:SELL[scat],name:name,price:+price,uid:u,comment:$('sNote').value.trim()},'Продажа: '+name,function(){
-  $('sName').value = $('sPrice').value = $('sNote').value = '';
- });
-}
-
-function record(title,status){
- hist.unshift({t:title,d:new Date().toLocaleString('ru-RU'),s:status});
- hist = hist.slice(0,30); save('hist',hist);
-}
+function record(t,s){hist.unshift({t:t,d:new Date().toLocaleString('ru-RU'),s:s});hist=hist.slice(0,30);save('hist',hist);}
 function send(data,title,done){
- data.num = Date.now().toString(36).toUpperCase();
- data.user_id = user.id || null;
- title = '№'+data.num+' • '+title;
- var json = JSON.stringify(data);
- if (new TextEncoder().encode(json).length>4096) return toast('Сократите текст заявки');
- if (tg && tg.platform!=='unknown' && !tg.initDataUnsafe.query_id) {
-  try { record(title,'Отправлена'); tg.sendData(json); done(); toast('Заявка №'+data.num+' отправлена'); return; }
-  catch(e) { hist.shift(); save('hist',hist); }
+ data.num=Date.now().toString(36).toUpperCase();data.user_id=user.id||null;title='№'+data.num+' • '+title;
+ var json=JSON.stringify(data);
+ if(new TextEncoder().encode(json).length>4096)return toast('Сократите текст заявки');
+ if(tg&&tg.platform!=='unknown'&&!tg.initDataUnsafe.query_id){
+  try{tg.sendData(json);record(title,'Отправлена');done();toast('Заявка отправлена');return;}catch(e){}
  }
  record(title,'Не отправлена');
- show('<h3>Не удалось отправить</h3><div class="muted">Скопируйте текст и отправьте его боту магазина.</div><textarea rows="6" readonly onclick="this.select()">'+esc(json)+'</textarea>');
+ show('<h3>Не удалось отправить</h3><p class="muted">Скопируйте текст и отправьте боту магазина.</p><textarea rows="6" readonly onclick="this.select()">'+esc(json)+'</textarea>');
 }
-function show(html){ $('sheet').innerHTML = html+'<button class="ghost wide" onclick="shut()">Назад</button>'; $('modal').className='on'; $('sheet').scrollTop=0; }
-function shut(){ $('modal').className=''; }
 
-var FORMS = {
+var FORMS={
  support:['Поддержка клиентов',['Тема','Опишите вопрос']],
  partner:['Стать партнёром (блогером)',['Ссылка на канал или профиль','Охваты и аудитория']],
  escort:['Стать сопровождающим',['Опыт в Metro Royale','КД','Какие карты берёте','График']]
 };
+var TOPICS=['Оплата на карту','Выдача в рейде','Вопрос по заказу'],SELL=['Золотая / Fabled','Броня и шлем Ф6','Оружие','Ножи'];
+function topics(){$('topics').innerHTML=chips(TOPICS,topic,'setTopic');}
+function setTopic(i){topic=i;topics();}
+function sellCats(){$('sellCats').innerHTML=chips(SELL,scat,'setSell');}
+function setSell(i){scat=i;sellCats();}
 function form(k){
- var f = FORMS[k]; haptic();
- show('<h3>'+f[0]+'</h3>'+f[1].map(function(label,i){
-  return '<textarea id="f'+i+'" rows="'+(k==='support'&&i===1?4:1)+'" maxlength="400" placeholder="'+label+'">'+(k==='support'&&i===0?TOPICS[topic]:'')+'</textarea>';
- }).join('')+'<button class="main" onclick="submitForm(\''+k+'\')">Отправить заявку</button>');
+ var f=FORMS[k];
+ show('<h3>'+f[0]+'</h3>'+f[1].map(function(l,i){return '<textarea id="f'+i+'" rows="1" maxlength="400" placeholder="'+l+'">'+(k==='support'&&!i?TOPICS[topic]:'')+'</textarea>';}).join('')+btn('Отправить заявку','submitForm(\''+k+'\')'));
 }
 function submitForm(k){
- var f = FORMS[k], answers = {}, empty = false;
- f[1].forEach(function(label,i){ var v = $('f'+i).value.trim(); if (!v) empty = true; answers[label] = v; });
- if (empty) return toast('Заполните все поля');
- send({type:k,answers:answers},f[0],shut);
+ var a={},empty=false;
+ FORMS[k][1].forEach(function(l,i){a[l]=$('f'+i).value.trim();if(!a[l])empty=true;});
+ if(empty)return toast('Заполните все поля');
+ send({type:k,answers:a},FORMS[k][0],shut);
+}
+function sell(){
+ var n=$('sName').value.trim(),p=$('sPrice').value.trim(),u=$('sUid').value.trim();
+ if(!n)return toast('Укажите название');
+ if(!(+p>0))return toast('Укажите цену числом');
+ if(!validUid(u))return toast('Введите UID цифрами');
+ send({type:'sell',category:SELL[scat],name:n,price:+p,uid:u,comment:$('sNote').value.trim()},'Продажа: '+n,function(){$('sName').value=$('sPrice').value=$('sNote').value='';});
 }
 function doc(k){
- haptic();
- if (k==='terms') show('<h3>Пользовательское соглашение</h3><p>DEFOLT STORE не связан с разработчиками и издателями PUBG Mobile. Торговля внутриигровыми предметами и услугами за деньги может нарушать правила игры и привести к блокировке аккаунта.</p><p>Оплата переводом на карту / СБП после подтверждения заявки, выдача в рейде до 22:00 МСК.</p><p>Порядок вывода и возврата остатка баланса, отмены и сделок между игроками: заполните до запуска.</p>');
- else show('<h3>Политика конфиденциальности</h3><p>Мы получаем Telegram ID, имя, username, игровой UID, никнейм и текст заявок, а для вывода средств — телефон и банк или адрес кошелька.</p><p>Корзина, баланс, UID, никнейм и история хранятся на вашем устройстве. Отправленные заявки получает бот магазина.</p><p>Контакт для удаления данных и срок хранения: заполните до запуска.</p>');
+ show(k==='terms'?'<h3>Пользовательское соглашение</h3><p>DEFOLT STORE не связан с разработчиками и издателями PUBG Mobile. Торговля внутриигровыми предметами и услугами за деньги может нарушать правила игры и привести к блокировке аккаунта.</p><p>Условия оплаты, возврата и вывода средств: заполните до запуска.</p>':'<h3>Политика конфиденциальности</h3><p>Мы получаем Telegram ID, имя, username, UID, никнейм и текст заявок, для вывода средств телефон и банк или адрес кошелька.</p><p>Корзина, баланс и история хранятся на вашем устройстве. Контакт для удаления данных: заполните до запуска.</p>');
 }
 
-function profile(){
- $('me').innerHTML = '<div class="box rv"><div class="line">'+avatar('big')+'<div><b>'+esc(user.first_name||'Гость')+'</b><div class="muted">'+(user.username?'@'+esc(user.username):'username не указан')+'<br>ID: '+esc(user.id||'нет данных')+'</div></div></div><h3>Баланс: <span class="price">'+rub()+'</span></h3><div class="two"><button class="main" onclick="money(\'topup\')">Пополнить</button><button class="ghost wide" onclick="money(\'withdraw\')">Вывести</button></div><input id="puid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'"><button class="ghost wide" onclick="saveUid()">Сохранить UID</button></div>'
- +'<div class="box rv"><b>Сотрудничество</b><button class="ghost wide" onclick="form(\'partner\')">Стать партнёром (блогером)</button><button class="ghost wide" onclick="form(\'escort\')">Стать сопровождающим</button></div>'
- +'<h3 class="rv">История заявок</h3>'+(hist.map(function(h){ return '<div class="box rv"><b>'+esc(h.t)+'</b><div class="muted">'+esc(h.d)+' • '+esc(h.s)+'</div></div>'; }).join('') || '<div class="muted rv">Заявок пока нет</div>');
+function money(type){m={type:type,usdt:0,net:'TRC-20',cur:'₽'};drawMoney();}
+function setM(k,v){m[k]=v;drawMoney();}
+function opt(k,v,l){return btn(l,'setM(\''+k+'\','+(typeof v==='number'?v:'\''+v+'\'')+')','chip'+(m[k]===v?' on':''));}
+function drawMoney(){
+ var out=m.type==='withdraw',h='<h3>'+(out?'Вывод средств':'Пополнение')+'</h3><p class="muted">Баланс: '+rub()+'</p><div class="chips">'+opt('usdt',0,'СБП')+opt('usdt',1,'USDT')+'</div>';
+ if(m.usdt)h+='<div class="chips">'+opt('net','TRC-20','TRC-20')+opt('net','TON','TON')+opt('cur','₽','в ₽')+opt('cur','USDT','в USDT')+'</div>';
+ h+='<input id="amount" inputmode="decimal" placeholder="Сумма, '+(m.usdt?m.cur:'₽')+'">';
+ if(out)h+=m.usdt?'<input id="address" placeholder="Адрес кошелька USDT">':'<input id="phone" inputmode="tel" placeholder="Телефон для СБП"><input id="bank" placeholder="Банк">';
+ else h+='<p class="muted">Реквизиты пришлёт бот после подтверждения заявки.</p>';
+ show(h+btn('Отправить заявку','sendMoney()'));
 }
-function saveUid(){
- var v = $('puid').value.trim();
- if (!validUid(v)) return toast('Введите UID: только цифры');
- uid = v; save('uid',v); $('sUid').value = v;
- if ($('uid')) $('uid').value = v;
- basket(); toast('UID сохранён');
+function sendMoney(){
+ var out=m.type==='withdraw',cur=m.usdt?m.cur:'₽',a=+$('amount').value.replace(',','.');
+ if(!(a>0))return toast('Введите сумму');
+ if(out&&(balance<=0||(cur==='₽'&&a>balance)))return toast('Недостаточно средств');
+ var d={type:m.type,method:m.usdt?'usdt':'sbp',amount:a,currency:cur==='₽'?'RUB':'USDT'};
+ if(m.usdt)d.network=m.net;
+ if(out&&m.usdt){d.address=$('address').value.trim();if(d.address.length<34)return toast('Проверьте адрес');}
+ if(out&&!m.usdt){d.phone=$('phone').value.replace(/\D/g,'');d.bank=$('bank').value.trim();if(d.phone.length<10||!d.bank)return toast('Укажите телефон и банк');}
+ send(d,(out?'Вывод ':'Пополнение ')+a+' '+cur,shut);
 }
-
-$('sum').textContent = rub();
-$('avaBtn').innerHTML = avatar('');
-$('sUid').value = uid;
-topics(); sellCats(); basket(); go('home');
-setTimeout(function(){ $('splash').style.opacity=0; setTimeout(function(){ $('splash').style.display='none'; },300); },1100);
 </script>
- <style>
-.note{font-size:13px;line-height:1.5}
-.esc{position:relative;overflow:hidden;height:108px;margin-bottom:12px;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:#101626}
-.esc.rv{transition:opacity .45s,transform .45s,border-color .35s,box-shadow .35s}
-.esc img{position:absolute;right:0;top:0;bottom:0;width:68%;height:100%;object-fit:cover;mix-blend-mode:lighten;-webkit-mask-image:linear-gradient(to left,rgba(0,0,0,.95) 42%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(to left,rgba(0,0,0,.95) 42%,rgba(0,0,0,0) 100%);transition:transform .35s cubic-bezier(.22,1,.36,1)}
-.esc:active,.esc.zoom{border-color:rgba(251,191,36,.55);box-shadow:0 0 18px rgba(245,158,11,.25)}
-.esc:active img,.esc.zoom img{transform:scale(1.06)}
-.esc .info{position:relative;z-index:2;padding:11px 14px;text-shadow:0 1px 6px #000}
-.esc b{display:block;font-size:14px}
-.esc .price{display:block;font-size:21px;line-height:1.3}
-.esc button{padding:5px 12px;margin-top:3px}
-.esc.ten{border-color:rgba(245,158,11,.28);background:linear-gradient(135deg,rgba(245,158,11,.16) 0%,rgba(16,22,38,.94) 68%)}
-.ten .info{padding:8px 14px}
-.ten b{font-size:17px}
-.ten small{display:block;font-size:11px;color:#c3cadb}
-.ten .price{display:inline-block;margin-right:12px;font-size:19px}
-.ten em{position:absolute;right:12px;top:12px;font-style:normal;font-weight:800;font-size:11px;padding:4px 9px;border-radius:999px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1c1403}
-</style>
-<script>
-(function(){
- var list = [[5,3,150],[6,5,250],[7,7,350],[8,8,500],[13,10,400]];
- list.forEach(function(e){
-  var item = ITEMS.filter(function(x){ return x.id===e[0]; })[0];
-  if (!item) { item = {id:e[0],c:0,d:'Особый рейд с командой'}; ITEMS.push(item); }
-  item.n = 'Сопровод на '+e[1]+' карту'; item.p = e[2];
- });
-
- var tab = 0, baseShop = shop;
- window.escTab = function(i){ tab=i; shop(); watch(); haptic(); };
- window.escTap = function(card){ card.classList.add('zoom'); setTimeout(function(){ card.classList.remove('zoom'); },350); };
- window.escImg = function(img){
-  var ext = ['jpg','png','webp'], i = (+img.getAttribute('data-try')||0)+1;
-  if (i<ext.length) { img.setAttribute('data-try',i); img.src = img.getAttribute('data-name')+'.'+ext[i]; }
-  else img.style.display = 'none';
- };
-
- shop = function(){
-  baseShop();
-  if (cat===null) tab = 0;
-  if (cat!==0) return;
-  var html = '<div class="box glass note rv">Команда опытных сопровождающих проведёт тебя по карте и поможет вынести лут. Не получилось с первого раза — компенсируем вещи и переиграем.</div>'
-  +'<div class="chips">'+chips(['Классические','Акции'],tab,'escTab')+'</div>';
-  if (tab===1) {
-   html += '<div class="box rv"><b>Актуальные акции и пакеты рейдов уточняются у оператора</b><button class="main" onclick="form(\'support\')">Перейти в поддержку</button></div>';
-  } else {
-   html += list.map(function(e){
-    var button = '<button class="chip on" onclick="add('+e[0]+',1);toast(\'Добавлено в корзину\')">В корзину</button>';
-    var price = '<span class="price">'+e[2]+' ₽</span>';
-    if (e[1]===10) return '<div class="esc ten rv" onclick="escTap(this)"><em>ХИТ</em><div class="info"><b>Сопровод на 10 карту</b><small>Особый рейд с командой</small>'+price+button+'</div></div>';
-    return '<div class="esc rv" onclick="escTap(this)"><img src="map-'+e[1]+'.jpg" alt="" data-name="map-'+e[1]+'" onerror="escImg(this)"><div class="info"><b>Сопровод на '+e[1]+' карту</b>'+price+button+'</div></div>';
-   }).join('');
-  }
-  $('list').innerHTML = html;
- };
- basket(true);
-})();
-</script>
-</script>
-
-<style>
-   ...новый блок
-</style>
-<script>
-   ...новый блок
-</script>
-<style>
-.old{text-decoration:line-through;color:#8d96ad;font-size:.75em;margin-right:6px}
-.prev{position:relative;overflow:hidden;height:140px;margin-bottom:12px;border-radius:20px;background:#101626}
-.prev img{width:100%;height:100%;object-fit:cover;animation:zoom .5s ease}
-@keyframes zoom{from{opacity:0;transform:scale(1.12)}}
-.prev.gold{background:linear-gradient(135deg,#6b4309,#161522 75%)}
-.prev em{position:absolute;right:12px;top:12px;font-style:normal;font-weight:800;font-size:11px;padding:4px 9px;border-radius:999px;background:#fbbf24;color:#1c1403}
-#sheet ul{padding-left:18px;margin:8px 0}
-</style>
-<script>
-var MAP_DETAILS = {
- 3:{id:5,price:150,perks:['Радик + типы + письмо','Гарант от 2кк','От 3 вещей']},
- 5:{id:6,price:250,perks:['В начале игры выдаём сет Ф6 + оружие + пропуск','Радик + типы + письмо','Гарант от 4.5кк','От 5 вещей']},
- 7:{id:7,price:350,perks:['В начале игры выдаём сет Ф6 + оружие + пропуск','Радик + типы + письмо','Гарант от 7кк','От 7 вещей']},
- 8:{id:8,price:500,perks:['В начале игры выдаём сет Ф6 + оружие + пропуск','Радик + типы + письмо','Гарант от 9кк','От 9 вещей','Билетики (от 3 шт)']},
- 10:{id:13,price:400,perks:['Играем 10 игр на 10 карте','Выдаём: шлем, броню, рюкзак Ф6 и оружие','Гаранты: 20–25кк','От 3 вещей']}
-};
-var PROMO_CODES = {DEFOLT10:{percent:10}, METRO50:{minus:50}};
-
-(function(){
- var maps = Object.keys(MAP_DETAILS), promo = load('promo','');
- if (!PROMO_CODES.hasOwnProperty(promo)) promo = '';
-
- function disc(sum){
-  var c = PROMO_CODES[promo];
-  if (!c) return sum;
-  return c.percent ? Math.round(sum*(100-c.percent)/100) : Math.max(0,sum-c.minus);
- }
- function priceHtml(p){ return (disc(p)<p ? '<span class="old">'+p+' ₽</span>' : '')+disc(p)+' ₽'; }
- function showBalance(){
-  $('sum').textContent = rub();
-  if ($('profile').classList.contains('on')) { profile(); watch(); }
- }
- function refresh(){
-  basket(true);
-  if (cat===0) { shop(); watch(); }
-  if ($('profile').classList.contains('on')) { profile(); watch(); }
- }
- window.applyPromo = function(inputId){
-  var code = $(inputId).value.trim().toUpperCase();
-  if (!PROMO_CODES.hasOwnProperty(code)) { toast('Промокод не найден или истёк'); return false; }
-  promo = code; save('promo',code); refresh(); toast('Купон '+code+' активирован'); return true;
- };
- window.resetPromo = function(){ promo=''; save('promo',''); refresh(); toast('Купон сброшен'); };
- window.sheetPromo = function(n){ if (applyPromo('sCode')) openMap(n); };
-
- window.openMap = function(n){
-  var d = MAP_DETAILS[n];
-  var picture = +n===10 ? '<div class="prev gold"><em>ХИТ</em></div>'
-   : '<div class="prev"><img src="map-'+n+'.jpg" alt="" data-name="map-'+n+'" onerror="escImg(this)"></div>';
-  haptic();
-  show(picture+'<h3>Сопровод на '+n+' карту</h3><ul>'+d.perks.map(function(p){ return '<li>'+p+'</li>'; }).join('')+'</ul>'
-   +'<h3 class="price">'+priceHtml(d.price)+'</h3>'
-   +'<input id="bUid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'">'
-   +'<div id="sMsg"></div>'
-   +'<button class="main" onclick="buyNow('+n+')">Купить сейчас</button>'
-   +'<button class="ghost wide" onclick="add('+d.id+',1);toast(\'Добавлено в корзину\')">Добавить в корзину</button>'
-   +'<button class="ghost wide" onclick="$(\'sPromo\').style.display=\'block\'">У меня есть купон</button>'
-   +'<div id="sPromo" style="display:none"><input id="sCode" maxlength="20" placeholder="Промокод" value="'+promo+'"><button class="main" onclick="sheetPromo('+n+')">Применить</button></div>');
- };
-
- window.buyNow = function(n){
-  var total = disc(MAP_DETAILS[n].price), u = $('bUid').value.trim();
-  if (balance<total) {
-   $('sMsg').innerHTML = '<p class="price">Недостаточно средств на балансе</p><p class="muted">Не хватает '+(total-balance)+' ₽</p><button class="main" onclick="money(\'topup\')">Пополнить баланс</button>';
-   haptic(); return;
-  }
-  if (!validUid(u)) return toast('Введите UID: только цифры');
-  uid = u; save('uid',u);
-  send({type:'instant_buy',map:+n,price:total,coupon:promo||null,uid:u},'Сопровод на '+n+' карту, '+total+' ₽',function(){
-   balance -= total; save('balance',balance); showBalance(); shut();
-  });
- };
-
- var baseSend = send;
- send = function(data,title,done){
-  if (data.type==='order') {
-   data.total = disc(data.total); data.coupon = promo||null;
-   title = 'Заказ на '+data.total+' ₽';
-  }
-  baseSend(data,title,done);
- };
-
- var baseShop = shop;
- shop = function(){
-  baseShop();
-  if (cat!==0) return;
-  [].forEach.call(document.querySelectorAll('#list .esc'),function(card,i){
-   card.querySelector('.price').innerHTML = priceHtml(MAP_DETAILS[maps[i]].price);
-  });
- };
- $('list').addEventListener('click',function(e){
-  var card = e.target.closest('.esc');
-  if (!card || e.target.closest('button')) return;
-  openMap(maps[[].indexOf.call(document.querySelectorAll('#list .esc'),card)]);
- });
-
- var baseBasket = basket;
- basket = function(still){
-  baseBasket(still);
-  var el = document.querySelector('#basket h3 .price'), sum = 0;
-  ITEMS.forEach(function(x){ if (cart[x.id]) sum += x.p*cart[x.id]; });
-  if (el) el.innerHTML = priceHtml(sum);
- };
-
- var baseProfile = profile;
- profile = function(){
-  baseProfile();
-  $('me').firstChild.insertAdjacentHTML('afterend','<div class="box glass rv"><b>Промокод / купон</b><div class="muted">'+(promo?'Активен: '+promo:'Нет активного купона')+'</div><input id="pCode" maxlength="20" placeholder="Введите код"><button class="main" onclick="applyPromo(\'pCode\')">Активировать</button>'+(promo?'<button class="ghost wide" onclick="resetPromo()">Сбросить</button>':'')+'</div>');
- };
-
- var fromBot = q.get('balance');
- if (/^\d+$/.test(fromBot||'')) { balance = +fromBot; save('balance',balance); $('sum').textContent = rub(); }
- basket(true);
-})();
-</script>
-</body>
-</html>
