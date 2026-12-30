@@ -567,5 +567,66 @@ TG_URL = 'https://' + 't.me/+0qHRJlNPGOwwYmQy';
  if ($('profile').classList.contains('on')) profile();
 })();
 </script>
+ <script>
+(function(){
+ function dec(name){
+  try{
+   var s=q.get(name).replace(/-/g,'+').replace(/_/g,'/');
+   while(s.length%4)s+='=';
+   var bytes=Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});
+   var a=JSON.parse(new TextDecoder().decode(bytes));
+   return Array.isArray(a)?a:[];
+  }catch(e){return [];}
+ }
+ var lots=dec('lots'),orders=dec('orders');
+
+ var baseShop=shop;
+ shop=function(){
+  baseShop();
+  if(cat!==1||!model)return;
+  var box=$('list'),row=box.querySelector('.chips'),key=grade+'|'+type+'|'+model,empty=true;
+  var node=row.nextSibling;
+  while(node){
+   var next=node.nextSibling;
+   if(node.querySelector&&node.querySelector('.tag:not(.ok)'))empty=false;
+   else box.removeChild(node);
+   node=next;
+  }
+  lots.filter(function(l){return l.key===key&&l.q!==0;}).forEach(function(l){
+   var d=document.createElement('div');d.className='box';
+   d.innerHTML='<b>'+esc(l.n)+'</b><br><span class="tag ok" style="color:#6ee7b7">В наличии: '+(+l.q||1)+' шт.</span><p class="muted">'+esc(l.d||'')+'</p><div class="price">'+(+l.p)+' ₽</div>'+btn('Купить сейчас','');
+   d.querySelector('button').onclick=function(){send({type:'p2p_buy',lot_id:l.id},l.n,function(){});};
+   box.insertBefore(d,row.nextSibling);
+   empty=false;
+  });
+  if(empty)box.insertAdjacentHTML('beforeend','<div class="box muted">Нет в наличии</div>');
+ };
+
+ var baseProfile=profile;
+ profile=function(){
+  baseProfile();
+  var me=$('me'),card=me.firstChild,info=card.querySelector('.line .muted');
+  if(info)info.parentNode.removeChild(info);
+  var name=String(user.first_name||'');
+  card.querySelector('.line b').textContent=name&&name.charAt(0)!=='@'?name:(user.username?'Игрок':'Гость');
+  [].slice.call(me.children).forEach(function(el){
+   var b=el.querySelector('b');
+   if(b&&b.textContent.indexOf('Мои заказы')===0)me.removeChild(el);
+  });
+  var deals=document.createElement('div');deals.className='box glass';
+  deals.innerHTML='<b>Мои заказы и сделки</b><p style="margin:10px 0;padding:12px;border-radius:14px;border:1px solid #f59e0b;background:#f59e0b1f;font-size:13px">ВАЖНО: сделайте скриншот оплаченного заказа, делайте скриншоты переписки в чате и обязательно включите запись экрана перед входом в рейд и получением вещи — это защита от мошенничества и главное доказательство при споре.</p>'+(orders.length?'':'<p class="muted">Активных заказов нет</p>');
+  orders.forEach(function(o){
+   var d=document.createElement('div');d.style.marginTop='12px';
+   d.innerHTML='<b>#'+esc(o.id)+' • '+esc(o.t)+'</b><div class="muted">'+(+o.p)+' ₽ • '+esc(o.s)+'</div>'+btn(o.r==='s'?'Чат с покупателем':'Чат с продавцом','');
+   d.querySelector('button').onclick=function(){send({type:'open_chat',deal_id:o.id},'Чат по заказу #'+o.id,function(){});};
+   deals.appendChild(d);
+  });
+  card.parentNode.insertBefore(deals,card.nextSibling);
+ };
+
+ TG_URL='https://'+'t.me/+0qHRJlNPGOwwYmQy';
+ document.querySelector('.logos').onclick=function(){openLink(TG_URL,true);};
+})();
+</script>
 </body>
 </html>
