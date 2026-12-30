@@ -507,5 +507,19 @@ var PROMO_TG_URL='https://t.me';
  };
 })();
 </script>
+ 
+<script>
+TG_URL = 'https://' + 't.me/+0qHRJlNPGOwwYmQy';
+(function(){
+ var social = document.querySelector('.social');
+ var extra = social.nextElementSibling;
+ if (extra && extra.tagName==='BUTTON') extra.parentNode.removeChild(extra);
+ social.querySelector('small').textContent = 'Промокоды, наличие и выносы';
+ var logos = document.querySelector('.logos');
+ logos.style.cursor = 'pointer';
+ logos.onclick = function(){ openLink(TG_URL,true); };
+})();
+</script>
+
 </body>
 </html>
