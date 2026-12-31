@@ -130,6 +130,13 @@ nav button.on{color:#f59e0b}
 #roulette{background:radial-gradient(circle at 50% 38%,rgba(245,158,11,.22),transparent 62%)}
 .spinban{border-color:#f59e0b88;background:linear-gradient(135deg,#4a3008,#161522 75%)}
 .spinban b{color:#fbbf24}.spinban p{font-size:13px;color:#d8c9a8;margin-top:4px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);align-items:end}
+nav button{width:100%}
+#n_sell svg{width:46px;height:46px;padding:11px;margin:0 auto 0;border-radius:50%;background:#f59e0b;color:#1c1403;box-shadow:0 0 22px rgba(245,158,11,.55),0 6px 16px rgba(0,0,0,.45);transform:translateY(-8px)}
+#cartBtn{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border-radius:50%;background:#ffffff10;border:1px solid #ffffff1f}
+#cartBtn svg{width:18px;height:18px;fill:none;stroke:#fbbf24;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#cartBtn.float{position:fixed;z-index:6;right:12px;top:10px;width:40px;height:40px;background:#141c30}
+#cartBtn #count{left:auto;right:-4px;top:-4px}
 </style>
 </head>
 <body>
@@ -151,7 +158,7 @@ function imageError(img){
 <img src="logo-metro.png" alt="METRO ROYALE" data-name="logo-metro" onerror="imageError(this)">
 <img class="pubg" src="logo-pubg.png" alt="PUBG MOBILE" data-name="logo-pubg" onerror="imageError(this)">
 </div>
-<div class="wallet"><span id="sum"></span><button class="pay" onclick="money('topup')">Пополнить</button><button id="avaBtn" aria-label="Профиль" onclick="go('profile')"></button></div>
+<div class="wallet"><span id="sum"></span><button class="pay" onclick="money('topup')">Пополнить</button><button id="cartBtn" aria-label="Корзина" onclick="go('cart')"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10l2.5-8H6.5M9 20h.01M17 20h.01"/></svg><i id="count"></i></button><button id="avaBtn" aria-label="Профиль" onclick="go('profile')"></button></div>
 </header>
 <main>
 <section class="page" id="home">
@@ -569,14 +576,21 @@ function chat(i){var o=orders[i];send({type:'open_chat',deal_id:o.id},'Чат п
 function saveUid(){var v=$('puid').value.trim();if(!validUid(v))return toast('Введите UID цифрами');uid=v;save('uid',v);basket();toast('UID сохранён');}
 
 var TABS=[['home','Главная','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['shop','Магазин','M4 9h16l-1 12H5zM8 8a4 4 0 018 0h-2a2 2 0 00-4 0z'],['roulette','Рулетка','M12 2a10 10 0 110 20 10 10 0 010-20zm1 2.1V11h6.9A8 8 0 0013 4.1zM11 13H4.1a8 8 0 006.9 6.9z'],['sell','Продать','M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z'],['cart','Корзина','M2 3h4l3 12h10v2H8L5 5H2zM7 6h15l-3 8H9zM9 18a2 2 0 110 4 2 2 0 010-4zm9 0a2 2 0 110 4 2 2 0 010-4z'],['profile','Профиль','M12 3a5 5 0 110 10 5 5 0 010-10zM3 21q0-8 9-8t9 8z']];
-$('nav').innerHTML=TABS.map(function(t){return '<button id="n_'+t[0]+'" onclick="go('+arg(t[0])+')"><svg viewBox="0 0 24 24"><path d="'+t[2]+'"/></svg>'+t[1]+(t[0]==='cart'?'<i id="count"></i>':'')+'</button>';}).join('');
+$('nav').innerHTML=['home','shop','sell','roulette','profile'].map(function(id){return TABS.filter(function(x){return x[0]===id;})[0];}).map(function(t){return '<button id="n_'+t[0]+'" onclick="go('+arg(t[0])+')"><svg viewBox="0 0 24 24"><path d="'+t[2]+'"/></svg>'+t[1]+'</button>';}).join('');
+function placeCart(p){
+ var button=$('cartBtn'),wallet=document.querySelector('.wallet');
+ if(p==='home'){button.className='';wallet.insertBefore(button,$('avaBtn'));}
+ else{button.className='float';document.body.appendChild(button);}
+ button.style.display=p==='cart'?'none':'flex';
+}
 function go(p){
+ placeCart(p);
  if(p==='roulette')openWheel();
  if(p==='sell'){drawSell();calc();}
  if(p==='shop'){cat=null;shop();}
  if(p==='profile')profile();
  $('top').style.display=p==='home'?'flex':'none';
- TABS.forEach(function(t){$(t[0]).classList.toggle('on',t[0]===p);$('n_'+t[0]).className=t[0]===p?'on':'';});
+ TABS.forEach(function(t){$(t[0]).classList.toggle('on',t[0]===p);if($('n_'+t[0]))$('n_'+t[0]).className=t[0]===p?'on':'';});
  window.scrollTo(0,0);watch();haptic();
 }
 
@@ -596,10 +610,9 @@ $('sum').textContent=rub();$('avaBtn').innerHTML=avatar('');
 lots.forEach(function(l){if(+l.m!==1&&l.q!==0)ITEMS.push({id:'lot'+l.id,lot_id:l.id,c:9,n:esc(l.n),p:+l.p,perks:[]});});
 var PRIZES=['Купон 50 ₽','Проигрыш','Скидка 25%','Проигрыш','Купон 100 ₽','Проигрыш','Купон 50 ₽','Скидка 25%'];
 var spinSector=/^[0-7]$/.test(q.get('spin')||'')?+q.get('spin'):null,spinning=false;
-function nextSpin(){
- var used=+load('spinUsed',0);
- return Math.max((+q.get('spin_at')||0)*1000,used?used+86400000:0);
-}
+var lockedUntil=0,userKey=String(user.id||q.get('name')||'guest');
+try{localStorage.removeItem('spinUsed');localStorage.removeItem('spinPending');}catch(e){}
+function nextSpin(){return Math.max((+q.get('spin_at')||0)*1000,lockedUntil);}
 function tick(){
  var left=nextSpin()-Date.now(),free=left<=0,badge=$('freeBadge'),button=$('spinBtn');
  if(badge)badge.style.display=free?'block':'none';
@@ -635,11 +648,11 @@ function ease(x){
 }
 function pickSector(){
  if(spinSector!==null)return spinSector;
- var saved=load('spinPending',null);
+ var saved=load('spin_pending_'+userKey,null);
  if(saved!==null)return saved;
  var list=Math.random()<0.25?[0,2,4,6,7]:[1,3,5];
  var sector=list[Math.floor(Math.random()*list.length)];
- save('spinPending',sector);return sector;
+ save('spin_pending_'+userKey,sector);return sector;
 }
 function spin(){
  if(spinning||nextSpin()>Date.now())return;
@@ -659,7 +672,7 @@ function spin(){
  },4300);
  setTimeout(function(){
   spinning=false;
-  send({type:'roulette_spin',mode:mode,sector:sector},'Рулетка',function(){save('spinUsed',Date.now());save('spinPending',null);});
+  send({type:'roulette_spin',mode:mode,sector:sector},'Рулетка',function(){lockedUntil=Date.now()+86400000;save('spin_pending_'+userKey,null);});
   tick();
  },5500);
 }
