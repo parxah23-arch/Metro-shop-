@@ -97,6 +97,10 @@ nav button.on{color:#fbbf24;background:#f59e0b24;box-shadow:0 0 18px #f59e0b40}
 .thumb{flex:none;width:52px;height:52px;border-radius:12px;background:#ffffff12;text-align:center;line-height:52px;font-size:22px}
 .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:8px;background:#ef444426;color:#fca5a5}
 .tag.ok{background:#34d39926;color:#6ee7b7}
+#pOpts .secs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pOpts .chip{padding:10px 14px;font-size:14px;min-height:40px}
+#pOpts .secs .chip{min-height:54px;font-size:15px;font-weight:700;border-radius:14px;padding:12px 14px}
+#pOpts .secs .chip.on{border-color:#f59e0b;box-shadow:0 0 16px #f59e0b55}
 </style>
 </head>
 <body>
@@ -155,6 +159,7 @@ function imageError(img){
 <section class="page" id="sell">
 <h1>Выставить вещь</h1>
 <div id="pOpts"></div>
+<input id="pCustom" maxlength="20" placeholder="Свой объём, например 25 млн" style="display:none" oninput="sellName()">
 <div class="box"><span class="muted">Название лота</span><br><b id="pName"></b></div>
 <input id="pPrice" inputmode="numeric" maxlength="7" placeholder="Желаемая цена, ₽" oninput="calc()">
 <p class="muted" id="pCalc"></p>
@@ -230,25 +235,43 @@ function submitForm(k){
  if(empty)return toast('Заполните все поля');
  send({type:k,answers:a},FORMS[k][0],shut);
 }
-var BUFFS=['Без бафов','1 баф','2 бафа','3 бафа','4 бафа'],QUAL=['Кобра','Высшего качества','Стальной фронт'],st={g:0,t:0,i:0,b:0,q:0};
-function sellParts(){var t=st.t?'c':'w';return{t:t,item:MODELS[t][st.i],g:st.g?'common':'gold',grade:st.g?'Обычный':'Золото',mod:st.g?QUAL[st.q]:BUFFS[st.b]};}
+var BUFFS=['Без бафов','1 баф','2 бафа','3 бафа','4 бафа'],QUAL=['Кобра','Высшего качества','Стальной фронт'];
+var SECS=['Вещи и Ф6','Сопроводы','Ножи','Фарм валюты'];
+var OPT={map:['3 карта','5 карта','7 карта','8 карта','10 карта'],fmt:['Обычный рейд','С гарантией выноса'],knife:['Нож-бабочка','Керамбит','Меч','Другой нож'],cond:['Скин / без дефектов','Редкий'],amt:['1 млн','3 млн','5 млн','10 млн','Свой объём'],way:['Передача лутом','Фарм в рейде']};
+var st={s:0,g:0,t:0,i:0,b:0,q:0,map:0,fmt:0,knife:0,cond:0,amt:0,way:0};
+function sellParts(){
+ var v=function(k){return OPT[k][st[k]];};
+ if(st.s===1)return{key:'escort|'+v('map'),name:'Сопровод • '+v('map')+' • '+v('fmt'),details:v('fmt')};
+ if(st.s===2)return{key:'knives|'+v('knife'),name:v('knife')+' • '+v('cond'),details:v('cond')};
+ if(st.s===3){var amount=st.amt===4?($('pCustom').value||'').trim():v('amt');return{key:'farm|'+amount,name:'Метровалюта '+(amount||'…')+' • '+v('way'),details:v('way'),empty:!amount};}
+ var type=st.t?'c':'w',item=MODELS[type][st.i],mod=st.g?QUAL[st.q]:BUFFS[st.b];
+ return{key:(st.g?'common':'gold')+'|'+type+'|'+item,name:item+' • '+(st.g?'Обычный':'Золото')+' • '+mod,details:mod};
+}
 function sellPick(k,j){st[k]=j;if(k==='t')st.i=0;drawSell();haptic();}
-function sellRow(k,list){return '<div class="chips">'+list.map(function(l,j){return btn(l,'sellPick('+arg(k)+','+j+')','chip'+(st[k]===j?' on':''));}).join('')+'</div>';}
+function sellRow(k,list,cls){return '<div class="'+(cls||'chips')+'">'+list.map(function(l,j){return btn(l,'sellPick('+arg(k)+','+j+')','chip'+(st[k]===j?' on':''));}).join('')+'</div>';}
+function sellName(){var n=$('pName');if(n)n.textContent=sellParts().name;}
 function drawSell(){
  try{
-  var box=$('pOpts'),name=$('pName'),p=sellParts();
-  if(box)box.innerHTML=sellRow('g',['Золото','Обычный'])+sellRow('t',['Оружие','Одежда и вещи'])+sellRow('i',MODELS[p.t])+(st.g?sellRow('q',QUAL):sellRow('b',BUFFS));
-  if(name)name.textContent=p.item+' • '+p.grade+' • '+p.mod;
+  var box=$('pOpts'),custom=$('pCustom'),h=sellRow('s',SECS,'secs');
+  if(st.s===0)h+=sellRow('g',['Золото','Обычный'])+sellRow('t',['Оружие','Одежда и вещи'])+sellRow('i',MODELS[st.t?'c':'w'])+(st.g?sellRow('q',QUAL):sellRow('b',BUFFS));
+  if(st.s===1)h+=sellRow('map',OPT.map)+sellRow('fmt',OPT.fmt)+'<div class="box muted"><b>Что гарантируется:</b> сопровождение до точки выхода, прикрытие в бою, помощь со сбором лута и удержание оплаты в холде до подтверждения.<br><br><b>Что не гарантируется:</b> сохранность вещей при нарушении команд сопровождающего, самовольном выходе из группы или отсутствии записи экрана до входа в рейд.</div>';
+  if(st.s===2)h+=sellRow('knife',OPT.knife)+sellRow('cond',OPT.cond);
+  if(st.s===3)h+=sellRow('amt',OPT.amt)+sellRow('way',OPT.way);
+  if(box)box.innerHTML=h;
+  if(custom)custom.style.display=st.s===3&&st.amt===4?'block':'none';
+  sellName();
  }catch(e){console.error(e);}
 }
 function calc(){if(!$('pPrice')||!$('pCalc'))return;var p=+$('pPrice').value||0,pay=Math.round(p*0.85);$('pCalc').textContent='Комиссия площадки 15%: '+(p-pay)+' ₽ • К зачислению на баланс: '+pay+' ₽';}
+function hide(s){return s.replace(/@\w+|t\.me\/\S+|\+?\d[\d\s\-()]{8,}\d/gi,'[скрыто]').trim();}
 function sell(){
  var app=window.Telegram&&window.Telegram.WebApp,p=+$('pPrice').value,s=sellParts();
+ if(s.empty)return toast('Укажите свой объём');
  if(!(p>0)||p!==Math.floor(p))return toast('Укажите цену целым числом');
  if(!app||app.platform==='unknown')return toast('Откройте магазин в Telegram');
- var pay=Math.round(p*0.85),name=$('pName').textContent;
- var data={type:'p2p_listing',key:s.g+'|'+s.t+'|'+s.item,name:name,details:s.mod,price:p,fee:p-pay,seller_payout:pay,commission_percent:15,comment:$('pNote').value.replace(/@\w+|t\.me\/\S+|\+?\d[\d\s\-()]{8,}\d/gi,'[скрыто]').trim(),num:Date.now().toString(36).toUpperCase()};
- try{app.sendData(JSON.stringify(data));record('№'+data.num+' • Объявление: '+name,'Отправлена боту');toast('Отправлено на модерацию');}catch(e){toast('Не удалось отправить');}
+ var pay=Math.round(p*0.85);
+ var data={type:'p2p_listing',key:hide(s.key),name:hide(s.name),details:s.details,price:p,fee:p-pay,seller_payout:pay,commission_percent:15,comment:hide($('pNote').value),num:Date.now().toString(36).toUpperCase()};
+ try{app.sendData(JSON.stringify(data));record('№'+data.num+' • Объявление: '+data.name,'Отправлена боту');toast('Отправлено на модерацию');}catch(e){toast('Не удалось отправить');}
 }
 function doc(k){
  show(k==='terms'?'<h3>Пользовательское соглашение</h3><p>DEFOLT STORE не связан с разработчиками и издателями PUBG Mobile. Торговля внутриигровыми предметами и услугами за деньги может нарушать правила игры и привести к блокировке аккаунта.</p><p>Условия оплаты, возврата и вывода средств: заполните до запуска.</p>':'<h3>Политика конфиденциальности</h3><p>Мы получаем Telegram ID, имя, username, UID, никнейм и текст заявок, для вывода средств телефон и банк или адрес кошелька.</p><p>Корзина, баланс и история хранятся на вашем устройстве. Контакт для удаления данных: заполните до запуска.</p>');
@@ -338,6 +361,7 @@ function shop(){
  $('list').innerHTML=h;
  if(cat===2)$('list').innerHTML='<div class="grid">'+items.map(function(x){return sq(x.n,price(x.p),x.img,'gold','openItem('+arg(x.id)+')');}).join('')+'</div>';
  if(cat===1&&model)stock();
+ playerLots();
  watch();
 }
 function variants(){
@@ -347,15 +371,22 @@ function variants(){
  return type==='w'?b.concat(q3.map(function(v){return model+' '+v;})):b;
 }
 function ask(n){form('support');$('f0').value='Запрос: '+n;}
+function lotCard(l){
+ var d=document.createElement('div');d.className='box';
+ d.innerHTML='<b>'+esc(l.n)+'</b><br><span class="tag ok">В наличии: '+(+l.q||1)+' шт.</span><p class="muted">'+esc(l.d||'')+'</p><div class="price">'+(+l.p)+' ₽</div>'+btn('Купить сейчас','');
+ d.querySelector('button').onclick=function(){send({type:'p2p_buy',lot_id:l.id},l.n,function(){});};
+ return d;
+}
+function playerLots(){
+ var prefix={0:'escort|',2:'knives|',3:'farm|'}[cat];
+ if(!prefix)return;
+ var box=$('list'),first=box.firstChild;
+ lots.filter(function(l){return String(l.key).indexOf(prefix)===0&&l.q!==0;}).forEach(function(l){box.insertBefore(lotCard(l),first);});
+}
 function stock(){
  var key=grade+'|'+type+'|'+model,box=$('list'),row=box.querySelector('.chips');
  while(row.nextSibling)box.removeChild(row.nextSibling);
- lots.filter(function(l){return l.key===key&&l.q!==0;}).forEach(function(l){
-  var d=document.createElement('div');d.className='box';
-  d.innerHTML='<b>'+esc(l.n)+'</b><br><span class="tag ok">В наличии: '+(+l.q||1)+' шт.</span><p class="muted">'+esc(l.d||'')+'</p><div class="price">'+(+l.p)+' ₽</div>'+btn('Купить сейчас','');
-  d.querySelector('button').onclick=function(){send({type:'p2p_buy',lot_id:l.id},esc(l.n),function(){});};
-  box.appendChild(d);
- });
+ lots.filter(function(l){return l.key===key&&l.q!==0;}).forEach(function(l){box.appendChild(lotCard(l));});
  variants().forEach(function(n){
   box.insertAdjacentHTML('beforeend','<div class="box line"><span class="thumb">🎒</span><div><b>'+n+'</b><br><span class="tag">Нет в наличии</span></div>'+btn('Запросить','ask('+arg(n)+')','chip')+'</div>');
  });
