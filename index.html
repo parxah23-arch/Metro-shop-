@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://telegram.org">
 <title>DEFOLT STORE</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -114,6 +115,14 @@ nav button.on{color:#fbbf24;background:#f59e0b24;box-shadow:0 0 18px #f59e0b40}
 @keyframes led{50%{opacity:.25}}
 #spinBtn:disabled{opacity:.5}
 .result{margin-top:12px;border-color:#f59e0b88;text-align:center}
+.sq,.prev,.esc{background:linear-gradient(135deg,#111827,#1e293b)}
+@supports (aspect-ratio:1){.prev{height:auto;aspect-ratio:16/7}}
+.pos{cursor:pointer}
+.tag.none{background:#94a3b826;color:#94a3b8;margin-top:4px}
+button:disabled{opacity:.5;pointer-events:none}
+.pos .chip,.esc .chip{margin-top:8px}
+.sq .cap{position:absolute;z-index:1;left:10px;right:10px;bottom:10px;text-shadow:0 1px 6px #000}
+.sq .cap b{display:block}.sq .cap span{position:static;display:inline-block;font-size:11px}.sq .cap .chip{margin-top:6px;padding:5px 10px;font-size:12px}
 </style>
 </head>
 <body>
@@ -355,7 +364,8 @@ function byId(id){return ITEMS.filter(function(x){return x.id===id;})[0];}
 function disc(s){var c=PROMO_CODES[promo];return !c?s:c.percent?Math.round(s*(100-c.percent)/100):Math.max(0,s-c.minus);}
 function price(s){return (disc(s)<s?'<span class="old">'+s+' ₽</span>':'')+disc(s)+' ₽';}
 function arg(v){return '\''+v+'\'';}
-function pic(name){return '<img src="'+name+'.jpg" alt="" data-name="'+name+'" onerror="imageError(this)">';}
+function pic(name){return '<img src="'+name+'.jpg" alt="" decoding="async" loading="lazy" data-name="'+name+'" onerror="imageError(this)">';}
+function eagerFirst(root){[].slice.call(root.querySelectorAll('img'),0,4).forEach(function(img){img.setAttribute('fetchpriority','high');img.setAttribute('loading','eager');});}
 function cartBtn(id){return '<button class="chip on" onclick="event.stopPropagation();add('+arg(id)+',1);toast(\'Добавлено в корзину\')">В корзину</button>';}
 
 function openCat(i){cat=i;grade=type=model=null;tab=0;shop();window.scrollTo(0,0);}
@@ -395,6 +405,7 @@ function shop(){
  if(cat===2)$('list').innerHTML='<div class="grid">'+items.map(function(x){return sq(x.n,price(x.p),x.img,'gold','openItem('+arg(x.id)+')');}).join('')+'</div>';
  if(cat===1&&model)stock();
  playerLots();
+ eagerFirst($('list'));
  watch();
 }
 function variants(){
@@ -434,45 +445,56 @@ function addLots(list){
  var sheet=$('sheet'),back=sheet.lastChild;
  list.forEach(function(l){sheet.insertBefore(lotCard(l),back);});
 }
-function openLots(key){haptic();show('<h3>'+esc(key.split('|')[1])+'</h3>');addLots(lotsFor(key));}
+function openPos(key,title,img,perks){
+ var found=lotsFor(key);haptic();
+ show((img?'<div class="prev">'+pic(img)+'</div>':'')+'<h3>'+esc(title)+'</h3>'
+  +(perks&&perks.length?'<ul>'+perks.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>':'')
+  +(found.length?'':'<p class="muted">Сейчас никто не выставил объявление по этой позиции</p>'+btn('Выставить своё','shut();go(\'sell\')')));
+ addLots(found);
+}
+function stockHtml(found){
+ if(!found.length)return '<div><span class="tag none">Нет в наличии</span></div><button class="chip" disabled>Нет в наличии</button>';
+ var min=Math.min.apply(null,found.map(function(l){return +l.p;}));
+ return '<div><span class="has-lots">В наличии: '+found.length+' шт. • от '+min+' ₽</span></div><button class="chip on">Открыть</button>';
+}
+function posCard(e){
+ var d=document.createElement('div'),inner='<b>'+esc(e.title)+'</b>'+stockHtml(lotsFor(e.key));
+ if(cat===0){d.className='esc has';d.innerHTML=(e.img?pic(e.img):'')+'<div class="info">'+inner+'</div>';}
+ else if(cat===2){d.className='sq gold';d.innerHTML=(e.img?pic(e.img):'')+'<div class="cap">'+inner+'</div>';}
+ else{d.className='box pos';d.innerHTML=inner;}
+ d.onclick=function(){openPos(e.key,e.title,e.img,e.perks);};
+ return d;
+}
 function playerLots(){
  var prefix={0:'escort|',2:'knives|',3:'farm|'}[cat];
  if(!prefix||(cat===0&&tab!==0))return;
- var box=$('list'),shown={};
- var cards=box.querySelectorAll(cat===0?'.esc':cat===2?'.sq':'.box.line');
- var items=ITEMS.filter(function(x){return x.c===cat;});
- [].forEach.call(cards,function(card,i){
-  var key=lotKey(items[i]),found=lotsFor(key);
-  shown[key]=true;
-  if(!found.length)return;
-  if(cat===2)card.appendChild(lotBadge(found)).className+=' top';
-  else{card.classList.add('has');(cat===0?card.querySelector('.info'):card.firstChild).appendChild(lotBadge(found));}
+ var box=$('list'),known={};
+ var entries=ITEMS.filter(function(x){return x.c===cat;}).map(function(x){
+  var key=lotKey(x);known[key]=true;
+  return {key:key,title:x.n,img:x.map?(x.map===10?'':'map-'+x.map):x.img||'',perks:x.perks};
  });
  lots.forEach(function(l){
   var key=String(l.key);
-  if(key.indexOf(prefix)!==0||l.q===0||shown[key])return;
-  shown[key]=true;
-  var found=lotsFor(key),head=document.createElement('div');
-  if(cat===3){
-   var min=Math.min.apply(null,found.map(function(l){return +l.p;}));
-   head.className='box line';
-   head.innerHTML='<div><b>'+esc(key.slice(prefix.length))+' метровалюты</b><div class="price">'+(found.length>1?'от ':'')+min+' ₽</div></div><button class="chip on">Открыть</button>';
-   head.firstChild.appendChild(lotBadge(found));
-  }else{
-   head.className='box';
-   head.innerHTML='<b>'+esc(key.slice(prefix.length))+'</b><br>';
-   head.appendChild(lotBadge(found));
-  }
-  head.onclick=function(){openLots(key);};
-  box.appendChild(head);
+  if(key.indexOf(prefix)!==0||l.q===0||known[key])return;
+  known[key]=true;
+  entries.push({key:key,title:key.slice(prefix.length)+(cat===3?' метровалюты':''),img:'',perks:[]});
  });
+ if(cat===0)[].forEach.call(box.querySelectorAll('.esc'),function(el){box.removeChild(el);});
+ else box.innerHTML='';
+ var target=box;
+ if(cat===2){target=document.createElement('div');target.className='grid';box.appendChild(target);}
+ entries.forEach(function(e){target.appendChild(posCard(e));});
 }
 function stock(){
  var key=grade+'|'+type+'|'+model,box=$('list'),row=box.querySelector('.chips');
  while(row.nextSibling)box.removeChild(row.nextSibling);
- lots.filter(function(l){return l.key===key&&l.q!==0;}).forEach(function(l){box.appendChild(lotCard(l));});
+ var found=lotsFor(key);
+ if(found.length)return found.forEach(function(l){box.appendChild(lotCard(l));});
  variants().forEach(function(n){
-  box.insertAdjacentHTML('beforeend','<div class="box line"><span class="thumb">🎒</span><div><b>'+n+'</b><br><span class="tag">Нет в наличии</span></div>'+btn('Запросить','ask('+arg(n)+')','chip')+'</div>');
+  var d=document.createElement('div');d.className='box pos';
+  d.innerHTML='<b>'+n+'</b>'+stockHtml([]);
+  d.onclick=function(){openPos(key,n,'',[]);};
+  box.appendChild(d);
  });
 }
 
@@ -555,7 +577,7 @@ function go(p){
 
 CATS.forEach(function(c,i){
  var b=document.createElement('button');b.className='tile';
- b.style.backgroundImage='linear-gradient(180deg,transparent 30%,rgba(5,8,15,.9)),url("'+c[2]+'.jpg")';
+ b.style.backgroundImage='linear-gradient(180deg,transparent 30%,rgba(5,8,15,.9)),url("'+c[2]+'.jpg"),linear-gradient(145deg,#111827,#1e293b)';
  b.innerHTML='<span>'+c[0]+'<small>'+c[1]+'</small></span>';b.onclick=function(){openCat(i);};$('tiles').appendChild(b);
 });
 var feed=['Сопроводы на 3 / 5 / 7 / 8 / 10 карты','Оплата переводом после подтверждения','Поддержка до 22:00 МСК','Приём вещей на продажу'].map(function(t){return '<div class="rev">◆ '+t+'</div>';}).join('');
@@ -615,7 +637,10 @@ function spin(){
  requestAnimationFrame(frame);
 }
 function claimSpin(){send({type:'roulette_spin'},'Бонусный спин',function(){$('wheelResult').innerHTML='';$('spinBtn').textContent='Спин использован';});}
+Object.keys(cart).forEach(function(id){if(!ITEMS.some(function(x){return x.id===id&&x.lot_id!==undefined;}))delete cart[id];});save('cart',cart);
 topics();basket();go('home');
+function preload(){setTimeout(function(){['escort','armor','knives','boosts'].forEach(function(n){new Image().src=n+'.jpg';});},400);}
+if(document.readyState==='complete')preload();else window.addEventListener('load',preload);
 if(q.get('tab')==='profile')go('profile');
 </script>
 </body>
