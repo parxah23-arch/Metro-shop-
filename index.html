@@ -137,6 +137,9 @@ nav button{width:100%}
 #cartBtn svg{width:18px;height:18px;fill:none;stroke:#fbbf24;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #cartBtn.float{position:fixed;z-index:6;right:12px;top:10px;width:40px;height:40px;background:#141c30}
 #cartBtn #count{left:auto;right:-4px;top:-4px}
+.wheel-wrap{transition:transform .65s cubic-bezier(0.22,1,0.36,1)}
+.wheel-wrap.is-spinning{transform:scale(1.07)}
+@media(prefers-reduced-motion:reduce){.wheel-wrap.is-spinning{transform:none}}
 </style>
 </head>
 <body>
@@ -205,10 +208,9 @@ function imageError(img){
 <section class="page" id="roulette">
 <h1 style="margin-bottom:8px">Рулетка DEFOLT STORE</h1>
 <span class="wbadge">Бесплатный прокрут раз в 24 часа</span>
-<div id="wheelBox"></div>
+<div id="wheelBox" class="wheel-wrap"></div>
 <button class="main" id="spinBtn" onclick="spin()"></button>
 <div id="wheelResult"></div>
-<p class="muted" style="margin-top:12px">Шанс выигрыша 25% (одноразовый купон 50 ₽, скидка 25% или 100 ₽ — только для вашего аккаунта) • Проигрыш 75%</p>
 </section>
 <section class="page" id="cart"><h1>Корзина</h1><div id="basket"></div></section>
 <section class="page" id="profile"><h1>Профиль</h1><div id="me"></div></section>
@@ -654,6 +656,37 @@ function pickSector(){
  var sector=list[Math.floor(Math.random()*list.length)];
  save('spin_pending_'+userKey,sector);return sector;
 }
+var audio=null;
+function initAudio(){
+ try{
+  var Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return;
+  if(!audio)audio=new Ctx();
+  if(audio.state==='suspended')audio.resume();
+ }catch(e){}
+}
+function tone(type,from,to,volume,length){
+ if(!audio)return;
+ try{
+  var now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();
+  osc.type=type;
+  osc.frequency.setValueAtTime(from,now);osc.frequency.exponentialRampToValueAtTime(to,now+length);
+  gain.gain.setValueAtTime(volume,now);gain.gain.exponentialRampToValueAtTime(0.001,now+length);
+  osc.connect(gain);gain.connect(audio.destination);
+  osc.start(now);osc.stop(now+length);
+ }catch(e){}
+}
+function playTick(){tone('triangle',920,260,0.09,0.032);}
+function playChord(){tone('sine',523,523,0.08,0.45);tone('sine',659,659,0.08,0.45);}
+function runTicks(){
+ var start=Date.now();
+ (function next(){
+  var x=(Date.now()-start)/4200;
+  if(x>=1)return;
+  playTick();haptic();
+  setTimeout(next,75+265*x*x);
+ })();
+}
 function spin(){
  if(spinning||nextSpin()>Date.now())return;
  spinning=true;
@@ -664,8 +697,10 @@ function spin(){
  rotor.getBoundingClientRect();
  rotor.style.transition='transform 4.2s cubic-bezier(0.12, 0.82, 0.14, 1)';
  rotor.style.transform='rotate('+(360*5+(360-sector*45)%360)+'deg)';
- haptic();var buzz=setInterval(haptic,350);
- setTimeout(function(){clearInterval(buzz);},4200);
+ initAudio();runTicks();
+ var wrap=$('wheelBox');wrap.classList.add('is-spinning');
+ setTimeout(function(){wrap.classList.remove('is-spinning');},3700);
+ setTimeout(function(){wrap.classList.remove('is-spinning');playChord();},4200);
  setTimeout(function(){
   var lose=PRIZES[sector]==='Проигрыш';
   $('wheelResult').innerHTML='<div class="box result"><b>'+(lose?'В этот раз без приза':'Выпало: '+PRIZES[sector])+'</b><p class="muted">'+(lose?'Следующий прокрут через 24 часа.':'Бот проверит спин и пришлёт личный купон в чат.')+'</p></div>';
