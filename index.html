@@ -123,11 +123,9 @@ button:disabled{opacity:.5;pointer-events:none}
 .pos .chip,.esc .chip{margin-top:8px}
 .sq .cap{position:absolute;z-index:1;left:10px;right:10px;bottom:10px;text-shadow:0 1px 6px #000}
 .sq .cap b{display:block}.sq .cap span{position:static;display:inline-block;font-size:11px}.sq .cap .chip{margin-top:6px;padding:5px 10px;font-size:12px}
-nav{background:#232a46;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px;min-height:0;box-shadow:0 12px 32px rgba(0,0,0,.45);-webkit-backdrop-filter:none;backdrop-filter:none}
-nav button{font-size:10px;font-weight:600;color:#98a2c3;border:1px solid transparent;border-radius:999px;padding:7px 0}
-nav button.on{background:rgba(130,148,205,.38);border-color:rgba(255,255,255,.12);color:#fff;font-weight:700;box-shadow:none;text-shadow:none}
-nav .on svg{transform:none}
-#n_sell svg{width:23px;height:23px;margin:0 auto 3px;padding:0;background:none;color:inherit;box-shadow:none}
+nav{background:rgba(15,21,37,.92)}
+nav button{font-size:10px;padding-left:0;padding-right:0}
+nav button.on{color:#f59e0b}
 #freeBadge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#fde047;color:#1c1917;font-style:normal;font-size:10px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap}
 #roulette{background:radial-gradient(circle at 50% 38%,rgba(245,158,11,.22),transparent 62%)}
 .spinban{border-color:#f59e0b88;background:linear-gradient(135deg,#4a3008,#161522 75%)}
@@ -158,7 +156,7 @@ function imageError(img){
 <main>
 <section class="page" id="home">
 <div class="marq"><div class="track" id="track"></div></div>
-<div class="box spinban rv"><b>Рулетка призов • Шанс выигрыша 65/35</b><p>Бесплатный прокрут раз в 24 часа — купоны на 50 ₽, 100 ₽ и скидка 25%</p><button class="main" onclick="go('roulette')">Крутить</button></div>
+<div class="box spinban rv"><b>Рулетка призов • Шанс выигрыша 25%</b><p>Бесплатный прокрут раз в 24 часа — купоны на 50 ₽, 100 ₽ и скидка 25%</p><button class="main" onclick="go('roulette')">Крутить</button></div>
 <div class="box glass hero rv">
 <h1>DEFOLT STORE</h1>
 <div class="sub">Вас приветствует DEFOLT STORE — надёжный магазин и P2P-площадка по Metro Royale</div>
@@ -203,7 +201,7 @@ function imageError(img){
 <div id="wheelBox"></div>
 <button class="main" id="spinBtn" onclick="spin()"></button>
 <div id="wheelResult"></div>
-<p class="muted" style="margin-top:12px">Шанс выигрыша 65% (купон 50 ₽, скидка 25%, купон 100 ₽) • Проигрыш 35%</p>
+<p class="muted" style="margin-top:12px">Шанс выигрыша 25% (одноразовый купон 50 ₽, скидка 25% или 100 ₽ — только для вашего аккаунта) • Проигрыш 75%</p>
 </section>
 <section class="page" id="cart"><h1>Корзина</h1><div id="basket"></div></section>
 <section class="page" id="profile"><h1>Профиль</h1><div id="me"></div></section>
@@ -635,28 +633,35 @@ function ease(x){
  for(i=0;i<20;i++){u=(lo+hi)/2;if(3*u*(1-u)*(1-u)*.12+3*u*u*(1-u)*.14+u*u*u<x)lo=u;else hi=u;}
  return 3*u*(1-u)*(1-u)*.82+3*u*u*(1-u)+u*u*u;
 }
-function claimSpin(){
- send({type:'roulette_spin',mode:'free'},'Бесплатный прокрут',function(){
-  save('spinUsed',Date.now());$('wheelResult').innerHTML='';tick();
- });
+function pickSector(){
+ if(spinSector!==null)return spinSector;
+ var saved=load('spinPending',null);
+ if(saved!==null)return saved;
+ var list=Math.random()<0.25?[0,2,4,6,7]:[1,3,5];
+ var sector=list[Math.floor(Math.random()*list.length)];
+ save('spinPending',sector);return sector;
 }
 function spin(){
  if(spinning||nextSpin()>Date.now())return;
- if(spinSector===null)return claimSpin();
- spinning=true;$('spinBtn').disabled=true;
- var total=360*5+(360-spinSector*45)%360,start=null,last=0;
- function frame(now){
-  if(!start)start=now;
-  var x=Math.min(1,(now-start)/4200),angle=total*ease(x),sector=Math.floor((angle+22.5)/45);
-  $('rotor').setAttribute('transform','rotate('+angle+')');
-  if(sector!==last){last=sector;haptic();}
-  if(x<1)return requestAnimationFrame(frame);
+ spinning=true;
+ var mode='free',sector=pickSector(),rotor=$('rotor'),button=$('spinBtn');
+ button.disabled=true;button.textContent='Крутится…';$('wheelResult').innerHTML='';
+ rotor.style.transformOrigin='0px 0px';
+ rotor.style.transition='none';rotor.style.transform='rotate(0deg)';
+ rotor.getBoundingClientRect();
+ rotor.style.transition='transform 4.2s cubic-bezier(0.12, 0.82, 0.14, 1)';
+ rotor.style.transform='rotate('+(360*5+(360-sector*45)%360)+'deg)';
+ haptic();var buzz=setInterval(haptic,350);
+ setTimeout(function(){clearInterval(buzz);},4200);
+ setTimeout(function(){
+  var lose=PRIZES[sector]==='Проигрыш';
+  $('wheelResult').innerHTML='<div class="box result"><b>'+(lose?'В этот раз без приза':'Выпало: '+PRIZES[sector])+'</b><p class="muted">'+(lose?'Следующий прокрут через 24 часа.':'Бот проверит спин и пришлёт личный купон в чат.')+'</p></div>';
+ },4300);
+ setTimeout(function(){
   spinning=false;
-  var lose=PRIZES[spinSector]==='Проигрыш';
-  $('wheelResult').innerHTML='<div class="box result"><b>'+(lose?'В этот раз без приза':'Ваш приз: '+PRIZES[spinSector])+'</b><p class="muted">'+(lose?'Следующий прокрут через 24 часа.':'Код купона бот пришлёт в чат.')+'</p>'+btn(lose?'Завершить':'Забрать приз','claimSpin()')+'</div>';
+  send({type:'roulette_spin',mode:mode,sector:sector},'Рулетка',function(){save('spinUsed',Date.now());save('spinPending',null);});
   tick();
- }
- requestAnimationFrame(frame);
+ },5500);
 }
 topics();basket();go('home');
 $('n_roulette').insertAdjacentHTML('beforeend','<em id="freeBadge">Бесплатно</em>');
