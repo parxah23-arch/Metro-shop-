@@ -379,11 +379,18 @@ function variants(){
 function ask(n){form('support');$('f0').value='Запрос: '+n;}
 function lotCard(l){
  var own=+l.m===1,d=document.createElement('div');d.className='box lot';
- d.innerHTML='<b>'+esc(l.n)+'</b><br><span class="tag ok">В наличии: '+(+l.q||1)+' шт.</span><p class="muted">'+esc(l.d||'')+'</p><div class="price">'+(+l.p)+' ₽</div>'+btn(own?'Снять объявление':'Купить сейчас','',own?'ghost wide':'main');
- d.querySelector('button').onclick=function(){
-  if(own)send({type:'delete_lot',lot_id:l.id},'Удаление лота #'+l.id,function(){});
-  else send({type:'p2p_buy',lot_id:l.id},l.n,function(){});
- };
+ d.innerHTML='<b>'+esc(l.n)+'</b><br><span class="tag ok">В наличии: '+(+l.q||1)+' шт.</span><p class="muted">'+esc(l.d||'')+'</p><div class="price">'+(+l.p)+' ₽</div>'
+ +(own?'<p class="muted">Это ваше объявление — другим игрокам здесь доступны «Купить сейчас» и «В корзину»</p>'+btn('Снять объявление','','ghost wide')
+      :'<div class="two">'+btn('Купить сейчас','')+btn('В корзину','','ghost wide')+'</div>');
+ var b=d.querySelectorAll('button');
+ if(own)b[0].onclick=function(){send({type:'delete_lot',lot_id:l.id},'Удаление лота #'+l.id,function(){});};
+ else{
+  b[0].onclick=function(){send({type:'p2p_buy',lot_id:l.id},l.n,function(){});};
+  b[1].onclick=function(){
+   if(cart['lot'+l.id])return toast('Уже в корзине');
+   add('lot'+l.id,1);toast('Добавлено в корзину');
+  };
+ }
  return d;
 }
 function lotBadge(list){
@@ -418,9 +425,17 @@ function playerLots(){
   var key=String(l.key);
   if(key.indexOf(prefix)!==0||l.q===0||shown[key])return;
   shown[key]=true;
-  var head=document.createElement('div');head.className='box';
-  head.innerHTML='<b>'+esc(key.slice(prefix.length))+'</b><br>';
-  head.appendChild(lotBadge(lotsFor(key)));
+  var found=lotsFor(key),head=document.createElement('div');
+  if(cat===3){
+   var min=Math.min.apply(null,found.map(function(l){return +l.p;}));
+   head.className='box line';
+   head.innerHTML='<div><b>'+esc(key.slice(prefix.length))+' метровалюты</b><div class="price">'+(found.length>1?'от ':'')+min+' ₽</div></div><button class="chip on">Открыть</button>';
+   head.firstChild.appendChild(lotBadge(found));
+  }else{
+   head.className='box';
+   head.innerHTML='<b>'+esc(key.slice(prefix.length))+'</b><br>';
+   head.appendChild(lotBadge(found));
+  }
   head.onclick=function(){openLots(key);};
   box.appendChild(head);
  });
@@ -453,7 +468,7 @@ function applyPromo(inp){
 function resetPromo(){promo='';save('promo','');refresh();}
 function refresh(){$('sum').textContent=rub();basket();profile();if(cat!==null)shop();watch();}
 
-function add(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<1)delete cart[id];save('cart',cart);basket();haptic();}
+function add(id,d){cart[id]=(cart[id]||0)+d;if(String(id).indexOf('lot')===0&&cart[id]>1)cart[id]=1;if(cart[id]<1)delete cart[id];save('cart',cart);basket();haptic();}
 function totals(){var s=0,n=0,list=[];ITEMS.forEach(function(x){var c=cart[x.id];if(c){s+=x.p*c;n+=c;list.push(x);}});return{s:s,n:n,list:list};}
 function basket(){
  var t=totals(),time=$('time')?$('time').value:'';
@@ -505,6 +520,7 @@ $('track').innerHTML=feed+feed;
  $('faq').appendChild(d);
 });
 $('sum').textContent=rub();$('avaBtn').innerHTML=avatar('');
+lots.forEach(function(l){if(+l.m!==1&&l.q!==0)ITEMS.push({id:'lot'+l.id,c:9,n:esc(l.n),p:+l.p,perks:[]});});
 topics();basket();go('home');
 if(q.get('tab')==='profile')go('profile');
 </script>
