@@ -470,12 +470,30 @@ function refresh(){$('sum').textContent=rub();basket();profile();if(cat!==null)s
 
 function add(id,d){cart[id]=(cart[id]||0)+d;if(String(id).indexOf('lot')===0&&cart[id]>1)cart[id]=1;if(cart[id]<1)delete cart[id];save('cart',cart);basket();haptic();}
 function totals(){var s=0,n=0,list=[];ITEMS.forEach(function(x){var c=cart[x.id];if(c){s+=x.p*c;n+=c;list.push(x);}});return{s:s,n:n,list:list};}
+function cartMode(){
+ var list=totals().list,n=list.filter(function(x){return x.lot_id!==undefined;}).length,box=$('basket');
+ if(!n)return;
+ var button=box.querySelector('button.main');
+ if(n===list.length){
+  ['uid','time'].forEach(function(id){var f=$(id);if(f)f.style.display='none';});
+  [].forEach.call(box.querySelectorAll('p.muted'),function(el){if(el.textContent.indexOf('Время рейда')===0)el.style.display='none';});
+ }else if(button)button.insertAdjacentHTML('beforebegin','<p class="muted">Сначала оформятся лоты игроков ('+n+' шт.). Остальные товары останутся в корзине, оформите их следующим заказом.</p>');
+ if(button)button.textContent='Купить лоты ('+n+' шт.)';
+}
 function basket(){
  var t=totals(),time=$('time')?$('time').value:'';
  $('count').textContent=t.n||'';
- $('basket').innerHTML=!t.n?'<div class="box muted">Корзина пуста.'+btn('Перейти в магазин','go(\'shop\')')+'</div>':t.list.map(function(x){return '<div class="box line"><div><b>'+x.n+'</b><div class="price">'+x.p*cart[x.id]+' ₽</div></div>'+btn('−','add('+arg(x.id)+',-1)','qty')+cart[x.id]+btn('+','add('+arg(x.id)+',1)','qty')+btn('✕','add('+arg(x.id)+',-'+cart[x.id]+')','qty')+'</div>';}).join('')+'<h3>Итого: <span class="price">'+price(t.s)+'</span></h3><p class="muted">Оплата переводом на карту после подтверждения заявки</p><input id="uid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'"><p class="muted">Время рейда (до 22:00 МСК)</p><input id="time" type="time" max="22:00" value="'+time+'">'+btn('Оформить заказ','order()');
+ $('basket').innerHTML=!t.n?'<div class="box muted">Корзина пуста.'+btn('Перейти в магазин','go(\'shop\')')+'</div>':t.list.map(function(x){return '<div class="box line"><div><b>'+x.n+'</b><div class="price">'+x.p*cart[x.id]+' ₽</div></div>'+btn('−','add('+arg(x.id)+',-1)','qty')+cart[x.id]+btn('+','add('+arg(x.id)+',1)','qty')+btn('✕','add('+arg(x.id)+',-'+cart[x.id]+')','qty')+'</div>';}).join('')+'<h3>Итого: <span class="price">'+(function(){var lotSum=0;t.list.forEach(function(x){if(x.lot_id!==undefined)lotSum+=x.p;});return lotSum?t.s+' ₽':price(t.s);})()+'</span></h3><p class="muted">Оплата переводом на карту после подтверждения заявки</p><input id="uid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'"><p class="muted">Время рейда (до 22:00 МСК)</p><input id="time" type="time" max="22:00" value="'+time+'">'+btn('Оформить заказ','order()');
+ cartMode();
 }
 function order(){
+ var items=totals().list.filter(function(x){return x.lot_id!==undefined;});
+ if(items.length){
+  send({type:'p2p_buy_batch',lot_ids:items.map(function(x){return x.lot_id;})},'Покупка лотов ('+items.length+' шт.)',function(){
+   items.forEach(function(x){delete cart[x.id];});save('cart',cart);basket();
+  });
+  return;
+ }
  var t=totals(),u=$('uid').value.trim(),tm=$('time').value;
  if(!validUid(u))return toast('Введите UID цифрами');
  if(!tm||tm>'22:00')return toast('Укажите время до 22:00 МСК');
@@ -520,7 +538,7 @@ $('track').innerHTML=feed+feed;
  $('faq').appendChild(d);
 });
 $('sum').textContent=rub();$('avaBtn').innerHTML=avatar('');
-lots.forEach(function(l){if(+l.m!==1&&l.q!==0)ITEMS.push({id:'lot'+l.id,c:9,n:esc(l.n),p:+l.p,perks:[]});});
+lots.forEach(function(l){if(+l.m!==1&&l.q!==0)ITEMS.push({id:'lot'+l.id,lot_id:l.id,c:9,n:esc(l.n),p:+l.p,perks:[]});});
 topics();basket();go('home');
 if(q.get('tab')==='profile')go('profile');
 </script>
