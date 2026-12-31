@@ -206,12 +206,16 @@ function show(h){$('sheet').innerHTML=h+btn('Назад','shut()','ghost wide');
 function shut(){$('modal').className='';}
 function chips(list,cur,fn){return list.map(function(x,i){return btn(x,fn+'('+i+')','chip'+(i===cur?' on':''));}).join('');}
 function rub(){return balance.toLocaleString('ru-RU')+' ₽';}
+function tgUser(){var app=window.Telegram&&window.Telegram.WebApp;return (app&&app.initDataUnsafe&&app.initDataUnsafe.user)||{};}
+function fullName(){
+ var u=tgUser(),name=[u.first_name,u.last_name].filter(Boolean).join(' ').trim();
+ return name||String(new URLSearchParams(location.search).get('name')||'').trim();
+}
 function avatar(cls){
- var app=window.Telegram&&window.Telegram.WebApp,u=(app&&app.initDataUnsafe&&app.initDataUnsafe.user)||{},params=new URLSearchParams(location.search);
- var url=u.photo_url||params.get('photo')||'';
- var letter=(Array.from(String(u.first_name||params.get('name')||'').trim())[0]||'И').toUpperCase();
+ var url=new URLSearchParams(location.search).get('photo')||tgUser().photo_url||'';
+ var letter=(Array.from(fullName())[0]||'И').toUpperCase();
  if(/['"\\&<>]/.test(letter))letter='И';
- var img=url.indexOf('https://')===0?'<img src="'+esc(url)+'" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\''+letter+'\'">':'';
+ var img=url.indexOf('https://')===0?'<img src="'+esc(url)+'" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block" onerror="this.parentNode.textContent=\''+letter+'\'">':'';
  return '<span class="ava '+cls+'">'+(img||letter)+'</span>';
 }
 function validUid(v){return /^\d{5,15}$/.test(v);}
@@ -509,7 +513,7 @@ function order(){
 }
 function profile(){
  var deals=orders.map(function(o,i){return '<div style="margin-top:12px"><b>#'+esc(o.id)+' • '+esc(o.t)+'</b><div class="muted">'+(+o.p)+' ₽ • '+esc(o.s)+'</div>'+btn(o.r==='s'?'Чат с покупателем':'Чат с продавцом','chat('+i+')')+'</div>';}).join('')||'<p class="muted">Активных заказов нет</p>';
- $('me').innerHTML='<div class="box"><div class="line">'+avatar('big')+'<div><b>'+esc(user.first_name||(user.username?'Игрок':'Гость'))+'</b></div></div><h3>Баланс: <span class="price">'+rub()+'</span></h3><div class="two">'+btn('Пополнить','money(\'topup\')')+btn('Вывести','money(\'withdraw\')','ghost wide')+'</div><input id="puid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'">'+btn('Сохранить UID','saveUid()','ghost wide')+'</div><div class="box glass"><b>Мои заказы и сделки</b><p class="box" style="margin-top:10px;border-color:#f59e0b;font-size:13px">ВАЖНО: сделайте скриншот оплаченного заказа, делайте скриншоты переписки в чате и обязательно включите запись экрана перед входом в рейд и получением вещи — это защита от мошенничества и главное доказательство при споре.</p>'+deals+'</div><div class="box glass"><b>Промокод / купон</b><p class="muted">'+(promo?'Активен: '+promo:'Нет активного купона')+'</p><input id="pCode" placeholder="Введите код">'+btn('Активировать','applyPromo(\'pCode\')')+(promo?btn('Сбросить','resetPromo()','ghost wide'):'')+'</div><div class="box"><b>Сотрудничество</b>'+btn('Стать партнёром (блогером)','form(\'partner\')','ghost wide')+btn('Стать сопровождающим','form(\'escort\')','ghost wide')+'</div><h3>История заявок</h3>'+(hist.map(function(h){return '<div class="box"><b>'+esc(h.t)+'</b><div class="muted">'+esc(h.d)+' • '+esc(h.s)+'</div></div>';}).join('')||'<p class="muted">Заявок пока нет</p>')+btn('Очистить историю','clearHist()','ghost wide');
+ $('me').innerHTML='<div class="box"><div class="line">'+avatar('big')+'<div><b>'+esc(fullName()||(user.username?'Игрок':'Гость'))+'</b></div></div><h3>Баланс: <span class="price">'+rub()+'</span></h3><div class="two">'+btn('Пополнить','money(\'topup\')')+btn('Вывести','money(\'withdraw\')','ghost wide')+'</div><input id="puid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'">'+btn('Сохранить UID','saveUid()','ghost wide')+'</div><div class="box glass"><b>Мои заказы и сделки</b><p class="box" style="margin-top:10px;border-color:#f59e0b;font-size:13px">ВАЖНО: сделайте скриншот оплаченного заказа, делайте скриншоты переписки в чате и обязательно включите запись экрана перед входом в рейд и получением вещи — это защита от мошенничества и главное доказательство при споре.</p>'+deals+'</div><div class="box glass"><b>Промокод / купон</b><p class="muted">'+(promo?'Активен: '+promo:'Нет активного купона')+'</p><input id="pCode" placeholder="Введите код">'+btn('Активировать','applyPromo(\'pCode\')')+(promo?btn('Сбросить','resetPromo()','ghost wide'):'')+'</div><div class="box"><b>Сотрудничество</b>'+btn('Стать партнёром (блогером)','form(\'partner\')','ghost wide')+btn('Стать сопровождающим','form(\'escort\')','ghost wide')+'</div><h3>История заявок</h3>'+(hist.map(function(h){return '<div class="box"><b>'+esc(h.t)+'</b><div class="muted">'+esc(h.d)+' • '+esc(h.s)+'</div></div>';}).join('')||'<p class="muted">Заявок пока нет</p>')+btn('Очистить историю','clearHist()','ghost wide');
  var mine=lots.filter(function(l){return +l.m===1;}),block=document.createElement('div');
  block.className='box glass';
  block.innerHTML='<b>Мои объявления</b>'+(mine.length?'':'<p class="muted">Активных объявлений нет</p>');
