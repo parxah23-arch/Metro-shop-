@@ -107,6 +107,13 @@ nav button.on{color:#fbbf24;background:#f59e0b24;box-shadow:0 0 18px #f59e0b40}
 .under{margin:-4px 0 12px}
 .box.lot{margin-top:8px;border-color:rgba(245,158,11,.35);background:linear-gradient(135deg,rgba(245,158,11,.12),#101626 70%);word-wrap:break-word}
 #list .grid{align-items:start}
+#wheel{background:radial-gradient(circle at 50% 38%,rgba(245,158,11,.22),transparent 62%)}
+.wbadge{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #f59e0b88;background:#f59e0b1f;color:#fbbf24;font-size:12px;font-weight:800}
+#wheelBox svg{display:block;width:100%;max-width:340px;margin:16px auto}
+.led{fill:#fff3c4;animation:led 1s infinite}.led.odd{animation-delay:.5s}
+@keyframes led{50%{opacity:.25}}
+#spinBtn:disabled{opacity:.5}
+.result{margin-top:12px;border-color:#f59e0b88;text-align:center}
 </style>
 </head>
 <body>
@@ -159,7 +166,7 @@ function imageError(img){
 <section class="page" id="shop">
 <h1>Магазин</h1>
 <div class="grid" id="tiles"></div>
-<button class="roulette rv" id="roulette" onclick="roulette()">Рулетка<small>Бонусные спины за покупки • Скоро запуск</small><em>SOON</em></button>
+<button class="roulette rv" id="roulette" onclick="roulette()">Рулетка<small>Бесплатный бонусный спин за покупку</small></button>
 <div id="catalog"><button class="chip" onclick="openCat(null)">← Все разделы</button><h3 id="catName"></h3><div id="list"></div></div>
 </section>
 <section class="page" id="sell">
@@ -171,6 +178,15 @@ function imageError(img){
 <p class="muted" id="pCalc"></p>
 <textarea id="pNote" rows="3" maxlength="300" placeholder="Комментарий (необязательно)"></textarea>
 <button class="main" onclick="sell()">Выложить</button>
+</section>
+<section class="page" id="wheel">
+<button class="chip" onclick="go('shop')">← Назад в магазин</button>
+<h1 style="margin:14px 0 8px">Рулетка DEFOLT STORE</h1>
+<span class="wbadge">Бонусный спин за покупку • бесплатно</span>
+<div id="wheelBox"></div>
+<button class="main" id="spinBtn" onclick="spin()"></button>
+<div id="wheelResult"></div>
+<p class="muted" style="margin-top:12px">4 сектора из 8 — приз (купон 100 ₽, купон 50 ₽ или скидка 25%), 4 — пустые. Результат определяет магазин.</p>
 </section>
 <section class="page" id="cart"><h1>Корзина</h1><div id="basket"></div></section>
 <section class="page" id="profile"><h1>Профиль</h1><div id="me"></div></section>
@@ -523,11 +539,12 @@ function profile(){
 }
 function chat(i){var o=orders[i];send({type:'open_chat',deal_id:o.id},'Чат по заказу #'+o.id,function(){});}
 function saveUid(){var v=$('puid').value.trim();if(!validUid(v))return toast('Введите UID цифрами');uid=v;save('uid',v);basket();toast('UID сохранён');}
-function roulette(){show('<h3>Рулетка</h3><p class="muted">Бонусные спины за покупки. Скоро запуск.</p>');}
+function roulette(){openWheel();}
 
 var TABS=[['home','Главная','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['shop','Магазин','M4 9h16l-1 12H5zM8 8a4 4 0 018 0h-2a2 2 0 00-4 0z'],['sell','Продать','M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z'],['cart','Корзина','M2 3h4l3 12h10v2H8L5 5H2zM7 6h15l-3 8H9zM9 18a2 2 0 110 4 2 2 0 010-4zm9 0a2 2 0 110 4 2 2 0 010-4z'],['profile','Профиль','M12 3a5 5 0 110 10 5 5 0 010-10zM3 21q0-8 9-8t9 8z']];
 $('nav').innerHTML=TABS.map(function(t){return '<button id="n_'+t[0]+'" onclick="go('+arg(t[0])+')"><svg viewBox="0 0 24 24"><path d="'+t[2]+'"/></svg>'+t[1]+(t[0]==='cart'?'<i id="count"></i>':'')+'</button>';}).join('');
 function go(p){
+ $('wheel').classList.remove('on');
  if(p==='sell'){drawSell();calc();}
  if(p==='shop'){cat=null;shop();}
  if(p==='profile')profile();
@@ -550,6 +567,54 @@ $('track').innerHTML=feed+feed;
 });
 $('sum').textContent=rub();$('avaBtn').innerHTML=avatar('');
 lots.forEach(function(l){if(+l.m!==1&&l.q!==0)ITEMS.push({id:'lot'+l.id,lot_id:l.id,c:9,n:esc(l.n),p:+l.p,perks:[]});});
+var PRIZES=['Купон 100 ₽','Проигрыш','Купон 50 ₽','Проигрыш','Скидка 25%','Проигрыш','Купон 50 ₽','Проигрыш'];
+var spinSector=/^[0-7]$/.test(q.get('spin')||'')?+q.get('spin'):null,spinning=false,spun=false;
+function point(a,r){a=(a-90)*Math.PI/180;return (Math.cos(a)*r).toFixed(2)+' '+(Math.sin(a)*r).toFixed(2);}
+function drawWheel(){
+ var fill=['url(#wg)','#141b2d','#0f3d35','#141b2d','#3b2a10','#141b2d','#0f3d35','#141b2d'],h='',i;
+ for(i=0;i<8;i++){
+  var win=i%2===0;
+  h+='<path d="M0 0L'+point(i*45-22.5,82)+'A82 82 0 0 1 '+point(i*45+22.5,82)+'Z" fill="'+fill[i]+'" stroke="'+(win?'#fbbf24':'#2a344d')+'" stroke-width=".8"/>'
+  +'<text transform="rotate('+(i*45-90)+')" x="51" y="3" text-anchor="middle" font-size="7.6" font-weight="800" fill="'+(i===0?'#1c1403':win?'#fde8b0':'#94a3b8')+'">'+PRIZES[i]+'</text>';
+ }
+ var leds='';
+ for(i=0;i<16;i++){var xy=point(i*22.5,90).split(' ');leds+='<circle class="led'+(i%2?' odd':'')+'" cx="'+xy[0]+'" cy="'+xy[1]+'" r="2.2"/>';}
+ $('wheelBox').innerHTML='<svg viewBox="-100 -108 200 208"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d97706"/><stop offset="1" stop-color="#f59e0b"/></linearGradient><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1b8"/><stop offset=".5" stop-color="#8a5a12"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs>'
+ +'<circle r="98" fill="url(#rim)"/><circle r="94" fill="#161c2e"/><circle r="85" fill="url(#rim)"/><g id="rotor">'+h+'</g>'+leds
+ +'<circle r="23" fill="url(#rim)"/><circle r="18" fill="#141b2d"/><text y="-1" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fbbf24">DEFOLT</text><text y="8" text-anchor="middle" font-size="6" font-weight="700" fill="#fff">STORE</text>'
+ +'<path d="M-10 -106H10L0 -80Z" fill="url(#wg)" stroke="#fff1b8" stroke-width="1.5" style="filter:drop-shadow(0 3px 3px #000)"/></svg>';
+}
+function openWheel(){
+ [].forEach.call(document.querySelectorAll('.page'),function(x){x.classList.toggle('on',x.id==='wheel');});
+ if(!spinning){
+  drawWheel();spun=false;$('wheelResult').innerHTML='';
+  $('spinBtn').disabled=spinSector===null;
+  $('spinBtn').textContent=spinSector===null?'Спин даётся за покупку':'Крутить бесплатно';
+ }
+ window.scrollTo(0,0);haptic();
+}
+function ease(x){
+ var lo=0,hi=1,u,i;
+ for(i=0;i<20;i++){u=(lo+hi)/2;if(3*u*(1-u)*(1-u)*.12+3*u*u*(1-u)*.14+u*u*u<x)lo=u;else hi=u;}
+ return 3*u*(1-u)*(1-u)*.82+3*u*u*(1-u)+u*u*u;
+}
+function spin(){
+ if(spinning||spun||spinSector===null)return;
+ spinning=true;$('spinBtn').disabled=true;
+ var total=360*5+(360-spinSector*45)%360,start=null,last=0;
+ function frame(now){
+  if(!start)start=now;
+  var x=Math.min(1,(now-start)/4200),angle=total*ease(x),sector=Math.floor((angle+22.5)/45);
+  $('rotor').setAttribute('transform','rotate('+angle+')');
+  if(sector!==last){last=sector;haptic();}
+  if(x<1)return requestAnimationFrame(frame);
+  spinning=false;spun=true;
+  var lose=PRIZES[spinSector]==='Проигрыш';
+  $('wheelResult').innerHTML='<div class="box result"><b>'+(lose?'В этот раз без приза':'Ваш приз: '+PRIZES[spinSector])+'</b><p class="muted">'+(lose?'Следующий спин — после новой покупки.':'Код купона бот пришлёт в чат.')+'</p>'+btn(lose?'Завершить':'Забрать приз','claimSpin()')+'</div>';
+ }
+ requestAnimationFrame(frame);
+}
+function claimSpin(){send({type:'roulette_spin'},'Бонусный спин',function(){$('wheelResult').innerHTML='';$('spinBtn').textContent='Спин использован';});}
 topics();basket();go('home');
 if(q.get('tab')==='profile')go('profile');
 </script>
