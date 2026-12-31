@@ -378,9 +378,12 @@ function variants(){
 }
 function ask(n){form('support');$('f0').value='Запрос: '+n;}
 function lotCard(l){
- var d=document.createElement('div');d.className='box lot';
- d.innerHTML='<b>'+esc(l.n)+'</b><br><span class="tag ok">В наличии: '+(+l.q||1)+' шт.</span><p class="muted">'+esc(l.d||'')+'</p><div class="price">'+(+l.p)+' ₽</div>'+btn('Купить сейчас','');
- d.querySelector('button').onclick=function(){send({type:'p2p_buy',lot_id:l.id},l.n,function(){});};
+ var own=+l.m===1,d=document.createElement('div');d.className='box lot';
+ d.innerHTML='<b>'+esc(l.n)+'</b><br><span class="tag ok">В наличии: '+(+l.q||1)+' шт.</span><p class="muted">'+esc(l.d||'')+'</p><div class="price">'+(+l.p)+' ₽</div>'+btn(own?'Снять объявление':'Купить сейчас','',own?'ghost wide':'main');
+ d.querySelector('button').onclick=function(){
+  if(own)send({type:'delete_lot',lot_id:l.id},'Удаление лота #'+l.id,function(){});
+  else send({type:'p2p_buy',lot_id:l.id},l.n,function(){});
+ };
  return d;
 }
 function lotBadge(list){
@@ -389,39 +392,38 @@ function lotBadge(list){
  b.textContent=list.length===1?'Есть 1 объявление • '+min+' ₽':'Есть объявления: '+list.length+' шт. • от '+min+' ₽';
  return b;
 }
+function lotKey(x){
+ return x.c===0?'escort|'+x.map+' карта':x.c===2?'knives|'+x.n:x.c===3?'farm|'+x.n.replace(' метровалюты',''):null;
+}
+function lotsFor(key){return lots.filter(function(l){return l.key===key&&l.q!==0;});}
+function addLots(list){
+ var sheet=$('sheet'),back=sheet.lastChild;
+ list.forEach(function(l){sheet.insertBefore(lotCard(l),back);});
+}
+function openLots(key){haptic();show('<h3>'+esc(key.split('|')[1])+'</h3>');addLots(lotsFor(key));}
 function playerLots(){
  var prefix={0:'escort|',2:'knives|',3:'farm|'}[cat];
  if(!prefix||(cat===0&&tab!==0))return;
- var box=$('list'),rest=lots.filter(function(l){return String(l.key).indexOf(prefix)===0&&l.q!==0;});
- var cards=[].slice.call(cat===0?box.querySelectorAll('.esc'):cat===2?box.querySelectorAll('.sq'):box.querySelectorAll('.box.line'));
+ var box=$('list'),shown={};
+ var cards=box.querySelectorAll(cat===0?'.esc':cat===2?'.sq':'.box.line');
  var items=ITEMS.filter(function(x){return x.c===cat;});
- cards.forEach(function(card,i){
-  var x=items[i];
-  var key=prefix+(cat===0?x.map+' карта':cat===2?x.n:x.n.replace(' метровалюты',''));
-  var found=rest.filter(function(l){return l.key===key;});
+ [].forEach.call(cards,function(card,i){
+  var key=lotKey(items[i]),found=lotsFor(key);
+  shown[key]=true;
   if(!found.length)return;
-  rest=rest.filter(function(l){return l.key!==key;});
-  var under=document.createElement('div');under.className='under';
-  found.forEach(function(l){under.appendChild(lotCard(l));});
-  if(cat===2){
-   var cell=document.createElement('div');
-   card.parentNode.insertBefore(cell,card);cell.appendChild(card);
-   card.appendChild(lotBadge(found)).className+=' top';
-   cell.appendChild(under);
-  }else{
-   card.classList.add('has');
-   (cat===0?card.querySelector('.info'):card.firstChild).appendChild(lotBadge(found));
-   card.parentNode.insertBefore(under,card.nextSibling);
-  }
+  if(cat===2)card.appendChild(lotBadge(found)).className+=' top';
+  else{card.classList.add('has');(cat===0?card.querySelector('.info'):card.firstChild).appendChild(lotBadge(found));}
  });
- while(rest.length){
-  var key=rest[0].key,group=rest.filter(function(l){return l.key===key;});
-  rest=rest.filter(function(l){return l.key!==key;});
+ lots.forEach(function(l){
+  var key=String(l.key);
+  if(key.indexOf(prefix)!==0||l.q===0||shown[key])return;
+  shown[key]=true;
   var head=document.createElement('div');head.className='box';
-  head.innerHTML='<b>'+esc(String(key).slice(prefix.length))+'</b>';
-  head.appendChild(lotBadge(group));box.appendChild(head);
-  group.forEach(function(l){box.appendChild(lotCard(l));});
- }
+  head.innerHTML='<b>'+esc(key.slice(prefix.length))+'</b><br>';
+  head.appendChild(lotBadge(lotsFor(key)));
+  head.onclick=function(){openLots(key);};
+  box.appendChild(head);
+ });
 }
 function stock(){
  var key=grade+'|'+type+'|'+model,box=$('list'),row=box.querySelector('.chips');
@@ -434,14 +436,14 @@ function stock(){
 
 function openItem(id){
  var x=byId(id);
- show((x.img?'<div class="prev">'+pic(x.img)+'</div>':'')+(x.map?'<div class="prev'+(x.map===10?' gold"><em>ХИТ</em>':'">'+pic('map-'+x.map))+'</div>':'')+'<h3>'+x.n+'</h3><ul>'+x.perks.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul><h3 class="price">'+price(x.p)+'</h3><input id="bUid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'"><div id="sMsg"></div>'+btn('Купить сейчас','buyNow('+arg(id)+')')+btn('Добавить в корзину','add('+arg(id)+',1);toast(\'Добавлено\')','ghost wide')+btn('У меня есть купон','$(\'sPromo\').style.display=\'block\'','ghost wide')+'<div id="sPromo" style="display:none"><input id="sCode" placeholder="Промокод">'+btn('Применить','if(applyPromo(\'sCode\'))openItem('+arg(id)+')')+'</div>');
+ show((x.img?'<div class="prev">'+pic(x.img)+'</div>':'')+(x.map?'<div class="prev'+(x.map===10?' gold"><em>ХИТ</em>':'">'+pic('map-'+x.map))+'</div>':'')+'<h3>'+x.n+'</h3><ul>'+x.perks.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul><h3 class="price">'+price(x.p)+'</h3><div id="sMsg"></div>'+btn('Купить сейчас','buyNow('+arg(id)+')')+btn('Добавить в корзину','add('+arg(id)+',1);toast(\'Добавлено\')','ghost wide')+btn('У меня есть купон','$(\'sPromo\').style.display=\'block\'','ghost wide')+'<div id="sPromo" style="display:none"><input id="sCode" placeholder="Промокод">'+btn('Применить','if(applyPromo(\'sCode\'))openItem('+arg(id)+')')+'</div>');
+ var key=lotKey(x);
+ if(key)addLots(lotsFor(key));
 }
 function buyNow(id){
- var x=byId(id),total=disc(x.p),u=$('bUid').value.trim();
+ var x=byId(id),total=disc(x.p);
  if(balance<total){$('sMsg').innerHTML='<p class="price">Недостаточно средств на балансе</p><p class="muted">Не хватает '+(total-balance)+' ₽</p>'+btn('Пополнить баланс','money(\'topup\')');return;}
- if(!validUid(u))return toast('Введите UID цифрами');
- uid=u;save('uid',u);
- send({type:'instant_buy',item:id,name:x.n,map:x.map||null,price:total,coupon:promo||null,uid:u},x.n+', '+total+' ₽',function(){balance-=total;save('balance',balance);refresh();shut();});
+ send({type:'instant_buy',item:id,name:x.n,map:x.map||null,price:total,coupon:promo||null},x.n+', '+total+' ₽',function(){balance-=total;save('balance',balance);refresh();shut();});
 }
 function applyPromo(inp){
  var c=$(inp).value.trim().toUpperCase();
@@ -468,6 +470,12 @@ function order(){
 function profile(){
  var deals=orders.map(function(o,i){return '<div style="margin-top:12px"><b>#'+esc(o.id)+' • '+esc(o.t)+'</b><div class="muted">'+(+o.p)+' ₽ • '+esc(o.s)+'</div>'+btn(o.r==='s'?'Чат с покупателем':'Чат с продавцом','chat('+i+')')+'</div>';}).join('')||'<p class="muted">Активных заказов нет</p>';
  $('me').innerHTML='<div class="box"><div class="line">'+avatar('big')+'<div><b>'+esc(user.first_name||(user.username?'Игрок':'Гость'))+'</b></div></div><h3>Баланс: <span class="price">'+rub()+'</span></h3><div class="two">'+btn('Пополнить','money(\'topup\')')+btn('Вывести','money(\'withdraw\')','ghost wide')+'</div><input id="puid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'">'+btn('Сохранить UID','saveUid()','ghost wide')+'</div><div class="box glass"><b>Мои заказы и сделки</b><p class="box" style="margin-top:10px;border-color:#f59e0b;font-size:13px">ВАЖНО: сделайте скриншот оплаченного заказа, делайте скриншоты переписки в чате и обязательно включите запись экрана перед входом в рейд и получением вещи — это защита от мошенничества и главное доказательство при споре.</p>'+deals+'</div><div class="box glass"><b>Промокод / купон</b><p class="muted">'+(promo?'Активен: '+promo:'Нет активного купона')+'</p><input id="pCode" placeholder="Введите код">'+btn('Активировать','applyPromo(\'pCode\')')+(promo?btn('Сбросить','resetPromo()','ghost wide'):'')+'</div><div class="box"><b>Сотрудничество</b>'+btn('Стать партнёром (блогером)','form(\'partner\')','ghost wide')+btn('Стать сопровождающим','form(\'escort\')','ghost wide')+'</div><h3>История заявок</h3>'+(hist.map(function(h){return '<div class="box"><b>'+esc(h.t)+'</b><div class="muted">'+esc(h.d)+' • '+esc(h.s)+'</div></div>';}).join('')||'<p class="muted">Заявок пока нет</p>')+btn('Очистить историю','clearHist()','ghost wide');
+ var mine=lots.filter(function(l){return +l.m===1;}),block=document.createElement('div');
+ block.className='box glass';
+ block.innerHTML='<b>Мои объявления</b>'+(mine.length?'':'<p class="muted">Активных объявлений нет</p>');
+ mine.forEach(function(l){block.appendChild(lotCard(l));});
+ var titles=$('me').querySelectorAll('h3');
+ $('me').insertBefore(block,titles[titles.length-1]);
 }
 function chat(i){var o=orders[i];send({type:'open_chat',deal_id:o.id},'Чат по заказу #'+o.id,function(){});}
 function saveUid(){var v=$('puid').value.trim();if(!validUid(v))return toast('Введите UID цифрами');uid=v;save('uid',v);basket();toast('UID сохранён');}
