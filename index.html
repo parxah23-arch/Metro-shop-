@@ -101,6 +101,12 @@ nav button.on{color:#fbbf24;background:#f59e0b24;box-shadow:0 0 18px #f59e0b40}
 #pOpts .chip{padding:10px 14px;font-size:14px;min-height:40px}
 #pOpts .secs .chip{min-height:54px;font-size:15px;font-weight:700;border-radius:14px;padding:12px 14px}
 #pOpts .secs .chip.on{border-color:#f59e0b;box-shadow:0 0 16px #f59e0b55}
+.has-lots{display:inline-block;margin-top:6px;padding:4px 9px;border-radius:9px;background:#064e3b;border:1px solid #34d399;color:#d1fae5;font-size:11px;font-weight:800}
+.has-lots.top{position:absolute;z-index:2;left:8px;top:8px;right:8px;margin:0}
+.esc.has{height:auto;min-height:108px}
+.under{margin:-4px 0 12px}
+.box.lot{margin-top:8px;border-color:rgba(245,158,11,.35);background:linear-gradient(135deg,rgba(245,158,11,.12),#101626 70%);word-wrap:break-word}
+#list .grid{align-items:start}
 </style>
 </head>
 <body>
@@ -372,16 +378,50 @@ function variants(){
 }
 function ask(n){form('support');$('f0').value='Запрос: '+n;}
 function lotCard(l){
- var d=document.createElement('div');d.className='box';
+ var d=document.createElement('div');d.className='box lot';
  d.innerHTML='<b>'+esc(l.n)+'</b><br><span class="tag ok">В наличии: '+(+l.q||1)+' шт.</span><p class="muted">'+esc(l.d||'')+'</p><div class="price">'+(+l.p)+' ₽</div>'+btn('Купить сейчас','');
  d.querySelector('button').onclick=function(){send({type:'p2p_buy',lot_id:l.id},l.n,function(){});};
  return d;
 }
+function lotBadge(list){
+ var b=document.createElement('div');b.className='has-lots';
+ var min=Math.min.apply(null,list.map(function(l){return +l.p;}));
+ b.textContent=list.length===1?'Есть 1 объявление • '+min+' ₽':'Есть объявления: '+list.length+' шт. • от '+min+' ₽';
+ return b;
+}
 function playerLots(){
  var prefix={0:'escort|',2:'knives|',3:'farm|'}[cat];
- if(!prefix)return;
- var box=$('list'),first=box.firstChild;
- lots.filter(function(l){return String(l.key).indexOf(prefix)===0&&l.q!==0;}).forEach(function(l){box.insertBefore(lotCard(l),first);});
+ if(!prefix||(cat===0&&tab!==0))return;
+ var box=$('list'),rest=lots.filter(function(l){return String(l.key).indexOf(prefix)===0&&l.q!==0;});
+ var cards=[].slice.call(cat===0?box.querySelectorAll('.esc'):cat===2?box.querySelectorAll('.sq'):box.querySelectorAll('.box.line'));
+ var items=ITEMS.filter(function(x){return x.c===cat;});
+ cards.forEach(function(card,i){
+  var x=items[i];
+  var key=prefix+(cat===0?x.map+' карта':cat===2?x.n:x.n.replace(' метровалюты',''));
+  var found=rest.filter(function(l){return l.key===key;});
+  if(!found.length)return;
+  rest=rest.filter(function(l){return l.key!==key;});
+  var under=document.createElement('div');under.className='under';
+  found.forEach(function(l){under.appendChild(lotCard(l));});
+  if(cat===2){
+   var cell=document.createElement('div');
+   card.parentNode.insertBefore(cell,card);cell.appendChild(card);
+   card.appendChild(lotBadge(found)).className+=' top';
+   cell.appendChild(under);
+  }else{
+   card.classList.add('has');
+   (cat===0?card.querySelector('.info'):card.firstChild).appendChild(lotBadge(found));
+   card.parentNode.insertBefore(under,card.nextSibling);
+  }
+ });
+ while(rest.length){
+  var key=rest[0].key,group=rest.filter(function(l){return l.key===key;});
+  rest=rest.filter(function(l){return l.key!==key;});
+  var head=document.createElement('div');head.className='box';
+  head.innerHTML='<b>'+esc(String(key).slice(prefix.length))+'</b>';
+  head.appendChild(lotBadge(group));box.appendChild(head);
+  group.forEach(function(l){box.appendChild(lotCard(l));});
+ }
 }
 function stock(){
  var key=grade+'|'+type+'|'+model,box=$('list'),row=box.querySelector('.chips');
