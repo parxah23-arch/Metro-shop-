@@ -206,7 +206,14 @@ function show(h){$('sheet').innerHTML=h+btn('Назад','shut()','ghost wide');
 function shut(){$('modal').className='';}
 function chips(list,cur,fn){return list.map(function(x,i){return btn(x,fn+'('+i+')','chip'+(i===cur?' on':''));}).join('');}
 function rub(){return balance.toLocaleString('ru-RU')+' ₽';}
-function avatar(cls){return '<span class="ava '+cls+'">'+esc(String(user.first_name||user.username||'Г').charAt(0).toUpperCase())+(user.photo_url?'<img src="'+esc(user.photo_url)+'" alt="" onerror="this.remove()">':'')+'</span>';}
+function avatar(cls){
+ var app=window.Telegram&&window.Telegram.WebApp,u=(app&&app.initDataUnsafe&&app.initDataUnsafe.user)||{},params=new URLSearchParams(location.search);
+ var url=u.photo_url||params.get('photo')||'';
+ var letter=(Array.from(String(u.first_name||params.get('name')||'').trim())[0]||'И').toUpperCase();
+ if(/['"\\&<>]/.test(letter))letter='И';
+ var img=url.indexOf('https://')===0?'<img src="'+esc(url)+'" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\''+letter+'\'">':'';
+ return '<span class="ava '+cls+'">'+(img||letter)+'</span>';
+}
 function validUid(v){return /^\d{5,15}$/.test(v);}
 function openLink(url,isTg){haptic();try{if(tg.platform!=='unknown'){if(isTg)tg.openTelegramLink(url);else tg.openLink(url);return;}}catch(e){}window.open(url,'_blank');}
 
