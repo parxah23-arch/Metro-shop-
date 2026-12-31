@@ -152,7 +152,15 @@ function imageError(img){
 <button class="roulette rv" id="roulette" onclick="roulette()">Рулетка<small>Бонусные спины за покупки • Скоро запуск</small><em>SOON</em></button>
 <div id="catalog"><button class="chip" onclick="openCat(null)">← Все разделы</button><h3 id="catName"></h3><div id="list"></div></div>
 </section>
-<section class="page" id="sell"></section>
+<section class="page" id="sell">
+<h1>Выставить вещь</h1>
+<div id="pOpts"></div>
+<div class="box"><span class="muted">Название лота</span><br><b id="pName"></b></div>
+<input id="pPrice" inputmode="numeric" maxlength="7" placeholder="Желаемая цена, ₽" oninput="calc()">
+<p class="muted" id="pCalc"></p>
+<textarea id="pNote" rows="3" maxlength="300" placeholder="Комментарий (необязательно)"></textarea>
+<button class="main" onclick="sell()">Выложить</button>
+</section>
 <section class="page" id="cart"><h1>Корзина</h1><div id="basket"></div></section>
 <section class="page" id="profile"><h1>Профиль</h1><div id="me"></div></section>
 </main>
@@ -211,9 +219,7 @@ var FORMS={
 };
 var TOPICS=['Оплата на карту','Выдача в рейде','Вопрос по заказу'],SELL=['Золотая / Fabled','Броня и шлем Ф6','Оружие','Ножи'];
 function topics(){$('topics').innerHTML=chips(TOPICS,topic,'setTopic');}
-function setTopic(i){topic=i;$('sell').innerHTML='<div class="banner">Выстави свои вещи на продажу</div><div id="pOpts"></div><div class="box"><span class="muted">Название лота</span><br><b id="pName"></b></div><input id="pPrice" inputmode="numeric" maxlength="7" placeholder="Желаемая цена, ₽" oninput="calc()"><p class="muted" id="pCalc"></p><textarea id="pNote" rows="3" maxlength="300" placeholder="Комментарий (необязательно)"></textarea>'+btn('Выложить','sell()');
-drawSell();calc();
-topics();}
+function setTopic(i){topic=i;topics();}
 function form(k){
  var f=FORMS[k];
  show('<h3>'+f[0]+'</h3>'+f[1].map(function(l,i){return '<textarea id="f'+i+'" rows="1" maxlength="400" placeholder="'+l+'">'+(k==='support'&&!i?TOPICS[topic]:'')+'</textarea>';}).join('')+btn('Отправить заявку','submitForm(\''+k+'\')'));
@@ -229,11 +235,13 @@ function sellParts(){var t=st.t?'c':'w';return{t:t,item:MODELS[t][st.i],g:st.g?'
 function sellPick(k,j){st[k]=j;if(k==='t')st.i=0;drawSell();haptic();}
 function sellRow(k,list){return '<div class="chips">'+list.map(function(l,j){return btn(l,'sellPick('+arg(k)+','+j+')','chip'+(st[k]===j?' on':''));}).join('')+'</div>';}
 function drawSell(){
- var p=sellParts();
- $('pOpts').innerHTML=sellRow('g',['Золото','Обычный'])+sellRow('t',['Оружие','Одежда и вещи'])+sellRow('i',MODELS[p.t])+(st.g?sellRow('q',QUAL):sellRow('b',BUFFS));
- $('pName').textContent=p.item+' • '+p.grade+' • '+p.mod;
+ try{
+  var box=$('pOpts'),name=$('pName'),p=sellParts();
+  if(box)box.innerHTML=sellRow('g',['Золото','Обычный'])+sellRow('t',['Оружие','Одежда и вещи'])+sellRow('i',MODELS[p.t])+(st.g?sellRow('q',QUAL):sellRow('b',BUFFS));
+  if(name)name.textContent=p.item+' • '+p.grade+' • '+p.mod;
+ }catch(e){console.error(e);}
 }
-function calc(){var p=+$('pPrice').value||0,pay=Math.round(p*0.85);$('pCalc').textContent='Комиссия площадки 15%: '+(p-pay)+' ₽ • К зачислению на баланс: '+pay+' ₽';}
+function calc(){if(!$('pPrice')||!$('pCalc'))return;var p=+$('pPrice').value||0,pay=Math.round(p*0.85);$('pCalc').textContent='Комиссия площадки 15%: '+(p-pay)+' ₽ • К зачислению на баланс: '+pay+' ₽';}
 function sell(){
  var app=window.Telegram&&window.Telegram.WebApp,p=+$('pPrice').value,s=sellParts();
  if(!(p>0)||p!==Math.floor(p))return toast('Укажите цену целым числом');
@@ -397,6 +405,7 @@ function roulette(){show('<h3>Рулетка</h3><p class="muted">Бонусны
 var TABS=[['home','Главная','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['shop','Магазин','M4 9h16l-1 12H5zM8 8a4 4 0 018 0h-2a2 2 0 00-4 0z'],['sell','Продать','M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z'],['cart','Корзина','M2 3h4l3 12h10v2H8L5 5H2zM7 6h15l-3 8H9zM9 18a2 2 0 110 4 2 2 0 010-4zm9 0a2 2 0 110 4 2 2 0 010-4z'],['profile','Профиль','M12 3a5 5 0 110 10 5 5 0 010-10zM3 21q0-8 9-8t9 8z']];
 $('nav').innerHTML=TABS.map(function(t){return '<button id="n_'+t[0]+'" onclick="go('+arg(t[0])+')"><svg viewBox="0 0 24 24"><path d="'+t[2]+'"/></svg>'+t[1]+(t[0]==='cart'?'<i id="count"></i>':'')+'</button>';}).join('');
 function go(p){
+ if(p==='sell'){drawSell();calc();}
  if(p==='shop'){cat=null;shop();}
  if(p==='profile')profile();
  $('top').style.display=p==='home'?'flex':'none';
