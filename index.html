@@ -140,6 +140,21 @@ nav button{width:100%}
 .wheel-wrap{transition:transform .65s cubic-bezier(0.22,1,0.36,1)}
 .wheel-wrap.is-spinning{transform:scale(1.07)}
 @media(prefers-reduced-motion:reduce){.wheel-wrap.is-spinning{transform:none}}
+nav{left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 16px);max-width:440px;padding:4px 6px;min-height:60px;border-radius:26px;grid-template-columns:repeat(5,1fr);gap:2px;align-items:center}
+nav button{padding:7px 2px;min-height:52px;border-radius:20px;font-size:12px;font-weight:600;justify-content:center}
+nav button.on{font-weight:600}
+nav svg{width:26px;height:26px;margin:0 auto;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+nav button{line-height:1.1}
+nav button svg+*{margin-top:3px}
+nav button svg{margin-bottom:3px}
+#n_sell svg{width:54px;height:54px;padding:14px;margin-bottom:0;stroke:#1c1403;transform:translateY(-6px)}
+#n_sell{padding:0 2px 3px}
+#n_sell svg{margin-top:-14px}
+.page h1{padding-right:48px}
+body.banned{padding:0}
+body.banned>*:not(#banScreen){display:none!important}
+#banScreen{position:fixed;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b101d}
+#banScreen div{padding:28px 22px;border-radius:22px;background:#141b2d;border:1px solid #ef444466;text-align:center;font-size:17px;font-weight:700;line-height:1.5}
 </style>
 </head>
 <body>
@@ -201,6 +216,7 @@ function imageError(img){
 <input id="pCustom" maxlength="20" placeholder="Свой объём, например 25 млн" style="display:none" oninput="sellName()">
 <div class="box"><span class="muted">Название лота</span><br><b id="pName"></b></div>
 <input id="pPrice" inputmode="numeric" maxlength="7" placeholder="Желаемая цена, ₽" oninput="calc()">
+<p class="muted" id="pMax"></p>
 <p class="muted" id="pCalc"></p>
 <textarea id="pNote" rows="3" maxlength="300" placeholder="Комментарий (необязательно)"></textarea>
 <button class="main" onclick="sell()">Выложить</button>
@@ -307,7 +323,10 @@ function sellParts(){
 function sellPick(k,j){st[k]=j;if(k==='t')st.i=0;drawSell();haptic();}
 function sellRow(k,list,cls){return '<div class="'+(cls||'chips')+'">'+list.map(function(l,j){return btn(l,'sellPick('+arg(k)+','+j+')','chip'+(st[k]===j?' on':''));}).join('')+'</div>';}
 function sellName(){var n=$('pName');if(n)n.textContent=sellParts().name;}
+function maxPrice(){return st.s===2?(OPT.knife[st.knife]==='Нож-бабочка'?2500:2000):1000;}
+function showMax(){var input=$('pPrice'),hint=$('pMax'),max=maxPrice();if(input)input.setAttribute('max',max);if(hint)hint.textContent='Максимум: '+max+' ₽';}
 function drawSell(){
+ showMax();
  try{
   var box=$('pOpts'),custom=$('pCustom'),h=sellRow('s',SECS,'secs');
   if(st.s===0)h+=sellRow('g',['Золото','Обычный'])+sellRow('t',['Оружие','Одежда и вещи'])+sellRow('i',MODELS[st.t?'c':'w'])+(st.g?sellRow('q',QUAL):sellRow('b',BUFFS));
@@ -325,9 +344,10 @@ function sell(){
  var app=window.Telegram&&window.Telegram.WebApp,p=+$('pPrice').value,s=sellParts();
  if(s.empty)return toast('Укажите свой объём');
  if(!(p>0)||p!==Math.floor(p))return toast('Укажите цену целым числом');
+ if(p>maxPrice())return toast('Максимальная цена для этой позиции — '+maxPrice()+' ₽');
  if(!app||app.platform==='unknown')return toast('Откройте магазин в Telegram');
  var pay=Math.round(p*0.85);
- var data={type:'p2p_listing',key:hide(s.key),name:hide(s.name),details:s.details,price:p,fee:p-pay,seller_payout:pay,commission_percent:15,comment:hide($('pNote').value),num:Date.now().toString(36).toUpperCase()};
+ var data={type:'p2p_listing',key:hide(s.key),name:hide(s.name),details:s.details,price:p,fee:p-pay,seller_payout:pay,commission_percent:15,max_price:maxPrice(),comment:hide($('pNote').value),num:Date.now().toString(36).toUpperCase()};
  try{app.sendData(JSON.stringify(data));record('№'+data.num+' • Объявление: '+data.name,'Отправлена боту');toast('Отправлено на модерацию');}catch(e){toast('Не удалось отправить');}
 }
 function doc(k){
@@ -610,8 +630,9 @@ $('track').innerHTML=feed+feed;
 });
 $('sum').textContent=rub();$('avaBtn').innerHTML=avatar('');
 lots.forEach(function(l){if(+l.m!==1&&l.q!==0)ITEMS.push({id:'lot'+l.id,lot_id:l.id,c:9,n:esc(l.n),p:+l.p,perks:[]});});
-var PRIZES=['Купон 50 ₽','Проигрыш','Скидка 25%','Проигрыш','Купон 100 ₽','Проигрыш','Купон 50 ₽','Скидка 25%'];
-var spinSector=/^[0-7]$/.test(q.get('spin')||'')?+q.get('spin'):null,spinning=false;
+var PRIZES=['Купон 100 ₽','Проигрыш','Скидка 10%','Почти!','Купон 25 ₽','Проигрыш','VIP на лот','Купон 50 ₽','Скидка 25%','Проигрыш'];
+function isLose(i){return PRIZES[i]==='Проигрыш'||PRIZES[i]==='Почти!';}
+var spinSector=/^[0-9]$/.test(q.get('spin')||'')?+q.get('spin'):null,spinning=false;
 var lockedUntil=0,userKey=String(user.id||q.get('name')||'guest');
 try{localStorage.removeItem('spinUsed');localStorage.removeItem('spinPending');}catch(e){}
 function nextSpin(){return Math.max((+q.get('spin_at')||0)*1000,lockedUntil);}
@@ -626,11 +647,12 @@ function tick(){
 }
 function point(a,r){a=(a-90)*Math.PI/180;return (Math.cos(a)*r).toFixed(2)+' '+(Math.sin(a)*r).toFixed(2);}
 function drawWheel(){
- var colors={'Купон 50 ₽':'#0f3d35','Проигрыш':'#141b2d','Скидка 25%':'#3b2a10','Купон 100 ₽':'url(#wg)'},h='',i;
- for(i=0;i<8;i++){
-  var win=PRIZES[i]!=='Проигрыш';
-  h+='<path d="M0 0L'+point(i*45-22.5,82)+'A82 82 0 0 1 '+point(i*45+22.5,82)+'Z" fill="'+colors[PRIZES[i]]+'" stroke="'+(win?'#fbbf24':'#2a344d')+'" stroke-width=".8"/>'
-  +'<text transform="rotate('+(i*45-90)+')" x="51" y="3" text-anchor="middle" font-size="7.6" font-weight="800" fill="'+(PRIZES[i]==='Купон 100 ₽'?'#1c1403':win?'#fde8b0':'#94a3b8')+'">'+PRIZES[i]+'</text>';
+ var colors=['url(#wg)','#141b2d','#172554','#1f2433','#0f3d35','#141b2d','#3b1d5e','#0f3d35','#3b2a10','#141b2d'];
+ var edge=['#fff1b8','#2a344d','#60a5fa','#475069','#34d399','#2a344d','#e9b949','#fbbf24','#f59e0b','#2a344d'];
+ var h='',i;
+ for(i=0;i<10;i++){
+  h+='<path d="M0 0L'+point(i*36-18,82)+'A82 82 0 0 1 '+point(i*36+18,82)+'Z" fill="'+colors[i]+'" stroke="'+edge[i]+'" stroke-width=".9"/>'
+  +'<text transform="rotate('+(i*36-90)+')" x="52" y="2.6" text-anchor="middle" font-size="7" font-weight="800" fill="'+(i===0?'#1c1403':isLose(i)?'#94a3b8':'#fdf0c8')+'">'+PRIZES[i]+'</text>';
  }
  var leds='';
  for(i=0;i<16;i++){var xy=point(i*22.5,90).split(' ');leds+='<circle class="led'+(i%2?' odd':'')+'" cx="'+xy[0]+'" cy="'+xy[1]+'" r="2.2"/>';}
@@ -652,7 +674,7 @@ function pickSector(){
  if(spinSector!==null)return spinSector;
  var saved=load('spin_pending_'+userKey,null);
  if(saved!==null)return saved;
- var list=Math.random()<0.25?[0,2,4,6,7]:[1,3,5];
+ var list=Math.random()<0.25?[0,2,4,6,7,8]:[1,3,5,9];
  var sector=list[Math.floor(Math.random()*list.length)];
  save('spin_pending_'+userKey,sector);return sector;
 }
@@ -681,10 +703,10 @@ function playChord(){tone('sine',523,523,0.08,0.45);tone('sine',659,659,0.08,0.4
 function runTicks(){
  var start=Date.now();
  (function next(){
-  var x=(Date.now()-start)/4200;
+  var x=(Date.now()-start)/6400;
   if(x>=1)return;
   playTick();haptic();
-  setTimeout(next,75+265*x*x);
+  setTimeout(next,65+395*x*x);
  })();
 }
 function spin(){
@@ -695,25 +717,33 @@ function spin(){
  rotor.style.transformOrigin='0px 0px';
  rotor.style.transition='none';rotor.style.transform='rotate(0deg)';
  rotor.getBoundingClientRect();
- rotor.style.transition='transform 4.2s cubic-bezier(0.12, 0.82, 0.14, 1)';
- rotor.style.transform='rotate('+(360*5+(360-sector*45)%360)+'deg)';
+ rotor.style.transition='transform 6.4s cubic-bezier(0.08, 0.86, 0.12, 1)';
+ rotor.style.transform='rotate('+(360*7+(360-sector*36)%360)+'deg)';
  initAudio();runTicks();
  var wrap=$('wheelBox');wrap.classList.add('is-spinning');
- setTimeout(function(){wrap.classList.remove('is-spinning');},3700);
- setTimeout(function(){wrap.classList.remove('is-spinning');playChord();},4200);
+ setTimeout(function(){wrap.classList.remove('is-spinning');},5700);
+ setTimeout(function(){wrap.classList.remove('is-spinning');playChord();},6400);
  setTimeout(function(){
-  var lose=PRIZES[sector]==='Проигрыш';
+  var lose=isLose(sector);
   $('wheelResult').innerHTML='<div class="box result"><b>'+(lose?'В этот раз без приза':'Выпало: '+PRIZES[sector])+'</b><p class="muted">'+(lose?'Следующий прокрут через 24 часа.':'Бот проверит спин и пришлёт личный купон в чат.')+'</p></div>';
- },4300);
+ },6450);
  setTimeout(function(){
   spinning=false;
   send({type:'roulette_spin',mode:mode,sector:sector},'Рулетка',function(){lockedUntil=Date.now()+86400000;save('spin_pending_'+userKey,null);});
   tick();
- },5500);
+ },7700);
 }
 topics();basket();go('home');
 $('n_roulette').insertAdjacentHTML('beforeend','<em id="freeBadge">Бесплатно</em>');
 tick();setInterval(tick,1000);
+var ICONS={home:'M3 11l9-7 9 7v9h-6v-6H9v6H3z',shop:'M5 8h14l-1 12H6zM9 8V7a3 3 0 016 0v1',sell:'M12 4v16M4 12h16',roulette:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 3v18M3 12h18',profile:'M12 4a4 4 0 100 8 4 4 0 000-8zM4 20c1-6 15-6 16 0'};
+Object.keys(ICONS).forEach(function(id){var b=$('n_'+id),s=b.querySelector('svg');s.innerHTML='<path d="'+ICONS[id]+'"/>';});
+if(q.get('banned')==='1'){
+ send=function(){};
+ var ban=document.createElement('div');ban.id='banScreen';
+ ban.innerHTML='<div>Аккаунт заблокирован администрацией. Доступ к магазину и сделкам закрыт.</div>';
+ document.body.appendChild(ban);document.body.classList.add('banned');
+}
 function preload(){setTimeout(function(){['escort','armor','knives','boosts'].forEach(function(n){new Image().src=n+'.jpg';});},400);}
 if(document.readyState==='complete')preload();else window.addEventListener('load',preload);
 if(q.get('tab')==='profile')go('profile');
