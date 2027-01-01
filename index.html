@@ -204,6 +204,13 @@ nav button.on svg [fill-opacity]{fill-opacity:.45}
 .seg button.on{background:#f59e0b;color:#1c1403}
 .empty{text-align:center}
 #pOpts .secs .chip:nth-child(5){grid-column:1/-1}
+.full6 img.f6bg{object-fit:cover;filter:blur(14px) brightness(.4);transform:scale(1.08)}
+.full6 img.f6fg{object-fit:contain;object-position:center;padding:6px 10px 28px 10px}
+#reviewsRow{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;-webkit-overflow-scrolling:touch}
+.review{flex:none;max-width:240px;padding:9px 12px;border-radius:14px;font-size:12px;background:rgba(22,30,49,.9);border:1px solid rgba(255,255,255,.08);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.review i{font-style:normal;color:#fbbf24;margin-right:6px}
+.empty-review{flex:1;max-width:none;white-space:normal;text-align:center;color:#94a3b8}
+button.support{color:#fbbf24}
 </style>
 </head>
 <body>
@@ -230,6 +237,7 @@ function imageError(img){
 <main>
 <section class="page" id="home">
 <div class="status"><span>🛡 Гарант-холд сделки</span><span>🎧 Поддержка до 22:00 МСК</span></div>
+<div id="reviewsRow"></div>
 <div class="marq"><div class="track" id="track"></div></div>
 <div class="box spinban rv"><b>Колесо наград DEFOLT STORE</b><p>Бесплатный прокрут каждые 24 часа • купоны и VIP-метки</p><button class="main" onclick="go('roulette')">Открыть рулетку</button></div>
 <div class="box glass hero rv">
@@ -253,7 +261,7 @@ function imageError(img){
 </div>
 <div class="box glass faq rv" id="faq"><h3>Часто задаваемые вопросы (FAQ)</h3></div>
 <div class="box rv"><b>Поддержка клиентов</b><div class="muted">Ежедневно до 22:00 МСК</div><div class="chips" id="topics"></div><button class="main" onclick="form('support')">Написать в поддержку</button></div>
-<footer class="rv"><button onclick="doc('terms')">Пользовательское соглашение</button> • <button onclick="doc('privacy')">Политика конфиденциальности</button></footer>
+<footer class="rv"><button class="support" onclick="openLink(SUPPORT_URL,true)">Поддержка: @Legenda_555</button><br><button onclick="doc('terms')">Пользовательское соглашение</button> • <button onclick="doc('privacy')">Политика конфиденциальности</button></footer>
 </section>
 <section class="page" id="shop">
 <h1>Магазин</h1>
@@ -322,7 +330,7 @@ function fullName(){
 function avatar(cls){
  var url=tgUser().photo_url||new URLSearchParams(location.search).get('photo')||'';
  var letter=(Array.from(fullName())[0]||'И').toUpperCase();
- var img=url?'<img src="'+esc(url)+'" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'inline\'">':'';
+ var img=url?'<img src="'+esc(url)+'" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'inline\'">':'';
  return '<span class="ava '+cls+'">'+img+'<span'+(img?' style="display:none"':'')+'>'+esc(letter)+'</span></span>';
 }
 function validUid(v){return /^\d{5,15}$/.test(v);}
@@ -354,6 +362,10 @@ function form(k){
  var f=FORMS[k];
  show('<h3>'+f[0]+'</h3>'+f[1].map(function(l,i){return '<textarea id="f'+i+'" rows="1" maxlength="400" placeholder="'+l+'">'+(k==='support'&&!i?TOPICS[topic]:'')+'</textarea>';}).join('')+btn('Отправить заявку','submitForm(\''+k+'\')'));
 }
+var SUPPORT_URL='https://'+'t.me/Legenda_555';
+function supportLink(){return '<button class="ghost wide support" onclick="openLink(SUPPORT_URL,true)">Поддержка: @Legenda_555</button>';}
+var baseForm=form;
+form=function(k){baseForm(k);if(k==='support')$('sheet').lastChild.insertAdjacentHTML('beforebegin',supportLink());};
 function submitForm(k){
  var a={},empty=false;
  FORMS[k][1].forEach(function(l,i){a[l]=$('f'+i).value.trim();if(!a[l])empty=true;});
@@ -629,7 +641,10 @@ function cartMode(){
  if(n===list.length){
   ['uid','time'].forEach(function(id){var f=$(id);if(f)f.style.display='none';});
   [].forEach.call(box.querySelectorAll('p.muted'),function(el){if(el.textContent.indexOf('Время рейда')===0)el.style.display='none';});
- }else if(button)button.insertAdjacentHTML('beforebegin','<p class="muted">Сначала оформятся лоты игроков ('+n+' шт.). Остальные товары останутся в корзине, оформите их следующим заказом.</p>');
+ }
+ var pick=sellerPick();
+ if(button&&(pick.many||n<list.length))button.insertAdjacentHTML('beforebegin','<p class="muted">'+(pick.many?ONE_SELLER+'. ':'')+'Остальное останется в корзине.</p>');
+ n=pick.items.length;
  if(button)button.textContent='Купить лоты ('+n+' шт.)';
 }
 function basket(){
@@ -638,12 +653,32 @@ function basket(){
  $('basket').innerHTML=!t.n?'<div class="box muted">Корзина пуста.'+btn('Перейти в магазин','go(\'shop\')')+'</div>':t.list.map(function(x){return '<div class="box line"><div><b>'+x.n+'</b><div class="price">'+x.p*cart[x.id]+' ₽</div></div>'+btn('−','add('+arg(x.id)+',-1)','qty')+cart[x.id]+btn('+','add('+arg(x.id)+',1)','qty')+btn('✕','add('+arg(x.id)+',-'+cart[x.id]+')','qty')+'</div>';}).join('')+'<h3>Итого: <span class="price">'+(function(){var lotSum=0;t.list.forEach(function(x){if(x.lot_id!==undefined)lotSum+=x.p;});return lotSum?t.s+' ₽':price(t.s);})()+'</span></h3><p class="muted">Оплата переводом на карту после подтверждения заявки</p><input id="uid" inputmode="numeric" placeholder="Игровой UID" value="'+esc(uid)+'"><p class="muted">Время рейда (до 22:00 МСК)</p><input id="time" type="time" max="22:00" value="'+time+'">'+btn('Оформить заказ','order()');
  cartMode();
 }
+var ONE_SELLER='За один заказ можно купить только у одного продавца — сначала оформите этого игрока, затем следующего';
+function sellerPick(){
+ var byId={},groups={},keys=[];
+ totals().list.forEach(function(x){if(x.lot_id!==undefined)byId[x.id]=x;});
+ Object.keys(cart).forEach(function(id){
+  var x=byId[id];if(!x)return;
+  var key=x.sid===undefined?'lot'+x.lot_id:'s'+x.sid;
+  if(!groups[key]){groups[key]=[];keys.push(key);}
+  groups[key].push(x);
+ });
+ var best=[];keys.forEach(function(k){if(groups[k].length>best.length)best=groups[k];});
+ return {items:best,many:keys.length>1};
+}
+var ordering=false;
 function order(){
- var items=totals().list.filter(function(x){return x.lot_id!==undefined;});
+ var pick=sellerPick(),items=pick.items;
  if(items.length){
-  send({type:'p2p_buy_batch',lot_ids:items.map(function(x){return x.lot_id;})},'Покупка лотов ('+items.length+' шт.)',function(){
-   items.forEach(function(x){delete cart[x.id];});save('cart',cart);basket();
-  });
+  if(ordering)return;
+  ordering=true;
+  if(pick.many)toast(ONE_SELLER);
+  setTimeout(function(){
+   ordering=false;
+   send({type:'p2p_buy_batch',seller_id:items[0].sid,lot_ids:items.map(function(x){return x.lot_id;})},'Покупка лотов ('+items.length+' шт.)',function(){
+    items.forEach(function(x){delete cart[x.id];});save('cart',cart);basket();
+   });
+  },pick.many?2000:0);
   return;
  }
  var t=totals(),u=$('uid').value.trim(),tm=$('time').value;
@@ -661,6 +696,7 @@ function profile(){
  mine.forEach(function(l){block.appendChild(lotCard(l));});
  var titles=$('me').querySelectorAll('h3');
  $('me').insertBefore(block,titles[titles.length-1]);
+ $('me').insertAdjacentHTML('beforeend',supportLink());
 }
 function chat(i){var o=orders[i];send({type:'open_chat',deal_id:o.id},'Чат по заказу #'+o.id,function(){});}
 function saveUid(){var v=$('puid').value.trim();if(!validUid(v))return toast('Введите UID цифрами');uid=v;save('uid',v);basket();toast('UID сохранён');}
@@ -697,13 +733,25 @@ $('track').innerHTML=feed+feed;
  $('faq').appendChild(d);
 });
 $('sum').textContent=rub();$('avaBtn').innerHTML=avatar('');
-lots.forEach(function(l){if(+l.m!==1&&l.q!==0)ITEMS.push({id:'lot'+l.id,lot_id:l.id,c:9,n:esc(l.n),p:+l.p,perks:[]});});
+lots.forEach(function(l){if(+l.m!==1&&l.q!==0)ITEMS.push({id:'lot'+l.id,lot_id:l.id,sid:l.sid,c:9,n:esc(l.n),p:+l.p,perks:[]});});
 var PRIZES=['Купон 100 ₽','Проигрыш','Скидка 10%','Почти!','Купон 25 ₽','Проигрыш','VIP на лот','Купон 50 ₽','Скидка 25%','Проигрыш'];
 function isLose(i){return PRIZES[i]==='Проигрыш'||PRIZES[i]==='Почти!';}
 var spinSector=/^[0-9]$/.test(q.get('spin')||'')?+q.get('spin'):null,spinning=false;
-var lockedUntil=0,userKey=String((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id)||q.get('user_id')||q.get('id')||'guest');
+var lockedUntil=0,userKey=String((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id)||q.get('uid')||q.get('user_id')||q.get('id')||'guest');
 try{localStorage.removeItem('spinUsed');localStorage.removeItem('spinPending');}catch(e){}
-function nextSpin(){return Math.max(Number(q.get('spin_at'))*1000||0,Number(localStorage.getItem('spin_at_'+userKey))||0,lockedUntil);}
+var ignoreUrlSpin=false;
+function applyReset(value){
+ try{
+  if(Number(value)>Number(localStorage.getItem('spin_reset_'+userKey)||0)){
+   localStorage.removeItem('spin_at_'+userKey);localStorage.removeItem('spin_pending_'+userKey);
+   localStorage.setItem('spin_reset_'+userKey,String(value));
+   lockedUntil=0;ignoreUrlSpin=true;
+   if($('wheelResult'))$('wheelResult').innerHTML='';
+  }
+ }catch(e){}
+}
+applyReset(q.get('spin_reset'));
+function nextSpin(){return Math.max(ignoreUrlSpin?0:Number(q.get('spin_at'))*1000||0,Number(localStorage.getItem('spin_at_'+userKey))||0,lockedUntil);}
 function tick(){
  var left=nextSpin()-Date.now(),free=left<=0,badge=$('freeBadge'),button=$('spinBtn');
  if(badge)badge.style.display=free?'block':'none';
@@ -807,8 +855,43 @@ function spin(){
  },7700);
 }
 topics();basket();go('home');
+var SYNC_URL=''; /* адрес сервера, отдающего JSON {lots:[],reviews:[],spin_reset:0} */
+var reviews=dec('reviews'),lastSync='';
+function renderReviews(){
+ $('reviewsRow').innerHTML=reviews.length?reviews.map(function(r){
+  var s=Math.max(1,Math.min(5,Math.round(+r.s)||5));
+  return '<div class="review"><i>'+'★★★★★'.slice(0,s)+'</i>'+esc(r.t||'')+'</div>';
+ }).join(''):'<div class="review empty-review">Первые отзывы покупателей появятся здесь после закрытых сделок</div>';
+}
+function applyLots(list){
+ lots=list;
+ for(var i=ITEMS.length-1;i>=0;i--)if(ITEMS[i].lot_id!==undefined)ITEMS.splice(i,1);
+ lots.forEach(function(l){if(+l.m!==1&&l.q!==0)ITEMS.push({id:'lot'+l.id,lot_id:l.id,sid:l.sid,c:9,n:esc(l.n),p:+l.p,perks:[]});});
+ Object.keys(cart).forEach(function(id){if(!ITEMS.some(function(x){return x.id===id;}))delete cart[id];});
+ save('cart',cart);basket();
+ if(cat!==null)shop();
+ if($('profile').classList.contains('on'))profile();
+ watch();
+}
+function sync(){
+ tick();
+ if(!SYNC_URL||document.visibilityState!=='visible')return;
+ fetch(SYNC_URL+(SYNC_URL.indexOf('?')<0?'?':'&')+'sync='+Date.now(),{cache:'no-store',headers:{'X-Telegram-Init-Data':(tg&&tg.initData)||''}})
+  .then(function(r){if(!r.ok)throw 0;return r.text();})
+  .then(function(text){
+   if(text===lastSync)return;
+   var data=JSON.parse(text);lastSync=text;
+   if(Array.isArray(data.reviews)){reviews=data.reviews;renderReviews();}
+   applyReset(data.spin_reset);
+   if(Array.isArray(data.lots))applyLots(data.lots);
+  }).catch(function(){});
+}
+renderReviews();setInterval(sync,5000);sync();
+window.addEventListener('focus',sync);
+document.addEventListener('visibilitychange',sync);
+try{tg.onEvent('activated',sync);}catch(e){}
 var full=document.createElement('button');full.className='full6';
-full.innerHTML='<img src="full6.jpg" alt="" decoding="async" loading="lazy" data-name="full6" onerror="imageError(this)"><span>Комплект Фул 6<small>Шлем • Броня • Рюкзак • MK14</small></span>';
+full.innerHTML='<img class="f6bg" src="full6.jpg" alt="" data-name="full6" onerror="imageError(this)"><img class="f6fg" src="full6.jpg" alt="" data-name="full6" onerror="imageError(this)"><span>Комплект Фул 6<small>Шлем • Броня • Рюкзак • MK14</small></span>';
 full.onclick=function(){openCat(4);};$('tiles').appendChild(full);
 $('n_roulette').insertAdjacentHTML('beforeend','<em id="freeBadge">Бесплатно</em>');
 tick();setInterval(tick,1000);
