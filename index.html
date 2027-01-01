@@ -283,11 +283,12 @@ function send(data,title,done){
  data.num=Date.now().toString(36).toUpperCase();data.user_id=user.id||null;title='№'+data.num+' • '+title;
  var json=JSON.stringify(data);
  if(new TextEncoder().encode(json).length>4096)return toast('Сократите текст заявки');
- if(tg&&tg.platform!=='unknown'&&!tg.initDataUnsafe.query_id){
-  try{tg.sendData(json);record(title,'Отправлена');done();toast('Заявка отправлена');return;}catch(e){}
+ var app=window.Telegram&&window.Telegram.WebApp;
+ if(app&&typeof app.sendData==='function'&&app.platform!=='unknown'&&!(app.initDataUnsafe&&app.initDataUnsafe.query_id)){
+  try{app.sendData(json);record(title,'Отправлена');if(done)done();toast('Заявка отправлена');return;}catch(e){}
  }
  record(title,'Не отправлена');
- show('<h3>Не удалось отправить</h3><p class="muted">Скопируйте текст и отправьте боту магазина.</p><textarea rows="6" readonly onclick="this.select()">'+esc(json)+'</textarea>');
+ toast('Откройте магазин кнопкой «Открыть DEFOLT STORE» внизу чата');
 }
 
 var FORMS={
@@ -488,7 +489,7 @@ function openPos(key,title,img,perks){
  addLots(found);
 }
 function stockHtml(found){
- if(!found.length)return '<div><span class="tag none">Нет в наличии</span></div><button class="chip" disabled>Нет в наличии</button>';
+ if(!found.length)return '<div><span class="tag none">Нет в наличии</span></div>';
  var min=Math.min.apply(null,found.map(function(l){return +l.p;}));
  return '<div><span class="has-lots">В наличии: '+found.length+' шт. • от '+min+' ₽</span></div><button class="chip on">Открыть</button>';
 }
@@ -633,16 +634,16 @@ lots.forEach(function(l){if(+l.m!==1&&l.q!==0)ITEMS.push({id:'lot'+l.id,lot_id:l
 var PRIZES=['Купон 100 ₽','Проигрыш','Скидка 10%','Почти!','Купон 25 ₽','Проигрыш','VIP на лот','Купон 50 ₽','Скидка 25%','Проигрыш'];
 function isLose(i){return PRIZES[i]==='Проигрыш'||PRIZES[i]==='Почти!';}
 var spinSector=/^[0-9]$/.test(q.get('spin')||'')?+q.get('spin'):null,spinning=false;
-var lockedUntil=0,userKey=String(user.id||q.get('name')||'guest');
+var lockedUntil=0,userKey=String((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id)||q.get('user_id')||q.get('id')||'guest');
 try{localStorage.removeItem('spinUsed');localStorage.removeItem('spinPending');}catch(e){}
-function nextSpin(){return Math.max((+q.get('spin_at')||0)*1000,lockedUntil);}
+function nextSpin(){return Math.max(Number(q.get('spin_at'))*1000||0,Number(localStorage.getItem('spin_at_'+userKey))||0,lockedUntil);}
 function tick(){
  var left=nextSpin()-Date.now(),free=left<=0,badge=$('freeBadge'),button=$('spinBtn');
  if(badge)badge.style.display=free?'block':'none';
- if(!button||spinning)return;
+ if(!button)return;
  var s=Math.ceil(Math.max(0,left)/1000);
  var two=function(n){return (n<10?'0':'')+n;};
- button.disabled=!free||!!$('wheelResult').innerHTML;
+ button.disabled=!free||spinning||!!$('wheelResult').innerHTML;
  button.textContent=free?'Крутить бесплатно':'Бесплатно через '+two(Math.floor(s/3600))+':'+two(Math.floor(s/60)%60)+':'+two(s%60);
 }
 function point(a,r){a=(a-90)*Math.PI/180;return (Math.cos(a)*r).toFixed(2)+' '+(Math.sin(a)*r).toFixed(2);}
@@ -717,6 +718,11 @@ function spin(){
  rotor.style.transformOrigin='0px 0px';
  rotor.style.transition='none';rotor.style.transform='rotate(0deg)';
  rotor.getBoundingClientRect();
+ if(mode==='free'){
+  lockedUntil=Date.now()+86400000;
+  try{localStorage.setItem('spin_at_'+userKey,String(lockedUntil));}catch(e){}
+  tick();
+ }
  rotor.style.transition='transform 6.4s cubic-bezier(0.08, 0.86, 0.12, 1)';
  rotor.style.transform='rotate('+(360*7+(360-sector*36)%360)+'deg)';
  initAudio();runTicks();
@@ -729,7 +735,7 @@ function spin(){
  },6450);
  setTimeout(function(){
   spinning=false;
-  send({type:'roulette_spin',mode:mode,sector:sector},'Рулетка',function(){lockedUntil=Date.now()+86400000;save('spin_pending_'+userKey,null);});
+  send({type:'roulette_spin',mode:mode,sector:sector},'Рулетка',function(){save('spin_pending_'+userKey,null);});
   tick();
  },7700);
 }
