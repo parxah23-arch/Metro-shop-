@@ -155,10 +155,49 @@ body.banned{padding:0}
 body.banned>*:not(#banScreen){display:none!important}
 #banScreen{position:fixed;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b101d}
 #banScreen div{padding:28px 22px;border-radius:22px;background:#141b2d;border:1px solid #ef444466;text-align:center;font-size:17px;font-weight:700;line-height:1.5}
+body{background:#070b14}
+.box,.box.glass,.pos,.esc,.box.lot{background:linear-gradient(180deg,rgba(22,30,49,.92),rgba(13,18,31,.96));border:1px solid rgba(255,255,255,.08);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 34px rgba(0,0,0,.38)}
+.box.lot{border-color:rgba(245,158,11,.35)}
+header{flex-wrap:nowrap;justify-content:space-between;padding:8px;margin-bottom:12px;border-radius:20px;background:rgba(13,18,31,.7);border:1px solid rgba(255,255,255,.08);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.logos{flex-wrap:nowrap}
+.emb{position:relative;display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;overflow:hidden;border-radius:11px;background:#141b2d;border:1px solid #ffffff1a}
+.logos .emb img{position:absolute;left:3px;top:3px;width:28px;height:28px;object-fit:contain;mix-blend-mode:lighten}
+.emb b{display:none;font-size:10px;font-weight:900;color:#fde68a}
+.emb img[style*="none"]+b{display:block}
+.capsule{display:flex;align-items:center;gap:6px;padding:3px 3px 3px 10px;border-radius:999px;background:#141b2d;border:1px solid #ffffff1a;font-size:12px;font-weight:800;white-space:nowrap}
+.capsule em{width:7px;height:7px;border-radius:50%;background:#f59e0b;box-shadow:0 0 8px #f59e0b}
+.wallet .capsule .pay{width:28px;height:28px;padding:0;font-size:18px;border-radius:50%}
+#cartBtn,#avaBtn .ava{width:36px;height:36px}
+.status{display:flex;gap:8px;margin-bottom:12px}
+.status span{flex:1;padding:8px 4px;text-align:center;font-size:11px;font-weight:700;white-space:nowrap;border-radius:999px;background:#111829;border:1px solid #ffffff14;color:#cbd5e1}
+.marq{display:none}
+.spinban{position:relative;overflow:hidden;background:radial-gradient(circle at 100% 0,rgba(245,158,11,.45),transparent 58%),linear-gradient(180deg,#17203a,#0d121f);border-color:#f59e0b55}
+.spinban b{font-size:17px}
+#wheelBox{position:relative}
+#wheelBox:before{content:"";position:absolute;left:-4%;top:-4%;width:108%;height:108%;background:radial-gradient(circle,rgba(245,158,11,.22) 0%,rgba(245,158,11,0) 68%)}
+#wheelBox svg{position:relative}
+.rtitle{font-size:14px;color:#94a3b8}
+.rewards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rewards span{padding:10px 8px;border-radius:14px;background:#111829;border:1px solid #ffffff14;font-size:12px;font-weight:700;white-space:nowrap}
+#splash{display:block;overflow:hidden;background:#070b14}
+.sbg,.sfg,.vig{position:absolute;left:0;top:0;width:100%;height:100%}
+.sbg{background:url("splash.jpg") center/cover;filter:blur(18px) brightness(.35);transform:scale(1.1)}
+.sfg{object-fit:contain;max-height:82vh;top:50%;height:auto;transform:translateY(-50%)}
+.vig{background:radial-gradient(circle at 50% 45%,transparent 40%,#070b14 100%)}
+.stx{position:absolute;left:0;right:0;bottom:7vh;text-align:center}
+.stx h2{font-size:28px;letter-spacing:.14em;background:linear-gradient(180deg,#fde68a,#f59e0b,#d97706);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 10px #000)}
+.stx small{display:block;margin-top:4px;font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase}
+.stx i{display:block;width:140px;height:3px;margin:14px auto 0;border-radius:3px;background:#ffffff1f;overflow:hidden}
+.stx i:after{content:"";display:block;height:3px;background:linear-gradient(90deg,#fde68a,#d97706);animation:bar 1.1s ease forwards}
+@keyframes bar{from{width:0}to{width:100%}}
+nav svg{fill:none;stroke-width:2}
+nav button.on{background:radial-gradient(ellipse at 50% 0,rgba(245,158,11,.38),transparent 72%)}
+nav button.on svg [fill-opacity]{fill-opacity:.45}
+#n_sell svg{stroke-width:3.4;box-shadow:0 0 0 3px #0f1525,0 0 0 4.5px rgba(245,158,11,.55),0 0 22px rgba(245,158,11,.55)}
 </style>
 </head>
 <body>
-<div id="splash">DEFOLT STORE</div>
+<div id="splash"><div class="sbg"></div><img class="sfg" src="splash.jpg" alt="" onerror="this.style.display='none'"><div class="vig"></div><div class="stx"><h2>DEFOLT STORE</h2><small>Metro Royale • P2P Market</small><i></i></div></div>
 <script>
 setTimeout(function(){var s=document.getElementById('splash');if(s)s.style.display='none';},1100);
 function imageError(img){
@@ -173,15 +212,16 @@ function imageError(img){
 </script>
 <header id="top">
 <div class="logos" onclick="openLink(TG_URL,true)">
-<img src="logo-metro.png" alt="METRO ROYALE" data-name="logo-metro" onerror="imageError(this)">
-<img class="pubg" src="logo-pubg.png" alt="PUBG MOBILE" data-name="logo-pubg" onerror="imageError(this)">
+<span class="emb"><img src="logo-metro.png" alt="METRO ROYALE" data-name="logo-metro" onerror="imageError(this)"><b>M</b></span>
+<span class="emb"><img src="logo-pubg.png" alt="PUBG MOBILE" data-name="logo-pubg" onerror="imageError(this)"><b>PUBG</b></span>
 </div>
-<div class="wallet"><span id="sum"></span><button class="pay" onclick="money('topup')">Пополнить</button><button id="cartBtn" aria-label="Корзина" onclick="go('cart')"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10l2.5-8H6.5M9 20h.01M17 20h.01"/></svg><i id="count"></i></button><button id="avaBtn" aria-label="Профиль" onclick="go('profile')"></button></div>
+<div class="wallet"><div class="capsule"><em></em><span id="sum"></span><button class="pay" aria-label="Пополнить" onclick="money('topup')">+</button></div><button id="cartBtn" aria-label="Корзина" onclick="go('cart')"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10l2.5-8H6.5M9 20h.01M17 20h.01"/></svg><i id="count"></i></button><button id="avaBtn" aria-label="Профиль" onclick="go('profile')"></button></div>
 </header>
 <main>
 <section class="page" id="home">
+<div class="status"><span>🛡 Гарант-холд сделки</span><span>🎧 Поддержка до 22:00 МСК</span></div>
 <div class="marq"><div class="track" id="track"></div></div>
-<div class="box spinban rv"><b>Рулетка призов • Шанс выигрыша 25%</b><p>Бесплатный прокрут раз в 24 часа — купоны на 50 ₽, 100 ₽ и скидка 25%</p><button class="main" onclick="go('roulette')">Крутить</button></div>
+<div class="box spinban rv"><b>Колесо наград DEFOLT STORE</b><p>Бесплатный прокрут каждые 24 часа • купоны и VIP-метки</p><button class="main" onclick="go('roulette')">Открыть рулетку</button></div>
 <div class="box glass hero rv">
 <h1>DEFOLT STORE</h1>
 <div class="sub">Вас приветствует DEFOLT STORE — надёжный магазин и P2P-площадка по Metro Royale</div>
@@ -192,7 +232,7 @@ function imageError(img){
 <li>Прямая покупка и продажа ваших вещей между игроками и через склад магазина</li>
 <li>Прозрачная оплата переводом на карту / СБП и поддержка ежедневно до 22:00 МСК</li>
 </ul>
-<div class="two"><button class="main" onclick="go('shop')">Приобрести товар</button><button class="ghost wide" onclick="go('sell')">Продать вещи</button></div>
+<div class="two"><button class="main" onclick="go('shop')">Приобрести товар</button><button class="ghost wide" onclick="go('sell')">Продавать вещи</button></div>
 </div>
 <div class="box glass rv">
 <b>Наши сообщества</b>
@@ -227,6 +267,8 @@ function imageError(img){
 <div id="wheelBox" class="wheel-wrap"></div>
 <button class="main" id="spinBtn" onclick="spin()"></button>
 <div id="wheelResult"></div>
+<h3 class="rtitle">Возможные награды</h3>
+<div class="rewards"><span>🎟 Купон 100 ₽</span><span>🎫 Купон 50 ₽</span><span>🏷 Купон 25 ₽</span><span>🔥 Скидка 25%</span><span>✨ Скидка 10%</span><span>👑 VIP на лот 24 ч</span></div>
 </section>
 <section class="page" id="cart"><h1>Корзина</h1><div id="basket"></div></section>
 <section class="page" id="profile"><h1>Профиль</h1><div id="me"></div></section>
@@ -656,8 +698,8 @@ function drawWheel(){
  }
  var leds='';
  for(i=0;i<16;i++){var xy=point(i*22.5,90).split(' ');leds+='<circle class="led'+(i%2?' odd':'')+'" cx="'+xy[0]+'" cy="'+xy[1]+'" r="2.2"/>';}
- $('wheelBox').innerHTML='<svg viewBox="-100 -108 200 208"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d97706"/><stop offset="1" stop-color="#f59e0b"/></linearGradient><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1b8"/><stop offset=".5" stop-color="#8a5a12"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs>'
- +'<circle r="98" fill="url(#rim)"/><circle r="94" fill="#161c2e"/><circle r="85" fill="url(#rim)"/><g id="rotor">'+h+'</g>'+leds
+ $('wheelBox').innerHTML='<svg viewBox="-110 -112 220 222"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d97706"/><stop offset="1" stop-color="#f59e0b"/></linearGradient><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1b8"/><stop offset=".5" stop-color="#8a5a12"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs>'
+ +'<circle r="105" fill="none" stroke="#f59e0b" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.1 9.06"/><circle r="98" fill="url(#rim)"/><circle r="94" fill="#161c2e"/><circle r="85" fill="url(#rim)"/><g id="rotor">'+h+'</g>'+leds
  +'<circle r="23" fill="url(#rim)"/><circle r="18" fill="#141b2d"/><text y="-1" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fbbf24">DEFOLT</text><text y="8" text-anchor="middle" font-size="6" font-weight="700" fill="#fff">STORE</text>'
  +'<path d="M-10 -106H10L0 -80Z" fill="url(#wg)" stroke="#fff1b8" stroke-width="1.5" style="filter:drop-shadow(0 3px 3px #000)"/></svg>';
 }
@@ -741,8 +783,15 @@ function spin(){
 topics();basket();go('home');
 $('n_roulette').insertAdjacentHTML('beforeend','<em id="freeBadge">Бесплатно</em>');
 tick();setInterval(tick,1000);
-var ICONS={home:'M3 11l9-7 9 7v9h-6v-6H9v6H3z',shop:'M5 8h14l-1 12H6zM9 8V7a3 3 0 016 0v1',sell:'M12 4v16M4 12h16',roulette:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 3v18M3 12h18',profile:'M12 4a4 4 0 100 8 4 4 0 000-8zM4 20c1-6 15-6 16 0'};
-Object.keys(ICONS).forEach(function(id){var b=$('n_'+id),s=b.querySelector('svg');s.innerHTML='<path d="'+ICONS[id]+'"/>';});
+var D=' fill="currentColor" fill-opacity="0.2"';
+var ICONS={
+ home:'<path'+D+' d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 19z"/><path d="M9.5 20.5v-5a2.5 2.5 0 015 0v5M2.5 11.8L12 4l9.5 7.8"/>',
+ shop:'<path'+D+' d="M5 8.5h14l1 10.5a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 19z"/><path d="M8.5 11V7a3.5 3.5 0 017 0v4M7.5 14v3"/>',
+ sell:'<path d="M12 5v14M5 12h14"/>',
+ roulette:'<circle'+D+' cx="12" cy="13" r="8.5"/><path d="M12 4.5v17M4.6 8.8l14.8 8.4M4.6 17.2l14.8-8.4"/><circle cx="12" cy="13" r="2.2" fill="currentColor"/><path d="M10 1.5h4L12 5z" fill="currentColor"/>',
+ profile:'<circle'+D+' cx="12" cy="8" r="4.2"/><path'+D+' d="M4 20.5c.6-4.3 4-6 8-6s7.4 1.7 8 6z"/>'
+};
+Object.keys(ICONS).forEach(function(id){$('n_'+id).querySelector('svg').innerHTML=ICONS[id];});
 if(q.get('banned')==='1'){
  send=function(){};
  var ban=document.createElement('div');ban.id='banScreen';
