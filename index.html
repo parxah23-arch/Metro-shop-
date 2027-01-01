@@ -194,6 +194,16 @@ nav svg{fill:none;stroke-width:2}
 nav button.on{background:radial-gradient(ellipse at 50% 0,rgba(245,158,11,.38),transparent 72%)}
 nav button.on svg [fill-opacity]{fill-opacity:.45}
 #n_sell svg{stroke-width:3.4;box-shadow:0 0 0 3px #0f1525,0 0 0 4.5px rgba(245,158,11,.55),0 0 22px rgba(245,158,11,.55)}
+.full6{grid-column:1/-1;position:relative;display:block;width:100%;height:150px;overflow:hidden;border-radius:20px;border:1px solid rgba(245,158,11,.4);background:linear-gradient(135deg,#6b4309,#161522 75%);text-align:left}
+.full6 img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.full6:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(7,11,20,.05) 35%,rgba(7,11,20,.92) 100%)}
+.full6 span{position:absolute;z-index:1;left:14px;right:14px;bottom:12px;font-size:18px;font-weight:800;text-shadow:0 1px 6px #000}
+.full6 small{display:block;margin-top:3px;font-size:12px;font-weight:400;color:#d5d9e4}
+.seg{display:flex;gap:4px;padding:4px;margin-bottom:12px;border-radius:999px;background:#0d121f;border:1px solid rgba(255,255,255,.08)}
+.seg button{flex:1;padding:10px 4px;border-radius:999px;font-size:13px;font-weight:700;color:#94a3b8}
+.seg button.on{background:#f59e0b;color:#1c1403}
+.empty{text-align:center}
+#pOpts .secs .chip:nth-child(5){grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -248,7 +258,7 @@ function imageError(img){
 <section class="page" id="shop">
 <h1>Магазин</h1>
 <div class="grid" id="tiles"></div>
-<div id="catalog"><button class="chip" onclick="openCat(null)">← Все разделы</button><h3 id="catName"></h3><div id="list"></div></div>
+<div id="catalog"><button class="chip" onclick="back()">← Назад</button><h3 id="catName"></h3><div id="list"></div></div>
 </section>
 <section class="page" id="sell">
 <h1>Выставить вещь</h1>
@@ -351,11 +361,12 @@ function submitForm(k){
  send({type:k,answers:a},FORMS[k][0],shut);
 }
 var BUFFS=['Без бафов','1 баф','2 бафа','3 бафа','4 бафа'],QUAL=['Кобра','Высшего качества','Стальной фронт'];
-var SECS=['Вещи и Ф6','Сопроводы','Ножи','Фарм валюты'];
+var SECS=['Вещи и Ф6','Сопроводы','Ножи','Фарм валюты','Комплект Фул 6'];
 var OPT={map:['3 карта','5 карта','7 карта','8 карта','10 карта'],fmt:['Обычный рейд','С гарантией выноса'],knife:['Нож-бабочка','Керамбит','Меч','Другой нож'],cond:['Скин / без дефектов','Редкий'],amt:['1 млн','3 млн','5 млн','10 млн','Свой объём'],way:['Передача лутом','Фарм в рейде']};
 var st={s:0,g:0,t:0,i:0,b:0,q:0,map:0,fmt:0,knife:0,cond:0,amt:0,way:0};
 function sellParts(){
  var v=function(k){return OPT[k][st[k]];};
+ if(st.s===4)return{key:'full6|'+(st.g?'common':'gold')+'|Комплект Фул 6',name:'Комплект Фул 6 (Шлем + Броня + Рюкзак + MK14) • '+(st.g?'Обычный':'Золотой')+' • '+BUFFS[st.b],details:BUFFS[st.b]};
  if(st.s===1)return{key:'escort|'+v('map'),name:'Сопровод • '+v('map')+' • '+v('fmt'),details:v('fmt')};
  if(st.s===2)return{key:'knives|'+v('knife'),name:v('knife')+' • '+v('cond'),details:v('cond')};
  if(st.s===3){var amount=st.amt===4?($('pCustom').value||'').trim():v('amt');return{key:'farm|'+amount,name:'Метровалюта '+(amount||'…')+' • '+v('way'),details:v('way'),empty:!amount};}
@@ -372,6 +383,7 @@ function drawSell(){
  try{
   var box=$('pOpts'),custom=$('pCustom'),h=sellRow('s',SECS,'secs');
   if(st.s===0)h+=sellRow('g',['Золото','Обычный'])+sellRow('t',['Оружие','Одежда и вещи'])+sellRow('i',MODELS[st.t?'c':'w'])+(st.g?sellRow('q',QUAL):sellRow('b',BUFFS));
+  if(st.s===4)h+=sellRow('g',['Золотой','Обычный'])+sellRow('b',BUFFS);
   if(st.s===1)h+=sellRow('map',OPT.map)+sellRow('fmt',OPT.fmt)+'<div class="box muted"><b>Что гарантируется:</b> сопровождение до точки выхода, прикрытие в бою, помощь со сбором лута и удержание оплаты в холде до подтверждения.<br><br><b>Что не гарантируется:</b> сохранность вещей при нарушении команд сопровождающего, самовольном выходе из группы или отсутствии записи экрана до входа в рейд.</div>';
   if(st.s===2)h+=sellRow('knife',OPT.knife)+sellRow('cond',OPT.cond);
   if(st.s===3)h+=sellRow('amt',OPT.amt)+sellRow('way',OPT.way);
@@ -445,6 +457,26 @@ function pic(name){return '<img src="'+name+'.jpg" alt="" decoding="async" loadi
 function eagerFirst(root){[].slice.call(root.querySelectorAll('img'),0,4).forEach(function(img){img.setAttribute('fetchpriority','high');img.setAttribute('loading','eager');});}
 function cartBtn(id){return '<button class="chip on" onclick="event.stopPropagation();add('+arg(id)+',1);toast(\'Добавлено в корзину\')">В корзину</button>';}
 
+function back(){
+ if(cat===1&&grade){if(type){type=null;model=null;}else grade=null;shop();window.scrollTo(0,0);}
+ else openCat(null);
+}
+function emptyCard(label,action){
+ var d=document.createElement('div');d.className='box empty';
+ d.innerHTML='<p class="muted">Пока нет предложений</p>'+btn(label,'');
+ d.querySelector('button').onclick=action;
+ return d;
+}
+var fullGrade='gold';
+function fullTab(g){fullGrade=g;shop();haptic();}
+function renderFull(){
+ var box=$('list');
+ box.innerHTML='<div class="seg">'+[['gold','Золотой Фул 6'],['common','Обычный Фул 6']].map(function(x){return btn(x[1],'fullTab('+arg(x[0])+')',x[0]===fullGrade?'on':'off');}).join('')+'</div>';
+ var found=lotsFor('full6|'+fullGrade+'|Комплект Фул 6');
+ found.forEach(function(l){box.appendChild(lotCard(l));});
+ if(!found.length)box.appendChild(emptyCard('Выставить комплект',function(){st.s=4;st.g=fullGrade==='gold'?0:1;go('sell');}));
+ watch();
+}
 function openCat(i){cat=i;grade=type=model=null;tab=0;shop();window.scrollTo(0,0);}
 function pick(g,t,md){grade=g;type=t;model=md;shop();}
 function setTab(i){tab=i;shop();}
@@ -460,18 +492,17 @@ function shop(){
  var open=cat!==null,h='';
  $('tiles').style.display=open?'none':'grid';$('catalog').style.display=open?'block':'none';
  if(!open){watch();return;}
- $('catName').textContent=CATS[cat][0];
+ $('catName').textContent=cat===4?'Комплект Фул 6':CATS[cat][0];
  var items=ITEMS.filter(function(x){return x.c===cat;});
+ if(cat===4){renderFull();return;}
  if(cat===0){
-  h='<div class="box glass muted">Команда опытных сопровождающих проведёт тебя по карте и поможет вынести лут. Не получилось с первого раза — компенсируем вещи и переиграем.</div><div class="chips">'+chips(['Классические','Акции'],tab,'setTab')+'</div>';
-  h+=tab?'<div class="box">Актуальные акции и пакеты рейдов уточняются у оператора'+btn('Перейти в поддержку','form(\'support\')')+'</div>':items.map(lot).join('');
+  h=items.map(lot).join('');
  }else if(cat!==1){h=items.map(lot).join('');
  }else if(!grade){
   h='<div class="grid">'+sq('Золотые','1–4 особых свойства','tier-gold','gold','pick(\'gold\',null,null)')+sq('Обычные','База, СФ и Кобра','tier-common','red','pick(\'common\',null,null)')+'</div>';
  }else{
   var g=arg(grade),cls=grade==='gold'?'gold':'red';
-  h=btn(type?'← Назад к типам':'← Назад к грейдам',type?'pick('+g+',null,null)':'pick(null,null,null)','chip')+'<br><br>';
-  if(grade==='gold')h+='<div class="box muted">Особых свойств: от 1 до 4, вплоть до МАКС.</div>';
+  h='';
   if(!type)h+='<div class="grid">'+sq('Оружие','Выбор модели','sub-weapons-'+grade,cls,'pick('+g+',\'w\',null)')+sq('Одежда и вещи','Шлемы, броня, рюкзаки','tier-'+grade,cls,'pick('+g+',\'c\',null)')+'</div>';
   else{
    h+='<div class="chips">'+MODELS[type].map(function(n){return btn(n,'pick('+g+','+arg(type)+','+arg(n)+')','chip'+(n===model?' on':''));}).join('')+'</div>';
@@ -567,12 +598,7 @@ function stock(){
  while(row.nextSibling)box.removeChild(row.nextSibling);
  var found=lotsFor(key);
  if(found.length)return found.forEach(function(l){box.appendChild(lotCard(l));});
- variants().forEach(function(n){
-  var d=document.createElement('div');d.className='box pos';
-  d.innerHTML='<b>'+n+'</b>'+stockHtml([]);
-  d.onclick=function(){openPos(key,n,'',[]);};
-  box.appendChild(d);
- });
+ box.appendChild(emptyCard('Выставить вещь',function(){go('sell');}));
 }
 
 function openItem(id){
@@ -781,6 +807,9 @@ function spin(){
  },7700);
 }
 topics();basket();go('home');
+var full=document.createElement('button');full.className='full6';
+full.innerHTML='<img src="full6.jpg" alt="" decoding="async" loading="lazy" data-name="full6" onerror="imageError(this)"><span>Комплект Фул 6<small>Шлем • Броня • Рюкзак • MK14</small></span>';
+full.onclick=function(){openCat(4);};$('tiles').appendChild(full);
 $('n_roulette').insertAdjacentHTML('beforeend','<em id="freeBadge">Бесплатно</em>');
 tick();setInterval(tick,1000);
 var D=' fill="currentColor" fill-opacity="0.2"';
