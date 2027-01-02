@@ -194,18 +194,15 @@ nav svg{fill:none;stroke-width:2}
 nav button.on{background:radial-gradient(ellipse at 50% 0,rgba(245,158,11,.38),transparent 72%)}
 nav button.on svg [fill-opacity]{fill-opacity:.45}
 #n_sell svg{stroke-width:3.4;box-shadow:0 0 0 3px #0f1525,0 0 0 4.5px rgba(245,158,11,.55),0 0 22px rgba(245,158,11,.55)}
-.full6{grid-column:1/-1;position:relative;display:block;width:100%;height:150px;overflow:hidden;border-radius:20px;border:1px solid rgba(245,158,11,.4);background:linear-gradient(135deg,#6b4309,#161522 75%);text-align:left}
-.full6 img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
-.full6:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(7,11,20,.05) 35%,rgba(7,11,20,.92) 100%)}
-.full6 span{position:absolute;z-index:1;left:14px;right:14px;bottom:12px;font-size:18px;font-weight:800;text-shadow:0 1px 6px #000}
-.full6 small{display:block;margin-top:3px;font-size:12px;font-weight:400;color:#d5d9e4}
+.full6{grid-column:1/-1;position:relative;display:flex;align-items:center;width:100%;height:150px;overflow:hidden;border-radius:20px;border:1px solid rgba(245,158,11,.24);background:linear-gradient(110deg,#0b101d 0%,#0f1627 46%,#181a24 100%);text-align:left}
+.full6 img.f6fg{position:absolute;right:0;top:0;width:64%;height:100%;object-fit:cover;object-position:center;pointer-events:none;-webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.85) 28%,#000 52%);mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.85) 28%,#000 52%)}
+.full6 span{position:relative;z-index:2;display:block;max-width:56%;padding:18px;font-size:18px;font-weight:800;line-height:1.25;text-shadow:0 1px 6px #000}
+.full6 small{display:block;margin-top:6px;font-size:12px;font-weight:400;line-height:1.4;color:#d5d9e4}
 .seg{display:flex;gap:4px;padding:4px;margin-bottom:12px;border-radius:999px;background:#0d121f;border:1px solid rgba(255,255,255,.08)}
 .seg button{flex:1;padding:10px 4px;border-radius:999px;font-size:13px;font-weight:700;color:#94a3b8}
 .seg button.on{background:#f59e0b;color:#1c1403}
 .empty{text-align:center}
 #pOpts .secs .chip:nth-child(5){grid-column:1/-1}
-.full6 img.f6bg{object-fit:cover;filter:blur(14px) brightness(.4);transform:scale(1.08)}
-.full6 img.f6fg{object-fit:contain;object-position:center;padding:6px 10px 28px 10px}
 #reviewsRow{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;-webkit-overflow-scrolling:touch}
 .review{flex:none;max-width:240px;padding:9px 12px;border-radius:14px;font-size:12px;background:rgba(22,30,49,.9);border:1px solid rgba(255,255,255,.08);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .review i{font-style:normal;color:#fbbf24;margin-right:6px}
@@ -260,8 +257,8 @@ function imageError(img){
 </div>
 </div>
 <div class="box glass faq rv" id="faq"><h3>Часто задаваемые вопросы (FAQ)</h3></div>
-<div class="box rv"><b>Поддержка клиентов</b><div class="muted">Ежедневно до 22:00 МСК</div><div class="chips" id="topics"></div><button class="main" onclick="form('support')">Написать в поддержку</button></div>
-<footer class="rv"><button class="support" onclick="openLink(SUPPORT_URL,true)">Поддержка: @Legenda_555</button><br><button onclick="doc('terms')">Пользовательское соглашение</button> • <button onclick="doc('privacy')">Политика конфиденциальности</button></footer>
+<div class="box rv"><b>Поддержка клиентов</b><div class="muted">Ежедневно до 22:00 МСК</div><div class="chips" id="topics"></div><button class="main" onclick="openSupport(true)">Написать в поддержку</button></div>
+<footer class="rv"><button class="support" onclick="openSupport()">Поддержка: @Legenda_555</button><br><button onclick="doc('terms')">Пользовательское соглашение</button> • <button onclick="doc('privacy')">Политика конфиденциальности</button></footer>
 </section>
 <section class="page" id="shop">
 <h1>Магазин</h1>
@@ -357,15 +354,28 @@ var FORMS={
 };
 var TOPICS=['Оплата на карту','Выдача в рейде','Вопрос по заказу'],SELL=['Золотая / Fabled','Броня и шлем Ф6','Оружие','Ножи'];
 function topics(){$('topics').innerHTML=chips(TOPICS,topic,'setTopic');}
-function setTopic(i){topic=i;topics();}
+function setTopic(i){topicChosen=true;topic=i;topics();}
 function form(k){
  var f=FORMS[k];
  show('<h3>'+f[0]+'</h3>'+f[1].map(function(l,i){return '<textarea id="f'+i+'" rows="1" maxlength="400" placeholder="'+l+'">'+(k==='support'&&!i?TOPICS[topic]:'')+'</textarea>';}).join('')+btn('Отправить заявку','submitForm(\''+k+'\')'));
 }
 var SUPPORT_URL='https://'+'t.me/Legenda_555';
-function supportLink(){return '<button class="ghost wide support" onclick="openLink(SUPPORT_URL,true)">Поддержка: @Legenda_555</button>';}
+function supportLink(){return '<button class="ghost wide support" onclick="openSupport()">Поддержка: @Legenda_555</button>';}
 var baseForm=form;
-form=function(k){baseForm(k);if(k==='support')$('sheet').lastChild.insertAdjacentHTML('beforebegin',supportLink());};
+form=function(k){if(k==='support')return openSupport();baseForm(k);};
+var topicChosen=false;
+function openSupport(withTopic){
+ haptic();
+ var url=SUPPORT_URL+(withTopic||topicChosen?'?text='+encodeURIComponent(TOPICS[topic]):'');
+ var app=window.Telegram&&window.Telegram.WebApp;
+ try{
+  if(app&&app.platform!=='unknown'&&typeof app.openTelegramLink==='function'){app.openTelegramLink(url);return;}
+ }catch(e){}
+ try{
+  var opened=window.open(url,'_blank');
+  if(opened)opened.opener=null;else location.href=url;
+ }catch(e){location.href=url;}
+}
 function submitForm(k){
  var a={},empty=false;
  FORMS[k][1].forEach(function(l,i){a[l]=$('f'+i).value.trim();if(!a[l])empty=true;});
@@ -855,6 +865,7 @@ function spin(){
  },7700);
 }
 topics();basket();go('home');
+$('faq').insertAdjacentHTML('beforeend',supportLink());
 var SYNC_URL=''; /* адрес сервера, отдающего JSON {lots:[],reviews:[],spin_reset:0} */
 var reviews=dec('reviews'),lastSync='';
 function renderReviews(){
@@ -891,7 +902,7 @@ window.addEventListener('focus',sync);
 document.addEventListener('visibilitychange',sync);
 try{tg.onEvent('activated',sync);}catch(e){}
 var full=document.createElement('button');full.className='full6';
-full.innerHTML='<img class="f6bg" src="full6.jpg" alt="" data-name="full6" onerror="imageError(this)"><img class="f6fg" src="full6.jpg" alt="" data-name="full6" onerror="imageError(this)"><span>Комплект Фул 6<small>Шлем • Броня • Рюкзак • MK14</small></span>';
+full.innerHTML='<img class="f6fg" src="full6.jpg" alt="" data-name="full6" onerror="imageError(this)"><span>Комплект Фул 6<small>Шлем • Броня • Рюкзак • MK14</small></span>';
 full.onclick=function(){openCat(4);};$('tiles').appendChild(full);
 $('n_roulette').insertAdjacentHTML('beforeend','<em id="freeBadge">Бесплатно</em>');
 tick();setInterval(tick,1000);
