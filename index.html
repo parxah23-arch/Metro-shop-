@@ -358,10 +358,15 @@ function fullName(){
   return name||(u.username||user.username?('@'+(u.username||user.username)):'');
 }
 var avatarUrl='';
+function getAvatarKey(){
+  var u=tgUser()||{};
+  var params=new URLSearchParams(location.search);
+  return 'avatar_url_'+String(u.id||user.id||params.get('id')||params.get('uid')||'');
+}
 function getAvatarUrl(){
   var u=tgUser()||{};
   var params=new URLSearchParams(location.search);
-  var key='avatar_url_'+String(u.id||user.id||params.get('id')||params.get('uid')||'');
+  var key=getAvatarKey();
   var fresh=u.photo_url||user.photo_url||params.get('photo')||params.get('photo_url')||'';
   if(/^https?:\/\//.test(fresh)){
     avatarUrl=fresh;
@@ -375,21 +380,25 @@ function getAvatarUrl(){
   }catch(e){}
   return avatarUrl;
 }
+function avatarFail(img,letter){
+  avatarUrl='';
+  try{localStorage.removeItem(getAvatarKey());}catch(e){}
+  if(img&&img.parentNode)img.parentNode.textContent=letter;
+}
 function renderAvatar(el,name){
   var url=getAvatarUrl();
   var letter=(Array.from(String(name||'').trim())[0]||'И').toUpperCase();
   if(/['"\\&<>]/.test(letter))letter='И';
   if(!url){el.textContent=letter;return;}
-  el.innerHTML='<img src="'+esc(url)+'" alt="">';
-  var img=el.querySelector('img');
-  if(img){img.onerror=function(){avatarUrl='';el.textContent=letter;};}
+  el.innerHTML='<img src="'+esc(url)+'" alt="" referrerpolicy="no-referrer" onerror="avatarFail(this,\''+letter+'\')">';
+}
+function avatar(cls){
+  var el=document.createElement('span');
+  el.className='ava '+(cls||'');
+  renderAvatar(el,fullName());
+  return el.outerHTML;
 }
 
-function avatar(cls){
- var el=document.createElement('span');el.className='ava '+cls;
- renderAvatar(el,fullName());
- return el.outerHTML;
-}
 function validUid(v){return /^\d{5,15}$/.test(v);}
 function openLink(url,isTg){haptic();try{if(tg.platform!=='unknown'){if(isTg)tg.openTelegramLink(url);else tg.openLink(url);return;}}catch(e){}window.open(url,'_blank');}
 
