@@ -350,20 +350,26 @@ function chips(list,cur,fn){return list.map(function(x,i){return btn(x,fn+'('+i+
 function rub(){return balance.toLocaleString('ru-RU')+' ₽';}
 function tgUser(){var app=window.Telegram&&window.Telegram.WebApp;return (app&&app.initDataUnsafe&&app.initDataUnsafe.user)||{};}
 function fullName(){
- var u=tgUser(),name=[u.first_name,u.last_name].filter(Boolean).join(' ').trim();
- return name||String(new URLSearchParams(location.search).get('name')||'').trim();
+  var u=tgUser()||{};
+  var q=new URLSearchParams(location.search);
+  var f=u.first_name||user.first_name||q.get('first_name')||q.get('name')||'';
+  var l=u.last_name||user.last_name||q.get('last_name')||'';
+  var name=[f,l].filter(Boolean).join(' ').trim();
+  return name||(u.username||user.username?('@'+(u.username||user.username)):'');
 }
-var avatarUrl=null;
+var avatarUrl='';
 function getAvatarUrl(){
- if(avatarUrl!==null)return avatarUrl;
- var params=new URLSearchParams(location.search),u=tgUser();
- var key='avatar_url_'+String(u.id||params.get('uid')||params.get('user_id')||params.get('id')||'guest');
- var url=u.photo_url||params.get('photo')||'';
- if(!url){try{url=localStorage.getItem(key)||'';}catch(e){}}
- avatarUrl=/^https?:\/\//.test(url)?url:'';
- if(avatarUrl){try{localStorage.setItem(key,avatarUrl);}catch(e){}}
- return avatarUrl;
+  if(avatarUrl)return avatarUrl;
+  var u=tgUser()||{};
+  var params=new URLSearchParams(location.search);
+  var key='avatar_url_'+String(u.id||user.id||params.get('id')||'');
+  var url=u.photo_url||user.photo_url||params.get('photo')||params.get('photo_url')||'';
+  if(!url){try{url=localStorage.getItem(key)||'';}catch(e){}}
+  avatarUrl=/^https?:\/\//.test(url)?url:'';
+  if(avatarUrl){try{localStorage.setItem(key,avatarUrl);}catch(e){}}
+  return avatarUrl;
 }
+
 function renderAvatar(el,name){
  var url=getAvatarUrl(),letter=(Array.from(String(name||'').trim())[0]||'И').toUpperCase();
  if(/['"\\&<>]/.test(letter))letter='И';
