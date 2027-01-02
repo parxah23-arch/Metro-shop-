@@ -209,9 +209,38 @@ nav button.on svg [fill-opacity]{fill-opacity:.45}
 .empty-review{flex:1;max-width:none;white-space:normal;text-align:center;color:#94a3b8}
 button.support{color:#fbbf24}
 </style>
+<script>
+window.__imgCache=window.__imgCache||[];
+function preloadImages(){
+ if(window.__imgCache.length)return;
+ ['splash.jpg','logo-metro.png','logo-pubg.png','icon-telegram.png','icon-tiktok.png','escort.jpg','armor.jpg','knives.jpg','boosts.jpg','full6.jpg','knife-butterfly.jpg','knife-karambit.jpg','knife-sword.jpg','map-3.jpg','map-5.jpg','map-7.jpg','map-8.jpg','reviews.jpg','roulette.jpg','sell.jpg','sub-weapons-common.jpg','sub-weapons-gold.jpg','tier-common.jpg','tier-gold.jpg'].forEach(function(src){
+  var img=new Image();img.src=src;window.__imgCache.push(img);
+  if(img.decode)img.decode().catch(function(){});
+ });
+}
+preloadImages();
+document.addEventListener('DOMContentLoaded',preloadImages);
+</script>
+<script>
+(function(){
+ window.__imgCache=[];
+ var files=['splash.jpg','logo-metro.png','logo-pubg.png','icon-telegram.png','icon-tiktok.png','escort.jpg','armor.jpg','knives.jpg','boosts.jpg','full6.jpg','knife-butterfly.jpg','knife-karambit.jpg','knife-sword.jpg','map-3.jpg','map-5.jpg','map-7.jpg','map-8.jpg','reviews.jpg','roulette.jpg','sell.jpg','sub-weapons-common.jpg','sub-weapons-gold.jpg','tier-common.jpg','tier-gold.jpg'];
+ var started=false;
+ function preload(){
+  if(started)return;started=true;
+  files.forEach(function(src){
+   var img=new Image();img.decoding='async';img.src=src;
+   window.__imgCache.push(img);
+   if(img.decode)img.decode().catch(function(){});
+  });
+ }
+ preload();
+ document.addEventListener('DOMContentLoaded',preload);
+})();
+</script>
 </head>
 <body>
-<div id="splash"><div class="sbg"></div><img class="sfg" src="splash.jpg" alt="" onerror="this.style.display='none'"><div class="vig"></div><div class="stx"><h2>DEFOLT STORE</h2><small>Metro Royale • P2P Market</small><i></i></div></div>
+<div id="splash"><div class="sbg"></div><img fetchpriority="high" decoding="async" class="sfg" src="splash.jpg" alt="" onerror="this.style.display='none'"><div class="vig"></div><div class="stx"><h2>DEFOLT STORE</h2><small>Metro Royale • P2P Market</small><i></i></div></div>
 <script>
 setTimeout(function(){var s=document.getElementById('splash');if(s)s.style.display='none';},1100);
 function imageError(img){
@@ -226,8 +255,8 @@ function imageError(img){
 </script>
 <header id="top">
 <div class="logos" onclick="openLink(TG_URL,true)">
-<span class="emb"><img src="logo-metro.png" alt="METRO ROYALE" data-name="logo-metro" onerror="imageError(this)"><b>M</b></span>
-<span class="emb"><img src="logo-pubg.png" alt="PUBG MOBILE" data-name="logo-pubg" onerror="imageError(this)"><b>PUBG</b></span>
+<span class="emb"><img fetchpriority="high" decoding="async" src="logo-metro.png" alt="METRO ROYALE" data-name="logo-metro" onerror="imageError(this)"><b>M</b></span>
+<span class="emb"><img fetchpriority="high" decoding="async" src="logo-pubg.png" alt="PUBG MOBILE" data-name="logo-pubg" onerror="imageError(this)"><b>PUBG</b></span>
 </div>
 <div class="wallet"><div class="capsule"><em></em><span id="sum"></span><button class="pay" aria-label="Пополнить" onclick="money('topup')">+</button></div><button id="cartBtn" aria-label="Корзина" onclick="go('cart')"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10l2.5-8H6.5M9 20h.01M17 20h.01"/></svg><i id="count"></i></button><button id="avaBtn" aria-label="Профиль" onclick="go('profile')"></button></div>
 </header>
@@ -252,8 +281,8 @@ function imageError(img){
 <div class="box glass rv">
 <b>Наши сообщества</b>
 <div class="social">
-<button onclick="openLink(TG_URL,true)"><img src="icon-telegram.png" alt="" data-name="icon-telegram" onerror="imageError(this)">Telegram-канал<small>Промокоды, наличие и выносы</small></button>
-<button onclick="openLink(TIKTOK_URL)"><img src="icon-tiktok.png" alt="" data-name="icon-tiktok" onerror="imageError(this)">TikTok<small>Нарезки рейдов и обзоры</small></button>
+<button onclick="openLink(TG_URL,true)"><img fetchpriority="high" decoding="async" src="icon-telegram.png" alt="" data-name="icon-telegram" onerror="imageError(this)">Telegram-канал<small>Промокоды, наличие и выносы</small></button>
+<button onclick="openLink(TIKTOK_URL)"><img fetchpriority="high" decoding="async" src="icon-tiktok.png" alt="" data-name="icon-tiktok" onerror="imageError(this)">TikTok<small>Нарезки рейдов и обзоры</small></button>
 </div>
 </div>
 <div class="box glass faq rv" id="faq"><h3>Часто задаваемые вопросы (FAQ)</h3></div>
@@ -324,11 +353,40 @@ function fullName(){
  var u=tgUser(),name=[u.first_name,u.last_name].filter(Boolean).join(' ').trim();
  return name||String(new URLSearchParams(location.search).get('name')||'').trim();
 }
+var avatarUrl=null;
+function getAvatarUrl(){
+ if(avatarUrl!==null)return avatarUrl;
+ var params=new URLSearchParams(location.search),u=tgUser();
+ var key='avatar_url_'+String(u.id||params.get('uid')||params.get('user_id')||params.get('id')||'guest');
+ var url=u.photo_url||params.get('photo')||'';
+ if(!url){try{url=localStorage.getItem(key)||'';}catch(e){}}
+ avatarUrl=/^https?:\/\//.test(url)?url:'';
+ if(avatarUrl){try{localStorage.setItem(key,avatarUrl);}catch(e){}}
+ return avatarUrl;
+}
+function renderAvatar(el,name){
+ var url=getAvatarUrl(),letter=(Array.from(String(name||'').trim())[0]||'И').toUpperCase();
+ if(/['"\\&<>]/.test(letter))letter='И';
+ el.innerHTML=url?'<img src="'+esc(url)+'" alt="" decoding="async" fetchpriority="high" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block" onerror="this.parentNode.textContent=\''+letter+'\'">':letter;
+}
+var avatarUrl=(function(){
+ var params=new URLSearchParams(location.search),u=tgUser();
+ var id=String(u.id||params.get('uid')||params.get('user_id')||params.get('id')||''),url=u.photo_url||params.get('photo')||'';
+ try{
+  if(!url&&id)url=localStorage.getItem('avatar_url_'+id)||'';
+  if(url.indexOf('http')===0&&id)localStorage.setItem('avatar_url_'+id,url);
+ }catch(e){}
+ return url.indexOf('http')===0?url:'';
+})();
+function renderAvatar(el,name){
+ var letter=(Array.from(String(name||'').trim())[0]||'И').toUpperCase();
+ if(!avatarUrl){el.textContent=letter;return;}
+ el.innerHTML='<img src="'+esc(avatarUrl)+'" alt="" decoding="async" fetchpriority="high" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block" data-l="'+esc(letter)+'" onerror="this.parentNode.textContent=this.getAttribute(\'data-l\')">';
+}
 function avatar(cls){
- var url=tgUser().photo_url||new URLSearchParams(location.search).get('photo')||'';
- var letter=(Array.from(fullName())[0]||'И').toUpperCase();
- var img=url?'<img src="'+esc(url)+'" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'inline\'">':'';
- return '<span class="ava '+cls+'">'+img+'<span'+(img?' style="display:none"':'')+'>'+esc(letter)+'</span></span>';
+ var el=document.createElement('span');el.className='ava '+cls;
+ renderAvatar(el,fullName());
+ return el.outerHTML;
 }
 function validUid(v){return /^\d{5,15}$/.test(v);}
 function openLink(url,isTg){haptic();try{if(tg.platform!=='unknown'){if(isTg)tg.openTelegramLink(url);else tg.openLink(url);return;}}catch(e){}window.open(url,'_blank');}
@@ -479,8 +537,8 @@ function byId(id){return ITEMS.filter(function(x){return x.id===id;})[0];}
 function disc(s){var c=PROMO_CODES[promo];return !c?s:c.percent?Math.round(s*(100-c.percent)/100):Math.max(0,s-c.minus);}
 function price(s){return (disc(s)<s?'<span class="old">'+s+' ₽</span>':'')+disc(s)+' ₽';}
 function arg(v){return '\''+v+'\'';}
-function pic(name){return '<img src="'+name+'.jpg" alt="" decoding="async" loading="lazy" data-name="'+name+'" onerror="imageError(this)">';}
-function eagerFirst(root){[].slice.call(root.querySelectorAll('img'),0,4).forEach(function(img){img.setAttribute('fetchpriority','high');img.setAttribute('loading','eager');});}
+function pic(name){return '<img fetchpriority="high" decoding="async" src="'+name+'.jpg" alt="" decoding="async" data-name="'+name+'" onerror="imageError(this)">';}
+function eagerFirst(root){[].forEach.call(root.querySelectorAll('img'),function(img){img.setAttribute('decoding','async');img.setAttribute('fetchpriority','high');});}
 function cartBtn(id){return '<button class="chip on" onclick="event.stopPropagation();add('+arg(id)+',1);toast(\'Добавлено в корзину\')">В корзину</button>';}
 
 function back(){
@@ -907,7 +965,7 @@ window.addEventListener('focus',sync);
 document.addEventListener('visibilitychange',sync);
 try{tg.onEvent('activated',sync);}catch(e){}
 var full=document.createElement('button');full.className='full6';
-full.innerHTML='<img class="f6fg" src="full6.jpg" alt="" data-name="full6" onerror="imageError(this)"><span>Комплект Фул 6<small>Шлем • Броня • Рюкзак • MK14</small></span>';
+full.innerHTML='<img fetchpriority="high" decoding="async" class="f6fg" src="full6.jpg" alt="" data-name="full6" decoding="async" fetchpriority="high" onerror="imageError(this)"><span>Комплект Фул 6<small>Шлем • Броня • Рюкзак • MK14</small></span>';
 full.onclick=function(){openCat(4);};$('tiles').appendChild(full);
 $('n_roulette').insertAdjacentHTML('beforeend','<em id="freeBadge">Бесплатно</em>');
 tick();setInterval(tick,1000);
@@ -926,8 +984,6 @@ if(q.get('banned')==='1'){
  ban.innerHTML='<div>Аккаунт заблокирован администрацией. Доступ к магазину и сделкам закрыт.</div>';
  document.body.appendChild(ban);document.body.classList.add('banned');
 }
-function preload(){setTimeout(function(){['escort','armor','knives','boosts'].forEach(function(n){new Image().src=n+'.jpg';});},400);}
-if(document.readyState==='complete')preload();else window.addEventListener('load',preload);
 if(q.get('tab')==='profile')go('profile');
 </script>
 </body>
