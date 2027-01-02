@@ -1,6 +1,8 @@
 import asyncio
 import json
 import os
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
 from aiogram import Bot, Dispatcher, F
 from aiogram.enums import ChatMemberStatus
 from aiogram.filters import CommandStart
@@ -8,9 +10,14 @@ from aiogram.types import (
     CallbackQuery,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
+    KeyboardButton,
     Message,
+    ReplyKeyboardMarkup,
+    User,
     WebAppInfo,
 )
+
+from avatar_webapp import webapp_url
 
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 ADMIN_ID = int(os.environ["ADMIN_ID"])
@@ -36,6 +43,8 @@ LOCK_TEXT = (
     "а затем нажмите кнопку «Я подписался»."
 )
 
+OPEN_TEXT = "Доступ открыт. Нажмите кнопку внизу, чтобы открыть магазин."
+
 
 async def is_subscribed(user_id: int) -> bool:
     try:
@@ -54,16 +63,36 @@ def subscribe_keyboard() -> InlineKeyboardMarkup:
     )
 
 
-def shop_keyboard() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(
-                    text="Открыть DEFOLT STORE",
-                    web_app=WebAppInfo(url=WEBAPP_URL),
-                )
-            ]
-        ]
+def add_user_params(url: str, user: User) -> str:
+    """Добавляет к ссылке данные пользователя, сохраняя остальные параметры."""
+    extra = {
+        "id": str(user.id),
+        "uid": str(user.id),
+        "name": user.full_name,
+        "username": user.username or "",
+    }
+    parts = urlsplit(url)
+    query = [
+        (key, value)
+        for key, value in parse_qsl(parts.query, keep_blank_values=True)
+        if key not in extra
+    ]
+    query.extend(extra.items())
+    return urlunsplit(parts._replace(query=urlencode(query)))
+
+
+async def shop_keyboard(user: User) -> ReplyKeyboardMarkup:
+    # Фото скачивается в отдельном потоке, чтобы не останавливать бота
+    url = await asyncio.to_thread(
+        webapp_url, add_user_params(WEBAPP_URL, user), user.id, BOT_TOKEN
+    )
+    # sendData работает только из кнопки обычной (нижней) клавиатуры
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text="Открыть DEFOLT STORE", web_app=WebAppInfo(url=url))]
+        ],
+        resize_keyboard=True,
+        is_persistent=True,
     )
 
 
@@ -78,8 +107,8 @@ async def cmd_start(message: Message) -> None:
         return
 
     await message.answer(
-        "Доступ открыт. Нажмите кнопку ниже, чтобы открыть магазин.",
-        reply_markup=shop_keyboard(),
+        OPEN_TEXT,
+        reply_markup=await shop_keyboard(message.from_user),
     )
 
 
@@ -93,9 +122,11 @@ async def on_check_sub(callback: CallbackQuery) -> None:
         return
 
     await callback.answer("Доступ открыт")
-    await callback.message.edit_text(
-        "Доступ открыт. Нажмите кнопку ниже, чтобы открыть магазин.",
-        reply_markup=shop_keyboard(),
+    # Нижнюю клавиатуру нельзя добавить редактированием, нужно новое сообщение
+    await callback.message.edit_text("Подписка подтверждена ✅")
+    await callback.message.answer(
+        OPEN_TEXT,
+        reply_markup=await shop_keyboard(callback.from_user),
     )
 
 
@@ -124,7 +155,7 @@ async def on_webapp_data(message: Message) -> None:
     )
     await message.answer(
         "Заявка принята и передана оператору. Ответим до 22:00 МСК.",
-        reply_markup=shop_keyboard(),
+        reply_markup=await shop_keyboard(user),
     )
 
 
