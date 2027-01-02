@@ -416,15 +416,19 @@ function drawSell(){
 }
 function calc(){if(!$('pPrice')||!$('pCalc'))return;var p=+$('pPrice').value||0,pay=Math.round(p*0.85);$('pCalc').textContent='Комиссия площадки 15%: '+(p-pay)+' ₽ • К зачислению на баланс: '+pay+' ₽';}
 function hide(s){return s.replace(/@\w+|t\.me\/\S+|\+?\d[\d\s\-()]{8,}\d/gi,'[скрыто]').trim();}
+var sellBusy=false;
 function sell(){
- var app=window.Telegram&&window.Telegram.WebApp,p=+$('pPrice').value,s=sellParts();
- if(s.empty)return toast('Укажите свой объём');
- if(!(p>0)||p!==Math.floor(p))return toast('Укажите цену целым числом');
- if(p>maxPrice())return toast('Максимальная цена для этой позиции — '+maxPrice()+' ₽');
- if(!app||app.platform==='unknown')return toast('Откройте магазин в Telegram');
- var pay=Math.round(p*0.85);
- var data={type:'p2p_listing',key:hide(s.key),name:hide(s.name),details:s.details,price:p,fee:p-pay,seller_payout:pay,commission_percent:15,max_price:maxPrice(),comment:hide($('pNote').value),num:Date.now().toString(36).toUpperCase()};
- try{app.sendData(JSON.stringify(data));record('№'+data.num+' • Объявление: '+data.name,'Отправлена боту');toast('Отправлено на модерацию');}catch(e){toast('Не удалось отправить');}
+ if(sellBusy)return;
+ var s=sellParts(),p=Number($('pPrice').value),max=maxPrice();
+ if(s.empty||!s.name)return toast('Укажите свой объём');
+ if(!(p>=1)||p!==Math.floor(p))return toast('Укажите цену целым числом от 1 ₽');
+ if(p>max)return toast('Максимальная цена для этой позиции — '+max+' ₽');
+ var graded=st.s===0||st.s===4,pay=Math.round(p*0.85);
+ var data={type:'p2p_listing',key:s.key,name:s.name,price:p,max_price:max,grade:graded?(st.g?'common':'gold'):null,category:SECS[st.s],buffs:st.s===4||(st.s===0&&!st.g)?st.b:0,details:s.details,fee:p-pay,seller_payout:pay,commission_percent:15,comment:$('pNote').value.trim()};
+ sellBusy=true;
+ try{
+  send(data,'Публикация лота',function(){$('pPrice').value='';$('pNote').value='';calc();});
+ }finally{sellBusy=false;}
 }
 function doc(k){
  show(k==='terms'?'<h3>Пользовательское соглашение</h3><p>DEFOLT STORE не связан с разработчиками и издателями PUBG Mobile. Торговля внутриигровыми предметами и услугами за деньги может нарушать правила игры и привести к блокировке аккаунта.</p><p>Условия оплаты, возврата и вывода средств: заполните до запуска.</p>':'<h3>Политика конфиденциальности</h3><p>Мы получаем Telegram ID, имя, username, UID, никнейм и текст заявок, для вывода средств телефон и банк или адрес кошелька.</p><p>Корзина, баланс и история хранятся на вашем устройстве. Контакт для удаления данных: заполните до запуска.</p>');
@@ -745,6 +749,7 @@ $('track').innerHTML=feed+feed;
 $('sum').textContent=rub();$('avaBtn').innerHTML=avatar('');
 lots.forEach(function(l){if(+l.m!==1&&l.q!==0)ITEMS.push({id:'lot'+l.id,lot_id:l.id,sid:l.sid,c:9,n:esc(l.n),p:+l.p,perks:[]});});
 var PRIZES=['Купон 100 ₽','Проигрыш','Скидка 10%','Почти!','Купон 25 ₽','Проигрыш','VIP на лот','Купон 50 ₽','Скидка 25%','Проигрыш'];
+var PRIZE_IDS=['100rub','lose','10pct','almost','25rub','lose','vip24','50rub','25pct','lose'];
 function isLose(i){return PRIZES[i]==='Проигрыш'||PRIZES[i]==='Почти!';}
 var spinSector=/^[0-9]$/.test(q.get('spin')||'')?+q.get('spin'):null,spinning=false;
 var lockedUntil=0,userKey=String((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id)||q.get('uid')||q.get('user_id')||q.get('id')||'guest');
@@ -860,7 +865,7 @@ function spin(){
  },6450);
  setTimeout(function(){
   spinning=false;
-  send({type:'roulette_spin',mode:mode,sector:sector},'Рулетка',function(){save('spin_pending_'+userKey,null);});
+  send({type:'roulette_spin',mode:mode,sector:sector,prize:PRIZE_IDS[sector]},'Рулетка',function(){save('spin_pending_'+userKey,null);});
   tick();
  },7700);
 }
